@@ -1432,8 +1432,9 @@ Deno.serve(async (req) => {
           const subscription = await stripe.subscriptions.retrieve(subId);
           const subMeta = subscription.metadata || {};
 
+          // Las renovaciones de prueba del Campus nunca activan ni contabilizan socios reales.
           // Renovación anual automática de socio (suscripción yearly)
-          if (subMeta.tipo === 'cuota_socio') {
+          if (subMeta.tipo === 'cuota_socio' && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
             const amount = (invoice.amount_paid || 0) / 100;
             const today = new Date().toISOString().slice(0, 10);
             const now = new Date();
