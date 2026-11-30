@@ -795,7 +795,7 @@ export default function SeasonManagement() {
     documents: documents.length,
     privateMessages: privateMessages.length,
     convocatorias: convocatorias.length,
-    clubMembers: clubMembers.filter(m => m.activo !== false).length,
+    clubMembers: clubMembers.filter(m => m.activo !== false && m.stripe_test_mode !== true).length,
     appNotifications: appNotifications.length,
     certificates: certificates.length,
     privateConversations: privateConversations.length
