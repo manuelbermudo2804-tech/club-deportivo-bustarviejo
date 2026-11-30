@@ -364,7 +364,7 @@ export default function CampusAdmin() {
   };
 
   const sendCampusEmail = async () => {
-    const registration = seasonRegistrations.find(r => r.id === communicationRecipient);
+    const registration = realSeasonRegistrations.find(r => r.id === communicationRecipient);
     if (!registration?.adulto_email) { setError("Selecciona una familia con correo electrónico."); return; }
     if (!communicationSubject.trim() || !communicationBody.trim()) { setError("Completa el asunto y el mensaje."); return; }
     if (!window.confirm(`¿Enviar este correo a ${registration.adulto_nombre} ( ${registration.adulto_email} )? El envío será real.`)) return;
@@ -419,7 +419,7 @@ export default function CampusAdmin() {
   };
 
   const openCampusWhatsApp = () => {
-    const registration = seasonRegistrations.find(r => r.id === communicationRecipient);
+    const registration = realSeasonRegistrations.find(r => r.id === communicationRecipient);
     if (!registration?.adulto_telefono) { setError("La familia seleccionada no tiene un teléfono registrado."); return; }
     if (!communicationSubject.trim() || !communicationBody.trim()) { setError("Completa el asunto y el mensaje antes de abrir WhatsApp."); return; }
     let phone = String(registration.adulto_telefono).replace(/\D/g, "");
