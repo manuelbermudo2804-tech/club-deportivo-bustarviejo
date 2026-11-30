@@ -126,7 +126,7 @@ export default function CampusAdmin() {
   useEffect(() => { load(); }, [load]);
 
   const seasonRegistrations = registrations.filter(r => String(r.temporada || "2027") === selectedSeason);
-  const isTestRegistration = r => r.stripe_test_mode === true || String(r.stripe_session_id || "").startsWith("cs_test_");
+  const isTestRegistration = r => r.stripe_test_mode === true || String(r.stripe_session_id || "").startsWith("cs_test_") || String(r.notas || "").toUpperCase().includes("DATOS DE PRUEBA") || String(r.adulto_nombre || "").toUpperCase().startsWith("PRUEBA ");
   const realSeasonRegistrations = seasonRegistrations.filter(r => !isTestRegistration(r));
   const seasonRegistrationIds = new Set(seasonRegistrations.map(r => r.id));
   const realSeasonRegistrationIds = new Set(realSeasonRegistrations.map(r => r.id));
