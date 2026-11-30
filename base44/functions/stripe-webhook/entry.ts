@@ -1501,8 +1501,8 @@ Deno.serve(async (req) => {
                 });
               }
 
-              // Notificar al socio que su renovación se procesó correctamente
-              if (email) {
+              // No enviar emails de renovación de las suscripciones de prueba del Campus.
+              if (email && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
                 const prevMember = existing?.[0];
                 await sendEmailResend({
                   to: email,
