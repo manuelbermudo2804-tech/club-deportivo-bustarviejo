@@ -1677,8 +1677,8 @@ Deno.serve(async (req) => {
                 console.error('[stripe-webhook] Error email fallo socio:', emailErr?.message);
               }
             }
-            // Notificar admin
-            try {
+            // Notificar admin solo en modo real para no generar avisos durante pruebas.
+            if(!(subMeta.campus_registration_id && subMeta.test_mode==='true')) try {
               await sendEmailResend({
                 to: 'info@cdbustarviejo.com',
                 subject: `⚠️ Fallo cobro cuota socio - ${email}`,
