@@ -258,6 +258,7 @@ Deno.serve(async req=>{
     const sessionMetadata={tipo:'campus_2027',campus_registration_id:String(reg.id),club_member_id:memberId,new_member:newMember?'true':'false',season:campusYear,reference,test_mode:campusTestMode?'true':'false',checkout_mode:newMember?'subscription':'payment',consentimiento_suscripcion_socio:newMember?'true':'false'};
     const sessionParams={
       mode:newMember?'subscription':'payment',customer_email:adult.email,expires_at:Math.floor(Date.now()/1000)+31*60,
+      ...(newMember?{payment_method_types:['card']}:{ }),
       line_items:newMember?[campusLine,membershipLine]:[{price_data:{currency:'eur',unit_amount:Math.round(total*100),product_data:{name:'Campus Deportivo CD Bustarviejo 2027',description:participants.map(p=>p.nombre+' ('+p.semanas.join(', ')+')').join(' · ')}},quantity:1}],
       success_url:site+'?pago=correcto&ref='+encodeURIComponent(reference),
       cancel_url:site+'?pago=cancelado&ref='+encodeURIComponent(reference),
