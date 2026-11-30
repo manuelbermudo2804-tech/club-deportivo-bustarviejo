@@ -171,7 +171,7 @@ export default function CampusAdmin() {
     if (registrationStatusFilter !== "todos" && (r.estado || "pendiente") !== registrationStatusFilter) return false;
     if (registrationPaymentFilter !== "todos" && (r.estado_pago || "pendiente") !== registrationPaymentFilter) return false;
     return true;
-  }).sort((a,b)=>(a.adulto_nombre||"").localeCompare(b.adulto_nombre||"","es")), [seasonRegistrations, registrationSearch, registrationStatusFilter, registrationPaymentFilter]);
+  }).sort((a,b)=>(a.adulto_nombre||"").localeCompare(b.adulto_nombre||"","es")), [realSeasonRegistrations, registrationSearch, registrationStatusFilter, registrationPaymentFilter]);
   const familyGroups = useMemo(() => {
     const groups = new Map();
     filteredRegistrations.forEach(reg => {
