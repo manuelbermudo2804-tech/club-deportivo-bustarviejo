@@ -24,7 +24,7 @@ export default function CashFlowAnalysis({ payments, transactions, clothingOrder
       .filter(o => o.pagado === true && sameSeason(o.temporada, t))
       .forEach(o => add(seasonMonthIndex(o.fecha_pago || o.created_date), 'loteria', o.total));
     clubMembers
-      .filter(m => m.stripe_test_mode !== true && m.estado_pago === "Pagado" && sameSeason(m.temporada, t))
+      .filter(m => m.estado_pago === "Pagado" && sameSeason(m.temporada, t))
       .forEach(m => add(seasonMonthIndex(m.fecha_pago || m.created_date), 'socios', m.cuota_pagada));
     // Gastos: solo los de esta temporada
     transactions
