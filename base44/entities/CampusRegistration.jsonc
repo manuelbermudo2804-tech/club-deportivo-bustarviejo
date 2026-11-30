@@ -201,6 +201,11 @@
     "consentimiento_suscripcion_socio_version": {
       "type": "string",
       "description": "Versi\u00f3n del texto de consentimiento de suscripci\u00f3n aceptado."
+    },
+    "stripe_test_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indica que el registro o la ficha procede de una transacci\u00f3n Stripe de prueba y no debe computar como pago real ni como socio activo."
     }
   },
   "required": [
