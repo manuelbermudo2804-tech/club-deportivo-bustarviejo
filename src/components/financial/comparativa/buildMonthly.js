@@ -50,7 +50,7 @@ export function collectIncome(temporada, { payments, lotteryOrders, clubMembers 
     items.push({ origen: "Lotería", nombre: o.jugador_nombre, concepto: "Lotería", importe: Number(o.total) || 0, fecha: o.fecha_pago || o.created_date });
   });
   clubMembers.forEach((m) => {
-    if (m.estado_pago !== "Pagado" || !seasonMatches(m.temporada, temporada)) return;
+    if (m.stripe_test_mode === true || m.estado_pago !== "Pagado" || !seasonMatches(m.temporada, temporada)) return;
     items.push({ origen: "Socios", nombre: m.nombre_completo, concepto: "Cuota de socio", importe: Number(m.cuota_pagada) || 0, fecha: m.fecha_pago || m.created_date });
   });
   return items.map((i) => ({ ...i, mesIndex: i.mesIndex ?? seasonMonthIndex(i.fecha) })).filter((i) => i.mesIndex >= 0 && i.importe > 0);
