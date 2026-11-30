@@ -164,7 +164,7 @@ export default function CampusAdmin() {
     return [...unique.values()];
   }, [realSeasonRegistrations, seasonParticipants, settings, communicationGroup, communicationStatusFilter, communicationPaymentFilter]);
 
-  const filteredRegistrations = useMemo(() => seasonRegistrations.filter(r => {
+  const filteredRegistrations = useMemo(() => realSeasonRegistrations.filter(r => {
     const q = registrationSearch.trim().toLocaleLowerCase("es");
     const text = `${r.adulto_nombre || ""} ${r.adulto_email || ""} ${r.adulto_telefono || ""}`.toLocaleLowerCase("es");
     if (q && !text.includes(q)) return false;
