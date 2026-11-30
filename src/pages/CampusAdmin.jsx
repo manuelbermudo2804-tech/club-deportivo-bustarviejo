@@ -208,7 +208,7 @@ export default function CampusAdmin() {
     count: confirmedParticipants.filter(p => (p.semanas_ocupadas || []).includes(w.key)).length,
   })), [confirmedParticipants, settings?.fecha_inicio]);
 
-  const manualGroups = useMemo(() => [...new Set(seasonParticipants.map(p => (p.grupo_manual || "").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es")), [seasonParticipants]);
+  const manualGroups = useMemo(() => [...new Set(realSeasonParticipants.map(p => (p.grupo_manual || "").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es")), [realSeasonParticipants]);
   const filteredParticipants = useMemo(() => seasonParticipants.filter(p => {
     const reg = seasonRegistrations.find(r => r.id === p.registration_id);
     const age = naturalAge(p.fecha_nacimiento, settings?.fecha_inicio) ?? p.edad_inicio;
