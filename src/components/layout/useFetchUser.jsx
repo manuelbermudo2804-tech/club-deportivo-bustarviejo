@@ -250,7 +250,7 @@ export function useFetchUser(location) {
         // Lanzar las consultas base en paralelo (incluye PorraConfig para saber si está activa)
         const [configs, membersList, allMyPlayers, porraConfigs] = await Promise.all([
           base44.entities.SeasonConfig.filter({ activa: true }).catch(() => []),
-          base44.entities.ClubMember.filter({ email: currentUser.email, estado_pago: "Pagado" }).then(rows => rows.filter(m => m.stripe_test_mode !== true)).catch(() => []),
+          base44.entities.ClubMember.filter({ email: currentUser.email, estado_pago: "Pagado" }).catch(() => []),
           (currentUser.role !== "admin" && !currentUser.es_entrenador && !currentUser.es_coordinador && !currentUser.es_tesorero)
             ? fetchMyPlayers()
             : Promise.resolve([]),
