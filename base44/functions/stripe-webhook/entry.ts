@@ -1766,7 +1766,7 @@ Deno.serve(async (req) => {
           const month = now.getMonth() + 1;
           const temporada = month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
 
-          const members = await base44.asServiceRole.entities.ClubMember.filter({ 
+          let members = await base44.asServiceRole.entities.ClubMember.filter({ 
             stripe_subscription_id: subscription.id 
           });
           // Si no encontramos por subscription_id, buscar por email+temporada
