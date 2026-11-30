@@ -168,8 +168,19 @@ Deno.serve(async (req) => {
               if(paidSubscription.status!=='active') throw new Error('La suscripción de socio todavía no está activa tras el primer cobro.');
               if(subMeta.tipo!=='cuota_socio'||subMeta.campus_registration_id!==rid||subMeta.club_member_id!==String(metadata.club_member_id||'')) throw new Error('Los datos de la suscripción no coinciden con la inscripción del Campus.');
             }
+            // Las pruebas validan Stripe y el webhook, pero nunca activan socios ni ocupan plazas reales.
+            if(isCampusTest){
+              const testMemberId=String(metadata.club_member_id||reg.club_member_id||'');
+              const testCustomer=typeof paidSubscription?.customer==='string'?paidSubscription.customer:paidSubscription?.customer?.id|| (typeof session.customer==='string'?session.customer:session.customer?.id);
+              if(metadata.new_member==='true'&&testMemberId){
+                const testMembers=await base44.asServiceRole.entities.ClubMember.filter({id:testMemberId});
+                if(!testMembers?.[0]) throw new Error('No se encuentra la ficha de socio de prueba del Campus.');
+                await base44.asServiceRole.entities.ClubMember.update(testMemberId,{activo:false,estado_pago:'Pendiente',renovacion_automatica:false,metodo_pago:'Tarjeta',origen_pago:'campus',stripe_subscription_id:paidSubscription?.id||'',stripe_customer_id:testCustomer||'',stripe_subscription_status:paidSubscription?.status||'active',stripe_test_mode:true,fecha_proximo_cobro:paidSubscription?.current_period_end?new Date(paidSubscription.current_period_end*1000).toISOString():'',notas:'[PRUEBA STRIPE TEST] Suscripción creada y cobrada en entorno de prueba. No activa una membresía real.'});
+              }
+              await base44.asServiceRole.entities.CampusRegistration.update(rid,{estado:'revision',estado_pago:'pendiente',estado_alta_socio:metadata.new_member==='true'?'pendiente':reg.estado_alta_socio,stripe_subscription_id:paidSubscription?.id||'',stripe_customer_id:testCustomer||'',stripe_test_mode:true,notas:'[PRUEBA STRIPE TEST] Checkout completado y webhook verificado. No se contabiliza como ingreso ni ocupa plaza real.'});
+              console.log('[stripe-webhook] Campus TEST verificado sin activar datos reales',{registration_id:rid,session_id:session.id,subscription_id:paidSubscription?.id||null});
             // El pago puede estar marcado como pagado aunque la inscripción siga en revisión (datos heredados de TEST). Reprocesamos hasta completar todos los estados.
-            if (reg.estado !== 'confirmada' || (metadata.new_member === 'true' && reg.estado_alta_socio !== 'pagado')) {
+            } else if (reg.estado !== 'confirmada' || (metadata.new_member === 'true' && reg.estado_alta_socio !== 'pagado')) {
               const kids=await base44.asServiceRole.entities.CampusParticipant.filter({registration_id:rid});
               for (const kid of kids) if (kid.estado !== 'confirmado') await base44.asServiceRole.entities.CampusParticipant.update(kid.id,{estado:'confirmado'});
               const memberId=String(metadata.club_member_id||reg.club_member_id||'');
