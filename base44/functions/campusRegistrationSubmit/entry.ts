@@ -249,7 +249,14 @@ Deno.serve(async req=>{
     const stripe=new Stripe(stripeSecret,{apiVersion:'2024-06-20'});
     const reference='CDB27-'+String(reg.id).replace(/[^a-zA-Z0-9]/g,'').slice(-8).toUpperCase();
     const site='https://www.cdbustarviejo.com/campus-verano-2027.html';
-    const session=await stripe.checkout.sessions.create({
+    const newMember=b.solicitar_alta_socio===true;
+    const memberId=String(provisionalMemberId||verifiedMember?.id||'');
+    const campusAmount=participants.reduce((sum,p)=>sum+p.price,0);
+    const campusLine={price_data:{currency:'eur',unit_amount:Math.round(campusAmount*100),product_data:{name:'Campus Deportivo CD Bustarviejo 2027',description:participants.map(p=>p.nombre+' ('+p.semanas.join(', ')+')').join(' · ')}},quantity:1};
+    const membershipLine={price_data:{currency:'eur',unit_amount:Math.round(membershipFee*100),product_data:{name:'Cuota anual de socio · C.D. Bustarviejo',description:'Cuota de socio adulto con renovación automática anual'},recurring:{interval:'year'}},quantity:1};
+    const subscriptionMetadata={tipo:'cuota_socio',user_email:adult.email,email:adult.email,nombre_completo:adult.nombre,dni:adult.dni,telefono:adult.telefono,direccion:adult.direccion,municipio:adult.municipio,cuota_socio:String(membershipFee),temporada:membershipSeason,campus_temporada:campusYear,campus_registration_id:String(reg.id),club_member_id:memberId,reference,consentimiento_suscripcion_socio:'true',consentimiento_suscripcion_socio_version:'campus-cuota-socio-renovacion-anual-v1'};
+    const sessionMetadata={tipo:'campus_2027',campus_registration_id:String(reg.id),club_member_id:memberId,new_member:newMember?'true':'false',season:campusYear,reference,test_mode:campusTestMode?'true':'false',checkout_mode:newMember?'subscription':'payment',consentimiento_suscripcion_socio:newMember?'true':'false'};
+    const sessionParams={
       mode:'payment',customer_email:adult.email,expires_at:Math.floor(Date.now()/1000)+31*60,
       line_items:[{price_data:{currency:'eur',unit_amount:Math.round(total*100),product_data:{name:'Campus Deportivo CD Bustarviejo 2027',description:participants.map(p=>p.nombre+' ('+p.semanas.join(', ')+')').join(' · ')}},quantity:1}],
       success_url:site+'?pago=correcto&ref='+encodeURIComponent(reference),
