@@ -213,8 +213,8 @@ Deno.serve(async req=>{
         throw new Error('Ya existe una ficha con ese correo y otro DNI. El club debe revisarla antes de continuar.');
       if(member){
         const today=new Date().toISOString().slice(0,10);
-        const activeSubscription=!!member.stripe_subscription_id&&['active','past_due','incomplete'].includes(String(member.stripe_subscription_status||''));
-        const alreadyPaid=member.activo===true&&String(member.estado_pago||'').toLowerCase()==='pagado'&&(!member.fecha_vencimiento||member.fecha_vencimiento>=today);
+        const activeSubscription=member.stripe_test_mode!==true&&!!member.stripe_subscription_id&&['active','past_due','incomplete'].includes(String(member.stripe_subscription_status||''));
+        const alreadyPaid=member.stripe_test_mode!==true&&member.activo===true&&String(member.estado_pago||'').toLowerCase()==='pagado'&&(!member.fecha_vencimiento||member.fecha_vencimiento>=today);
         if(activeSubscription||alreadyPaid) throw new Error('Ya existe una ficha de socio activa o con renovación automática para este correo. Selecciona «Ya soy socio/a» y verifica la ficha para aplicar el descuento sin crear otra suscripción.');
       }
       if(!member){
