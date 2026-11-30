@@ -1639,13 +1639,18 @@ Deno.serve(async (req) => {
               const year = now.getFullYear();
               const month = now.getMonth() + 1;
               const temporada = month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
-              const members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
-              if (members?.[0]) {
-                await base44.asServiceRole.entities.ClubMember.update(members[0].id, {
+              let members = await base44.asServiceRole.entities.ClubMember.filter({ stripe_subscription_id: subId });
+              if (!members?.length) members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+              for (const member of (members||[])) {
+                await base44.asServiceRole.entities.ClubMember.update(member.id, {
                   stripe_subscription_status: 'past_due',
                   estado_pago: 'Fallido',
                   aviso_cobro_fallido_enviado: false,
                 });
+              }
+              if(subMeta.campus_registration_id){
+                const regs=await base44.asServiceRole.entities.CampusRegistration.filter({id:String(subMeta.campus_registration_id)});
+                if(regs?.[0]&&regs[0].estado!=='confirmada') await base44.asServiceRole.entities.CampusRegistration.update(regs[0].id,{estado_pago:'fallido',estado_alta_socio:'fallido',notas:'El primer cobro de la suscripción anual no se ha completado. La inscripción del Campus no se ha confirmado.'});
               }
             } catch (upErr) {
               console.error('[stripe-webhook] Error actualizando socio fallido:', upErr?.message);
