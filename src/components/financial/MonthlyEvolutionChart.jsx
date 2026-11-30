@@ -52,7 +52,7 @@ export default function MonthlyEvolutionChart({ payments, clothingOrders, lotter
       .filter(o => sameSeason(o.temporada, t) && o.pagado === true)
       .forEach(o => add(idxOf(o.fecha_pago || o.created_date), 'Lotería', o.total));
     clubMembers
-      .filter(m => sameSeason(m.temporada, t) && m.estado_pago === "Pagado")
+      .filter(m => m.stripe_test_mode !== true && sameSeason(m.temporada, t) && m.estado_pago === "Pagado")
       .forEach(m => add(idxOf(m.fecha_pago || m.created_date), 'Socios', m.cuota_pagada));
     sponsors.forEach(s => (s.pagos_temporadas || [])
       .filter(x => sameSeason(x.temporada, t))
