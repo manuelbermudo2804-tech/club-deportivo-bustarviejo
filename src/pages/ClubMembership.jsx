@@ -86,7 +86,7 @@ export default function ClubMembership() {
       setLoadingRenewal(true);
       const fetchMemberForRenewal = async () => {
         try {
-          const allMembers = await base44.entities.ClubMember.list();
+          const allMembers = (await base44.entities.ClubMember.list()).filter(m => m.stripe_test_mode !== true);
           // Buscar el socio cuyo código de renovación coincida
           const member = allMembers.find(m => generateRenewalCode(m.id) === renewCode);
           if (member) {
