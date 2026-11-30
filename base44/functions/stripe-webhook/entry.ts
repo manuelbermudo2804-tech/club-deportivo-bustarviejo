@@ -197,7 +197,7 @@ Deno.serve(async (req) => {
               }
               const stripeCustomer=typeof paidSubscription?.customer==='string'?paidSubscription.customer:paidSubscription?.customer?.id;
               await base44.asServiceRole.entities.CampusRegistration.update(rid,{estado:'confirmada',estado_pago:'pagado',estado_alta_socio:metadata.new_member==='true'?'pagado':reg.estado_alta_socio,stripe_payment_intent:session.payment_intent||'',stripe_subscription_id:paidSubscription?.id||'',stripe_customer_id:stripeCustomer||'',notas:metadata.new_member==='true'?'Pago confirmado. Campus y alta de socio con renovación automática anual confirmados.':'Pago confirmado. Inscripción, participantes y plazas completados.'});
-              try { await sendEmailResend({to:'info@cdbustarviejo.com',subject:'Nueva inscripción pagada · Campus 2027',body:'Referencia: '+(metadata.reference||rid)+'\nResponsable: '+reg.adulto_nombre+'\nEmail: '+reg.adulto_email+'\nParticipantes: '+kids.map(k=>k.nombre).join(', ')+'\nImporte: '+paid.toFixed(2)+' €'}); } catch(adminErr) { console.error('[stripe-webhook] Email admin Campus:',adminErr?.message||adminErr); }
+              if(!isCampusTest) try { await sendEmailResend({to:'info@cdbustarviejo.com',subject:'Nueva inscripción pagada · Campus 2027',body:'Referencia: '+(metadata.reference||rid)+'\nResponsable: '+reg.adulto_nombre+'\nEmail: '+reg.adulto_email+'\nParticipantes: '+kids.map(k=>k.nombre).join(', ')+'\nImporte: '+paid.toFixed(2)+' €'}); } catch(adminErr) { console.error('[stripe-webhook] Email admin Campus:',adminErr?.message||adminErr); }
             }
             console.log('[stripe-webhook] Campus 2027 confirmado',{registration_id:rid,session_id:session.id});
           } catch(campusErr) {
