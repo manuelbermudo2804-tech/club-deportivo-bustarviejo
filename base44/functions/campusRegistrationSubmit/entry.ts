@@ -257,14 +257,15 @@ Deno.serve(async req=>{
     const subscriptionMetadata={tipo:'cuota_socio',user_email:adult.email,email:adult.email,nombre_completo:adult.nombre,dni:adult.dni,telefono:adult.telefono,direccion:adult.direccion,municipio:adult.municipio,cuota_socio:String(membershipFee),temporada:membershipSeason,campus_temporada:campusYear,campus_registration_id:String(reg.id),club_member_id:memberId,reference,consentimiento_suscripcion_socio:'true',consentimiento_suscripcion_socio_version:'campus-cuota-socio-renovacion-anual-v1'};
     const sessionMetadata={tipo:'campus_2027',campus_registration_id:String(reg.id),club_member_id:memberId,new_member:newMember?'true':'false',season:campusYear,reference,test_mode:campusTestMode?'true':'false',checkout_mode:newMember?'subscription':'payment',consentimiento_suscripcion_socio:newMember?'true':'false'};
     const sessionParams={
-      mode:'payment',customer_email:adult.email,expires_at:Math.floor(Date.now()/1000)+31*60,
-      line_items:[{price_data:{currency:'eur',unit_amount:Math.round(total*100),product_data:{name:'Campus Deportivo CD Bustarviejo 2027',description:participants.map(p=>p.nombre+' ('+p.semanas.join(', ')+')').join(' · ')}},quantity:1}],
+      mode:newMember?'subscription':'payment',customer_email:adult.email,expires_at:Math.floor(Date.now()/1000)+31*60,
+      line_items:newMember?[campusLine,membershipLine]:[{price_data:{currency:'eur',unit_amount:Math.round(total*100),product_data:{name:'Campus Deportivo CD Bustarviejo 2027',description:participants.map(p=>p.nombre+' ('+p.semanas.join(', ')+')').join(' · ')}},quantity:1}],
       success_url:site+'?pago=correcto&ref='+encodeURIComponent(reference),
       cancel_url:site+'?pago=cancelado&ref='+encodeURIComponent(reference),
-      metadata:{tipo:'campus_2027',campus_registration_id:String(reg.id),club_member_id:String(provisionalMemberId||verifiedMember?.id||''),new_member:b.solicitar_alta_socio===true?'true':'false',season:campusYear,reference,test_mode:campusTestMode?'true':'false'},
-      payment_intent_data:{metadata:{tipo:'campus_2027',campus_registration_id:String(reg.id),reference,test_mode:campusTestMode?'true':'false'}}
-    });
-    await base44.asServiceRole.entities.CampusRegistration.update(reg.id,{stripe_session_id:session.id,notas:(campusTestMode?'[PRUEBA STRIPE TEST] ':'')+'Inscripción guardada. Checkout Stripe generado; pendiente de pago.'});
+      metadata:sessionMetadata,
+      ...(newMember?{subscription_data:{metadata:subscriptionMetadata,description:'Cuota anual de socio C.D. Bustarviejo'}}:{payment_intent_data:{metadata:{tipo:'campus_2027',campus_registration_id:String(reg.id),reference,test_mode:campusTestMode?'true':'false'}}})
+    };
+    const session=await stripe.checkout.sessions.create(sessionParams,{idempotencyKey:'campus-2027-'+String(reg.id)});
+    await base44.asServiceRole.entities.CampusRegistration.update(reg.id,{stripe_session_id:session.id,notas:(campusTestMode?'[PRUEBA STRIPE TEST] ':'')+(newMember?'Checkout Stripe de suscripción anual generado; pendiente del primer pago.':'Checkout Stripe de pago único generado; pendiente de pago.')});
     if(b.acepta_comunicaciones===true){
       try {
         await base44.asServiceRole.entities.ConsentimientoComercial.create({
