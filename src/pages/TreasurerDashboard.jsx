@@ -165,7 +165,7 @@ export default function TreasurerDashboard() {
 
   const { data: clubMembers = [] } = useQuery({
     queryKey: ['clubMembersHome'],
-    queryFn: () => base44.entities.ClubMember.list('-created_date'),
+    queryFn: async () => (await base44.entities.ClubMember.list('-created_date')).filter(m => m.stripe_test_mode !== true),
     staleTime: 300000,
     refetchOnWindowFocus: false,
     refetchOnMount: false,
