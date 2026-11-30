@@ -165,6 +165,7 @@ Deno.serve(async req=>{
     }
     const membershipFee=b.solicitar_alta_socio===true?Number(rates.cuota_socio ?? 25):0;
     const total=participants.reduce((s,p)=>s+p.price,0)+membershipFee;
+    if(b.solicitar_alta_socio===true&&(!Number.isFinite(membershipFee)||membershipFee<=0)) return Response.json({error:'La cuota anual de socio configurada no es válida.'},{status:409,headers});
     const consentAt=new Date().toISOString();
     const reg=await base44.asServiceRole.entities.CampusRegistration.create({
       temporada:campusYear,campus_settings_id:rates.id,
