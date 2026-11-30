@@ -209,8 +209,8 @@ export default function CampusAdmin() {
   })), [confirmedParticipants, settings?.fecha_inicio]);
 
   const manualGroups = useMemo(() => [...new Set(realSeasonParticipants.map(p => (p.grupo_manual || "").trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es")), [realSeasonParticipants]);
-  const filteredParticipants = useMemo(() => seasonParticipants.filter(p => {
-    const reg = seasonRegistrations.find(r => r.id === p.registration_id);
+  const filteredParticipants = useMemo(() => realSeasonParticipants.filter(p => {
+    const reg = realSeasonRegistrations.find(r => r.id === p.registration_id);
     const age = naturalAge(p.fecha_nacimiento, settings?.fecha_inicio) ?? p.edad_inicio;
     const haystack = `${p.nombre || ""} ${reg?.adulto_nombre || ""} ${reg?.adulto_email || ""} ${reg?.adulto_telefono || ""}`.toLocaleLowerCase("es");
     if (filterText.trim() && !haystack.includes(filterText.trim().toLocaleLowerCase("es"))) return false;
