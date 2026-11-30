@@ -26,7 +26,7 @@ export function computeFinanceStats({ activeSeason, payments, lotteryOrders, clu
   const review = seasonPayments.filter((p) => p.estado === "En revisión");
   const lottery = lotteryOrders.filter((o) => seasonMatches(o.temporada, t));
   // Socios-padre automáticos ya van incluidos en la cuota del jugador
-  const members = clubMembers.filter((m) => m.stripe_test_mode !== true && seasonMatches(m.temporada, t) && m.es_socio_padre !== true && m.origen_pago !== "socio_padre_auto");
+  const members = clubMembers.filter((m) => seasonMatches(m.temporada, t) && m.es_socio_padre !== true && m.origen_pago !== "socio_padre_auto");
   // Patrocinios: solo lo realmente cobrado esta temporada
   const sponsorPaid = (s) => sum((s.pagos_temporadas || []).filter((x) => seasonMatches(x.temporada, t)), (x) => x.importe);
   const sponsorsUnpaid = sponsors.filter((s) => s.activo === true && Number(s.precio_anual) > 0 && !(s.pagos_temporadas || []).some((x) => seasonMatches(x.temporada, t)));
