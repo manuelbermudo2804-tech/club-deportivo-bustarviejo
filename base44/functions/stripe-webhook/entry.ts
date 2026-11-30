@@ -1784,6 +1784,7 @@ Deno.serve(async (req) => {
 
             if (subStatus === 'canceled') {
               updateData.renovacion_automatica = false;
+              updateData.activo = false;
               console.log('[stripe-webhook] Suscripción cancelada para socio', member.id);
 
               // Notificar al socio
