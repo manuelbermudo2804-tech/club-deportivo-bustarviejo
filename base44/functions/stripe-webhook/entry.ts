@@ -156,6 +156,18 @@ Deno.serve(async (req) => {
             const paid=Number(session.amount_total||0)/100;
             if (reg.stripe_session_id !== session.id) throw new Error('La sesión Stripe no coincide con la inscripción.');
             if (Math.abs(paid-Number(reg.importe_total||0))>0.01) throw new Error('El importe cobrado no coincide con el importe calculado.');
+            const isNewMember=metadata.new_member==='true';
+            if(isNewMember&&session.mode!=='subscription') throw new Error('El alta nueva de socio debe completarse mediante una suscripción anual de Stripe.');
+            if(!isNewMember&&session.mode!=='payment') throw new Error('El pago del Campus no debe crear una suscripción si no se solicita un alta nueva de socio.');
+            let paidSubscription=null;
+            if(isNewMember){
+              const subscriptionId=typeof session.subscription==='string'?session.subscription:session.subscription?.id;
+              if(!subscriptionId) throw new Error('Stripe no ha asociado una suscripción a la sesión de alta de socio.');
+              paidSubscription=await stripe.subscriptions.retrieve(subscriptionId);
+              const subMeta=paidSubscription.metadata||{};
+              if(paidSubscription.status!=='active') throw new Error('La suscripción de socio todavía no está activa tras el primer cobro.');
+              if(subMeta.tipo!=='cuota_socio'||subMeta.campus_registration_id!==rid||subMeta.club_member_id!==String(metadata.club_member_id||'')) throw new Error('Los datos de la suscripción no coinciden con la inscripción del Campus.');
+            }
             // El pago puede estar marcado como pagado aunque la inscripción siga en revisión (datos heredados de TEST). Reprocesamos hasta completar todos los estados.
             if (reg.estado !== 'confirmada' || (metadata.new_member === 'true' && reg.estado_alta_socio !== 'pagado')) {
               const kids=await base44.asServiceRole.entities.CampusParticipant.filter({registration_id:rid});
