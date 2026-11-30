@@ -81,22 +81,6 @@
     "stripe_payment_intent": {
       "type": "string"
     },
-    "stripe_subscription_id": {
-      "type": "string",
-      "description": "ID de la suscripci\u00f3n anual de socio vinculada a esta inscripci\u00f3n, si corresponde."
-    },
-    "consentimiento_suscripcion_socio": {
-      "type": "boolean",
-      "default": false,
-      "description": "Consentimiento expreso del tutor para contratar la suscripci\u00f3n anual de socio con renovaci\u00f3n autom\u00e1tica."
-    },
-    "consentimiento_suscripcion_socio_fecha": {
-      "type": "string",
-      "format": "date-time"
-    },
-    "consentimiento_suscripcion_socio_version": {
-      "type": "string"
-    },
     "consentimiento_datos": {
       "type": "boolean",
       "default": false
