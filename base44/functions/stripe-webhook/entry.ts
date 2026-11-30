@@ -176,7 +176,10 @@ Deno.serve(async (req) => {
               if (metadata.new_member==='true' && memberId) {
                 const members=await base44.asServiceRole.entities.ClubMember.filter({id:memberId});
                 if (!members?.[0]) throw new Error('No se encuentra el alta de socio del Campus.');
-                await base44.asServiceRole.entities.ClubMember.update(memberId,{estado_pago:'Pagado',activo:true,metodo_pago:'Tarjeta',origen_pago:'campus',fecha_alta:new Date().toISOString().slice(0,10),fecha_pago:new Date().toISOString().slice(0,10),cuota_socio:Number(reg.cuota_socio_incluida||25),notas:'Alta de socio confirmada mediante pago del Campus Deportivo '+String(reg.temporada||'2027')+'.'});
+                const membershipEnd=paidSubscription?.current_period_end?new Date(paidSubscription.current_period_end*1000):new Date(Date.now()+365*24*60*60*1000);
+                const paidAt=new Date().toISOString();
+                const subscriptionCustomer=typeof paidSubscription?.customer==='string'?paidSubscription.customer:paidSubscription?.customer?.id;
+                await base44.asServiceRole.entities.ClubMember.update(memberId,{estado_pago:'Pagado',activo:true,metodo_pago:'Tarjeta',origen_pago:'stripe_suscripcion',fecha_alta:paidAt.slice(0,10),fecha_pago:paidAt.slice(0,10),cuota_socio:Number(reg.cuota_socio_incluida||25),renovacion_automatica:true,stripe_subscription_id:paidSubscription.id,stripe_customer_id:subscriptionCustomer||'',stripe_subscription_status:'active',fecha_ultimo_cobro:paidAt,fecha_proximo_cobro:membershipEnd.toISOString(),fecha_vencimiento:membershipEnd.toISOString().slice(0,10),notas:'Alta de socio confirmada mediante suscripción anual de Stripe vinculada al Campus Deportivo '+String(reg.temporada||'2027')+'.'});
               }
               const weekLabels={S1:'28 junio–2 julio',S2:'5–9 julio',S3:'12–16 julio',S4:'19–23 julio',S5:'26–30 julio'};
               const safe=v=>String(v||'').replace(/[&<>"]/g,'');
