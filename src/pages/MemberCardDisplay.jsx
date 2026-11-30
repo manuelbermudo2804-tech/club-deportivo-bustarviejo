@@ -34,7 +34,7 @@ export default function MemberCardDisplay() {
         const members = (await base44.entities.ClubMember.filter({ 
           email: currentUser.email,
           estado_pago: "Pagado"
-        })).filter(m => m.stripe_test_mode !== true);
+        }));
 
         console.log('🎫 [MemberCard] ClubMember encontrado:', members.length > 0 ? 'SÍ' : 'NO');
 
