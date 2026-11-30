@@ -176,6 +176,7 @@ Deno.serve(async req=>{
       segundo_progenitor_telefono:clean(b.segundo_progenitor_telefono),es_segundo_progenitor:b.es_segundo_progenitor===true,
       es_socio:!!verifiedMember,socio_verificado:!!verifiedMember,club_member_id:verifiedMember?.id||'',
       estado:'pendiente',estado_pago:'pendiente',estado_alta_socio:b.solicitar_alta_socio===true?'pendiente':verifiedMember?'pagado':'no_requerida',importe_total:total,cuota_socio_incluida:membershipFee,
+      consentimiento_suscripcion_socio:b.solicitar_alta_socio===true&&b.acepta_suscripcion_socio===true,consentimiento_suscripcion_socio_fecha:b.solicitar_alta_socio===true&&b.acepta_suscripcion_socio===true?consentAt:'',consentimiento_suscripcion_socio_version:b.solicitar_alta_socio===true&&b.acepta_suscripcion_socio===true?'campus-cuota-socio-renovacion-anual-v1':'',
       consentimiento_datos:true,consentimiento_datos_fecha:consentAt,consentimiento_datos_version:'campus-privacidad-2027-v1',
       consentimiento_imagen:b.consentimiento_imagen===true,consentimiento_imagen_fecha:consentAt,consentimiento_imagen_version:'campus-imagen-2027-v1',
       acepta_comunicaciones:b.acepta_comunicaciones===true,consentimiento_comercial_fecha:b.acepta_comunicaciones===true?consentAt:'',consentimiento_comercial_version:b.acepta_comunicaciones===true?'campus-comercial-v1.0':'',
