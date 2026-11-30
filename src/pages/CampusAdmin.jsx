@@ -126,20 +126,24 @@ export default function CampusAdmin() {
   useEffect(() => { load(); }, [load]);
 
   const seasonRegistrations = registrations.filter(r => String(r.temporada || "2027") === selectedSeason);
+  const isTestRegistration = r => r.stripe_test_mode === true || String(r.stripe_session_id || "").startsWith("cs_test_");
+  const realSeasonRegistrations = seasonRegistrations.filter(r => !isTestRegistration(r));
   const seasonRegistrationIds = new Set(seasonRegistrations.map(r => r.id));
+  const realSeasonRegistrationIds = new Set(realSeasonRegistrations.map(r => r.id));
   const seasonParticipants = participants.filter(p => String(p.temporada || "2027") === selectedSeason || seasonRegistrationIds.has(p.registration_id));
-  const paidConfirmedRegistrationIds = new Set(seasonRegistrations.filter(r => r.estado === "confirmada" && r.estado_pago === "pagado").map(r => r.id));
-  const confirmedParticipants = seasonParticipants.filter(p => paidConfirmedRegistrationIds.has(p.registration_id) && p.estado === "confirmado");
-  const confirmedRegistrations = seasonRegistrations.filter(r => r.estado === "confirmada");
-  const paid = seasonRegistrations.filter(r => r.estado_pago === "pagado").reduce((s, r) => s + Number(r.importe_total || 0), 0);
-  const expectedIncome = seasonRegistrations.filter(r => r.estado !== "cancelada").reduce((s, r) => s + Number(r.importe_total || 0), 0);
-  const pendingIncome = seasonRegistrations.filter(r => r.estado !== "cancelada" && r.estado_pago === "pendiente").reduce((s, r) => s + Number(r.importe_total || 0), 0);
-  const failedIncome = seasonRegistrations.filter(r => r.estado_pago === "fallido").reduce((s, r) => s + Number(r.importe_total || 0), 0);
-  const confirmedRegistrationIds = new Set(seasonRegistrations.filter(r => r.estado === "confirmada").map(r => r.id));
+  const realSeasonParticipants = seasonParticipants.filter(p => realSeasonRegistrationIds.has(p.registration_id));
+  const paidConfirmedRegistrationIds = new Set(realSeasonRegistrations.filter(r => r.estado === "confirmada" && r.estado_pago === "pagado").map(r => r.id));
+  const confirmedParticipants = realSeasonParticipants.filter(p => paidConfirmedRegistrationIds.has(p.registration_id) && p.estado === "confirmado");
+  const confirmedRegistrations = realSeasonRegistrations.filter(r => r.estado === "confirmada");
+  const paid = realSeasonRegistrations.filter(r => r.estado_pago === "pagado").reduce((s, r) => s + Number(r.importe_total || 0), 0);
+  const expectedIncome = realSeasonRegistrations.filter(r => r.estado !== "cancelada").reduce((s, r) => s + Number(r.importe_total || 0), 0);
+  const pendingIncome = realSeasonRegistrations.filter(r => r.estado !== "cancelada" && r.estado_pago === "pendiente").reduce((s, r) => s + Number(r.importe_total || 0), 0);
+  const failedIncome = realSeasonRegistrations.filter(r => r.estado_pago === "fallido").reduce((s, r) => s + Number(r.importe_total || 0), 0);
+  const confirmedRegistrationIds = new Set(realSeasonRegistrations.filter(r => r.estado === "confirmada").map(r => r.id));
   const confirmedPlaces = confirmedParticipants.filter(p => p.estado === "confirmado" || confirmedRegistrationIds.has(p.registration_id)).length;
-  const registrationsToReview = seasonRegistrations.filter(r => ["pendiente", "revision"].includes(r.estado || "pendiente"));
-  const failedPaymentRegistrations = seasonRegistrations.filter(r => r.estado !== "cancelada" && r.estado_pago === "fallido");
-  const registrationsWithoutContact = seasonRegistrations.filter(r => !String(r.adulto_email || "").trim() || !String(r.adulto_telefono || "").trim());
+  const registrationsToReview = realSeasonRegistrations.filter(r => ["pendiente", "revision"].includes(r.estado || "pendiente"));
+  const failedPaymentRegistrations = realSeasonRegistrations.filter(r => r.estado !== "cancelada" && r.estado_pago === "fallido");
+  const registrationsWithoutContact = realSeasonRegistrations.filter(r => !String(r.adulto_email || "").trim() || !String(r.adulto_telefono || "").trim());
   const participantsWithoutGroup = confirmedParticipants.filter(p => !String(p.grupo_manual || "").trim());
   const communicationTargets = useMemo(() => {
     const eligible = seasonRegistrations.filter(reg => {
