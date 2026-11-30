@@ -1787,8 +1787,8 @@ Deno.serve(async (req) => {
               updateData.activo = false;
               console.log('[stripe-webhook] Suscripción cancelada para socio', member.id);
 
-              // Notificar al socio
-              if (email) {
+              // No enviar correos de cancelación de las suscripciones de prueba del Campus.
+              if (email && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
                 try {
                   await sendEmailResend({
                     to: email,
