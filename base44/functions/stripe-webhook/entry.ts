@@ -1656,8 +1656,8 @@ Deno.serve(async (req) => {
               console.error('[stripe-webhook] Error actualizando socio fallido:', upErr?.message);
             }
 
-            // Notificar al socio
-            if (email) {
+            // En las pruebas del Campus no se envían correos reales.
+            if (email && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
               try {
                 await sendEmailResend({
                   to: email,
