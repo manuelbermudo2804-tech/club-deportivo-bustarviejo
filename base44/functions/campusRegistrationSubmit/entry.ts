@@ -266,7 +266,8 @@ Deno.serve(async req=>{
       ...(newMember?{subscription_data:{metadata:subscriptionMetadata,description:'Cuota anual de socio C.D. Bustarviejo'}}:{payment_intent_data:{metadata:{tipo:'campus_2027',campus_registration_id:String(reg.id),reference,test_mode:campusTestMode?'true':'false'}}})
     };
     const session=await stripe.checkout.sessions.create(sessionParams,{idempotencyKey:'campus-2027-'+String(reg.id)});
-    await base44.asServiceRole.entities.CampusRegistration.update(reg.id,{stripe_session_id:session.id,notas:(campusTestMode?'[PRUEBA STRIPE TEST] ':'')+(newMember?'Checkout Stripe de suscripción anual generado; pendiente del primer pago.':'Checkout Stripe de pago único generado; pendiente de pago.')});
+    await base44.asServiceRole.entities.CampusRegistration.update(reg.id,{stripe_session_id:session.id,stripe_test_mode:campusTestMode,notas:(campusTestMode?'[PRUEBA STRIPE TEST] ':'')+(newMember?'Checkout Stripe de suscripción anual generado; pendiente del primer pago.':'Checkout Stripe de pago único generado; pendiente de pago.')});
+    if(newMember&&provisionalMemberId) await base44.asServiceRole.entities.ClubMember.update(provisionalMemberId,{stripe_test_mode:campusTestMode});
     if(b.acepta_comunicaciones===true){
       try {
         await base44.asServiceRole.entities.ConsentimientoComercial.create({
