@@ -879,7 +879,13 @@ export default function Payments() {
     let matchesEstado = true;
     if (estadoFilter !== "all") {
       if (estadoFilter === "sin_pagos") {
-        matchesEstado = !playerPayments.some(p => p.estado === "Pagado");
+        // "No ha abonado nada" debe excluir también a quien tenga cobros parciales
+        // aunque el estado de la cuota siga siendo Pendiente.
+        matchesEstado = !playerPayments.some(p =>
+          p.is_deleted !== true &&
+          p.estado !== "Anulado" &&
+          getPaymentCollected(p) > 0
+        );
       } else if (estadoFilter === "Vencido") {
         const esUnico = playerPayments.some(p => p.tipo_pago === "Único" || p.tipo_pago === "único");
         const esPlan = playerPayments.some(p => p.tipo_pago === "Plan Especial" || p.tipo_pago === "Plan Mensual");
