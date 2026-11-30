@@ -162,10 +162,8 @@ Deno.serve(async req=>{
         if(occupied+requested>limit) return Response.json({error:'Se ha alcanzado el máximo general del campus para '+week+'. Plazas disponibles: '+Math.max(0,limit-occupied)+'. Reduce la selección o elige otra semana.'},{status:409,headers});
       }
     }
-    const campusAmount=participants.reduce((s,p)=>s+p.price,0);
     const membershipFee=b.solicitar_alta_socio===true?Number(rates.cuota_socio ?? 25):0;
-    if(b.solicitar_alta_socio===true && (!Number.isFinite(membershipFee)||membershipFee<=0)) return Response.json({error:'La cuota anual de socio no está configurada correctamente.'},{status:409,headers});
-    const total=campusAmount+membershipFee;
+    const total=participants.reduce((s,p)=>s+p.price,0)+membershipFee;
     const consentAt=new Date().toISOString();
     const reg=await base44.asServiceRole.entities.CampusRegistration.create({
       temporada:campusYear,campus_settings_id:rates.id,
