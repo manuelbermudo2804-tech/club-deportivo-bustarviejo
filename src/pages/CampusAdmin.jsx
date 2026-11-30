@@ -632,7 +632,7 @@ export default function CampusAdmin() {
         <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Revisa destinatario, asunto y contenido antes de enviar. El correo saldrá realmente y quedará registrado.</div>
         <div className="flex flex-wrap gap-3">
           <button onClick={sendCampusEmail} disabled={sendingEmail || !communicationRecipient} className="inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 font-bold text-white hover:bg-orange-700 disabled:opacity-50"><Mail className="h-4 w-4"/>{sendingEmail?"Enviando…":"Enviar correo manualmente"}</button>
-          <button onClick={openCampusWhatsApp} disabled={!communicationRecipient || !seasonRegistrations.find(r => r.id === communicationRecipient)?.adulto_telefono} className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700 disabled:opacity-50"><MessageCircle className="h-4 w-4"/>Preparar WhatsApp</button>
+          <button onClick={openCampusWhatsApp} disabled={!communicationRecipient || !realSeasonRegistrations.find(r => r.id === communicationRecipient)?.adulto_telefono} className="inline-flex items-center gap-2 rounded-xl bg-green-600 px-5 py-3 font-bold text-white hover:bg-green-700 disabled:opacity-50"><MessageCircle className="h-4 w-4"/>Preparar WhatsApp</button>
         </div>
         <p className="text-xs text-slate-500">WhatsApp se abrirá con el teléfono y el texto preparados. El mensaje no se envía automáticamente: tendrás que revisarlo y pulsar Enviar en WhatsApp.</p>
         <div className="rounded-xl border border-dashed border-orange-300 bg-orange-50/60 p-4 space-y-3">
