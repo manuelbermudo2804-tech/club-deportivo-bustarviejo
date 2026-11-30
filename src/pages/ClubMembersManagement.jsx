@@ -64,7 +64,7 @@ export default function ClubMembersManagement() {
 
   const { data: members = [], isLoading } = useQuery({
     queryKey: ['allMembers'],
-    queryFn: async () => (await base44.entities.ClubMember.list('-created_date')).filter(m => m.stripe_test_mode !== true),
+    queryFn: async () => await base44.entities.ClubMember.list('-created_date'),
     staleTime: 120000,
     refetchOnWindowFocus: false,
   });
