@@ -162,7 +162,7 @@ export default function CampusAdmin() {
       if (email && !unique.has(email)) unique.set(email, reg);
     });
     return [...unique.values()];
-  }, [seasonRegistrations, seasonParticipants, settings, communicationGroup, communicationStatusFilter, communicationPaymentFilter]);
+  }, [realSeasonRegistrations, seasonParticipants, settings, communicationGroup, communicationStatusFilter, communicationPaymentFilter]);
 
   const filteredRegistrations = useMemo(() => seasonRegistrations.filter(r => {
     const q = registrationSearch.trim().toLocaleLowerCase("es");
