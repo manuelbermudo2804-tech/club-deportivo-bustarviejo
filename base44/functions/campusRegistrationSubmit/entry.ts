@@ -228,7 +228,7 @@ Deno.serve(async req=>{
           numero_socio:numeroSocio,tipo_inscripcion:'Nueva Inscripción',
           nombre_completo:adult.nombre,dni:adult.dni,telefono:adult.telefono,email:adult.email,
           direccion:adult.direccion,municipio:adult.municipio,fecha_nacimiento:adult.nacimiento,
-          es_socio_externo:false,es_socio_padre:false,cuota_socio:25,estado_pago:'Pendiente',metodo_pago:'Tarjeta',
+          es_socio_externo:false,es_socio_padre:false,cuota_socio:membershipFee,estado_pago:'Pendiente',metodo_pago:'Tarjeta',
           origen_pago:'campus',fecha_alta:new Date().toISOString().slice(0,10),
           fecha_vencimiento:`${Number(campusYear)+1}-06-30`,temporada,activo:false,notas:`Alta solicitada desde Campus Deportivo ${campusYear}. Pendiente de revisión y pago; NO activar hasta confirmar pago.`
         });
