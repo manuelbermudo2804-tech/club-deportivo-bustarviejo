@@ -31,10 +31,10 @@ export default function MemberCardDisplay() {
         }
 
         // 1. Verificar si el usuario ES SOCIO (existe en ClubMember con estado_pago = "Pagado")
-        const members = await base44.entities.ClubMember.filter({ 
+        const members = (await base44.entities.ClubMember.filter({ 
           email: currentUser.email,
           estado_pago: "Pagado"
-        });
+        })).filter(m => m.stripe_test_mode !== true);
 
         console.log('🎫 [MemberCard] ClubMember encontrado:', members.length > 0 ? 'SÍ' : 'NO');
 
