@@ -271,6 +271,11 @@
     "notas": {
       "type": "string",
       "description": "Notas adicionales"
+    },
+    "stripe_test_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Indica que el registro o la ficha procede de una transacci\u00f3n Stripe de prueba y no debe computar como pago real ni como socio activo."
     }
   },
   "required": [
