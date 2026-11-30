@@ -87,7 +87,7 @@ Deno.serve(async req=>{
       const sameDni=String(r.adulto_dni||'').replace(/[.\s-]/g,'').toUpperCase()===normId;
       const sameSeason=String(r.temporada||'2027')===campusYear;
       // La identidad familiar se basa en el DNI/NIE del responsable, nunca solo en el correo compartido.
-      return sameSeason&&r.estado!=='cancelada'&&sameDni;
+      return sameSeason&&r.estado!=='cancelada'&&r.stripe_test_mode!==true&&!String(r.stripe_session_id||'').startsWith('cs_test_')&&sameDni;
     });
     const alreadyRegistered=sameResponsible.reduce((sum,r)=>sum+Number(r.participantes_count||0),0);
     if(alreadyRegistered+b.participantes.length>4) return Response.json({error:'Este DNI/NIE ya tiene menores inscritos en esta edición y se superaría el máximo de 4 participantes por responsable. Contacta con el club para revisar el caso.'},{status:409,headers});
