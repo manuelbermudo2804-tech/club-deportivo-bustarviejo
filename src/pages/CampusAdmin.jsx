@@ -146,7 +146,7 @@ export default function CampusAdmin() {
   const registrationsWithoutContact = realSeasonRegistrations.filter(r => !String(r.adulto_email || "").trim() || !String(r.adulto_telefono || "").trim());
   const participantsWithoutGroup = confirmedParticipants.filter(p => !String(p.grupo_manual || "").trim());
   const communicationTargets = useMemo(() => {
-    const eligible = seasonRegistrations.filter(reg => {
+    const eligible = realSeasonRegistrations.filter(reg => {
       if (!reg.adulto_email) return false;
       if (communicationStatusFilter !== "todos" && (reg.estado || "pendiente") !== communicationStatusFilter) return false;
       if (communicationPaymentFilter !== "todos" && (reg.estado_pago || "pendiente") !== communicationPaymentFilter) return false;
