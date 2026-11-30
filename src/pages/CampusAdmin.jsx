@@ -619,7 +619,7 @@ export default function CampusAdmin() {
         <label className="block text-sm font-bold">O seleccionar una sola familia
           <select value={communicationRecipient} onChange={e=>setCommunicationRecipient(e.target.value)} className="mt-2 w-full rounded-xl border p-3 font-normal">
             <option value="">Selecciona una inscripción</option>
-            {seasonRegistrations.filter(r=>r.adulto_email).map(r=><option key={r.id} value={r.id}>{r.adulto_nombre} · {r.adulto_email}</option>)}
+            {realSeasonRegistrations.filter(r=>r.adulto_email).map(r=><option key={r.id} value={r.id}>{r.adulto_nombre} · {r.adulto_email}</option>)}
           </select>
         </label>
         <label className="block text-sm font-bold">Plantilla
