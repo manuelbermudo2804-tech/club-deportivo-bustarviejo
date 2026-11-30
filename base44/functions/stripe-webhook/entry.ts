@@ -1779,6 +1779,7 @@ Deno.serve(async (req) => {
           if (member) {
             const updateData = {
               stripe_subscription_status: subStatus,
+              renovacion_automatica: subStatus!=='canceled' && subscription.cancel_at_period_end!==true,
             };
 
             if (subStatus === 'canceled') {
