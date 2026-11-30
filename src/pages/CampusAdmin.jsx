@@ -221,7 +221,7 @@ export default function CampusAdmin() {
     if (filterManualGroup === "sin_grupo" && p.grupo_manual) return false;
     if (filterManualGroup !== "todos" && filterManualGroup !== "sin_grupo" && (p.grupo_manual || "") !== filterManualGroup) return false;
     return true;
-  }).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"","es")), [seasonParticipants, seasonRegistrations, filterText, filterWeek, filterAge, filterStatus, filterSocio, filterManualGroup]);
+  }).sort((a,b)=>(a.nombre||"").localeCompare(b.nombre||"","es")), [realSeasonParticipants, realSeasonRegistrations, filterText, filterWeek, filterAge, filterStatus, filterSocio, filterManualGroup]);
 
   const toggleParticipant = (id) => setSelectedParticipantIds(ids => ids.includes(id) ? ids.filter(x=>x!==id) : [...ids,id]);
   const toggleVisibleParticipants = () => {
