@@ -179,6 +179,28 @@
     "declaracion_responsable_version": {
       "type": "string",
       "description": "Versi\u00f3n del texto de la declaraci\u00f3n aceptada."
+    },
+    "stripe_subscription_id": {
+      "type": "string",
+      "description": "ID de la suscripci\u00f3n anual de Stripe asociada al alta de socio del Campus."
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "description": "ID del cliente de Stripe asociado a la suscripci\u00f3n."
+    },
+    "consentimiento_suscripcion_socio": {
+      "type": "boolean",
+      "default": false,
+      "description": "Aceptaci\u00f3n expresa de la renovaci\u00f3n autom\u00e1tica anual de la cuota de socio."
+    },
+    "consentimiento_suscripcion_socio_fecha": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha y hora de aceptaci\u00f3n expresa de la renovaci\u00f3n autom\u00e1tica."
+    },
+    "consentimiento_suscripcion_socio_version": {
+      "type": "string",
+      "description": "Versi\u00f3n del texto de consentimiento de suscripci\u00f3n aceptado."
     }
   },
   "required": [
