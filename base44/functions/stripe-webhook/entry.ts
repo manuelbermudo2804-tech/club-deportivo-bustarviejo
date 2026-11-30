@@ -1772,8 +1772,8 @@ Deno.serve(async (req) => {
           // Si no encontramos por subscription_id, buscar por email+temporada
           let member = members?.[0];
           if (!member && email) {
-            const byEmail = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
-            member = byEmail?.[0];
+            members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+            member = members?.[0];
           }
 
           if (member) {
