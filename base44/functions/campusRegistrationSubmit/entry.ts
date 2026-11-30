@@ -135,6 +135,7 @@ Deno.serve(async req=>{
     const activeExisting=(existingParticipants||[]).filter(p=>{
       if(String(p.temporada||'2027')!==campusYear || ['cancelado','lista_espera'].includes(p.estado)) return false;
       const parent=registrationById.get(p.registration_id);
+      if(parent?.stripe_test_mode===true||String(parent?.stripe_session_id||'').startsWith('cs_test_')) return false;
       // Solo un participante de una inscripción pagada y confirmada ocupa plaza.
       // Los checkouts abiertos, abandonados, fallidos o en revisión no bloquean aforo.
       return !!parent && parent.estado === 'confirmada' && parent.estado_pago === 'pagado' && p.estado === 'confirmado';
