@@ -75,7 +75,8 @@ Deno.serve(async (req) => {
         precio_quincena_general:Number(configured.precio_quincena_general),
         precio_quincena_socio:Number(configured.precio_quincena_socio),
         precio_cuatro_semanas_general:Number(configured.precio_mes_general),
-        precio_cuatro_semanas_socio:Number(configured.precio_mes_socio)
+        precio_cuatro_semanas_socio:Number(configured.precio_mes_socio),
+        cuota_socio:Number(configured.cuota_socio ?? 25)
       } }, { status:200, headers });
     }
     const email=String(body.email||'').trim().toLowerCase();
