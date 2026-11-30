@@ -1813,6 +1813,7 @@ Deno.serve(async (req) => {
             }
 
             await base44.asServiceRole.entities.ClubMember.update(member.id, updateData);
+            for (const additionalMember of (members||[]).slice(1)) await base44.asServiceRole.entities.ClubMember.update(additionalMember.id, updateData);
           }
         } catch (subErr) {
           console.error('[stripe-webhook] Error procesando actualización suscripción socio:', subErr?.message);
