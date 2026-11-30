@@ -163,7 +163,7 @@ export default function ClubMembership() {
     queryKey: ['myMemberships', user?.email],
     queryFn: async () => {
       try {
-        return user ? await base44.entities.ClubMember.filter({ email: user.email }) : [];
+        return user ? (await base44.entities.ClubMember.filter({ email: user.email })).filter(m => m.stripe_test_mode !== true) : [];
       } catch (error) {
         return [];
       }
@@ -194,7 +194,7 @@ export default function ClubMembership() {
     queryKey: ['allMemberships'],
     queryFn: async () => {
       try {
-        return await base44.entities.ClubMember.list();
+        return (await base44.entities.ClubMember.list()).filter(m => m.stripe_test_mode !== true);
       } catch (error) {
         return [];
       }
@@ -279,7 +279,7 @@ export default function ClubMembership() {
 
   // Función para generar número de socio único
   const generateNumeroSocio = async () => {
-    const allMembers = await base44.entities.ClubMember.list();
+    const allMembers = (await base44.entities.ClubMember.list()).filter(m => m.stripe_test_mode !== true);
     const currentYear = new Date().getFullYear();
     const membersThisYear = allMembers.filter(m => m.numero_socio?.includes(`CDB-${currentYear}`));
     const nextNumber = membersThisYear.length + 1;
@@ -507,7 +507,7 @@ export default function ClubMembership() {
           try {
             const res = await base44.entities.ClubMember.filter({ id: membershipId });
             const mem = res?.[0];
-            if (mem && mem.estado_pago !== 'Pagado') {
+            if (mem && mem.stripe_test_mode !== true && mem.estado_pago !== 'Pagado') {
               await base44.entities.ClubMember.delete(membershipId);
               queryClient.invalidateQueries({ queryKey: ['myMemberships'] });
               queryClient.invalidateQueries({ queryKey: ['allMemberships'] });
