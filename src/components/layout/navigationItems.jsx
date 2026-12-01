@@ -295,7 +295,7 @@ export function buildParentNavigation(ctx) {
     { title: "♻️ Mercadillo de familias", url: createPageUrl("Mercadillo"), icon: Gift, badge: marketNewCount > 0 ? marketNewCount : null },
     ...(ctx.porraActiva ? [{ title: "🏆 Porra Mundial 2026", url: createPageUrl("MiPorra"), icon: Trophy, highlight: true }] : []),
     ...(!onlyComplementary ? [{ title: "🏆 Competición", url: createPageUrl("CentroCompeticion"), icon: Trophy }] : []),
-    { title: "📢 Tablón del club", url: createPageUrl("Announcements"), icon: Megaphone },
+    { title: "📢 Anuncios", url: createPageUrl("Announcements"), icon: Megaphone },
     { title: "📄 Documentos y LOPIVI", url: createPageUrl("ParentDocuments"), icon: FileText },
     { title: "🛍️ Tienda y Equipación", url: createPageUrl("Tienda"), icon: ShoppingBag },
     { title: "🍀 Lotería Navidad", url: "/loteria", icon: Clover },
