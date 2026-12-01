@@ -124,7 +124,7 @@ export function generateAnswer({
       if (e.ubicacion) resp += `   📍 ${e.ubicacion}\n`;
       resp += "\n";
     });
-    resp += "Consulta detalles y confirma asistencia en **🎉 Eventos Club** del menú.";
+    resp += "Consulta las fechas y detalles en **📅 Agenda del club**. Si una actividad requiere confirmación, utiliza el enlace de respuesta que te envíe el club.";
     return resp;
   }
 
