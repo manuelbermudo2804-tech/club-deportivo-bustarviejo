@@ -20,7 +20,6 @@ export const ALL_TREASURER_BUTTONS = [
   { id: "calendario", title: "📅 Agenda del club", url: "/AgendaClub", icon: Calendar, gradient: "from-blue-600 to-blue-700", priority: 11, section: "club" },
   { id: "voluntariado", title: "🤝 Voluntariado y Comunidad", icon: Users, url: createPageUrl("Voluntariado"), gradient: "from-teal-600 to-teal-700", priority: 12, section: "club" },
   { id: "mercadillo", title: "🛍️ Mercadillo", icon: Gift, url: createPageUrl("Mercadillo"), gradient: "from-amber-600 to-amber-700", priority: 13, section: "club" },
-  { id: "eventos", title: "🎉 Eventos Club", icon: Calendar, url: createPageUrl("ParentEventRSVP"), gradient: "from-cyan-600 to-cyan-700", priority: 14, section: "club" },
   { id: "anuncios", title: "📢 Anuncios", url: createPageUrl("Announcements"), icon: Megaphone, gradient: "from-orange-600 to-red-700", priority: 15, section: "club" },
   { id: "mis_jugadores", title: "👨‍👩‍👧 Mis Hijos", url: createPageUrl("ParentPlayers"), icon: Users, gradient: "from-orange-600 to-orange-700", priority: 16, conditional: true, conditionKey: "hasPlayers", section: "club" },
   { id: "pagos_hijos", title: "💳 Pagos Mis Hijos", url: createPageUrl("ParentPayments"), icon: Euro, gradient: "from-green-600 to-emerald-700", priority: 17, conditional: true, conditionKey: "hasPlayers", section: "club" },
