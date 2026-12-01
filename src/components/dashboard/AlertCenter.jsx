@@ -433,7 +433,7 @@ const alerts = [];
       icon: Calendar,
       title: "🎉 Eventos Nuevos Publicados",
       description: `${newEvents.length} evento${newEvents.length > 1 ? 's' : ''} nuevo${newEvents.length > 1 ? 's' : ''} requiere${newEvents.length > 1 ? 'n' : ''} confirmación`,
-      url: createPageUrl("ParentEventRSVP"),
+      url: createPageUrl("AgendaClub"),
       color: "bg-indigo-500",
       priority: 5
     });
@@ -445,7 +445,7 @@ const alerts = [];
       icon: Calendar,
       title: "Eventos próximos",
       description: `${upcomingEvents} evento${upcomingEvents > 1 ? 's' : ''} esta semana`,
-      url: createPageUrl("ParentEventRSVP"),
+      url: createPageUrl("AgendaClub"),
       color: "bg-cyan-500",
       priority: 6
     });
