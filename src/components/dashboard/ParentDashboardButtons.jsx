@@ -16,7 +16,7 @@ export const ALL_PARENT_BUTTONS = [
   { id: "voluntariado", title: "🤝 Voluntariado y Comunidad", icon: Users, url: createPageUrl("Voluntariado"), gradient: "from-teal-600 to-teal-700", priority: 10 },
   { id: "mercadillo", title: "♻️ Mercadillo de familias", icon: Gift, url: createPageUrl("Mercadillo"), gradient: "from-amber-600 to-amber-700", priority: 11 },
   { id: "clasificaciones", title: "🏆 Competición", icon: Trophy, url: createPageUrl("CentroCompeticion"), gradient: "from-orange-600 to-orange-700", priority: 13, competitionOnly: true },
-  { id: "anuncios", title: "📢 Tablón del club", icon: Megaphone, url: createPageUrl("Announcements"), gradient: "from-pink-600 to-pink-700", priority: 14 },
+  { id: "anuncios", title: "📢 Anuncios", icon: Megaphone, url: createPageUrl("Announcements"), gradient: "from-pink-600 to-pink-700", priority: 14 },
   { id: "documentos", title: "📄 Documentos y LOPIVI", icon: FileText, url: createPageUrl("ParentDocuments"), gradient: "from-slate-600 to-slate-700", priority: 15 },
   { id: "tienda", title: "🛍️ Tienda y Equipación", icon: ShoppingBag, url: createPageUrl("Tienda"), gradient: "from-orange-600 to-orange-700", priority: 16 },
   { id: "galeria", title: "🖼️ Ver fotos del club", icon: Image, url: createPageUrl("Gallery"), gradient: "from-indigo-600 to-indigo-700", priority: 17 },
