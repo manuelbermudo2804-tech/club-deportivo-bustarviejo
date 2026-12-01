@@ -96,11 +96,9 @@ export default function FamilyGuide() {
       color: "bg-indigo-600",
       title: "7. Calendario y Eventos",
       steps: [
-        '"📅 Calendario y Horarios": horarios de entrenamientos',
-        '"🎉 Eventos Club": fiestas, comidas, torneos especiales',
-        'Confirma asistencia a eventos si lo requieren',
-        'Consulta ubicación y hora de cada actividad',
-        'Añade eventos al calendario de tu móvil'
+        '"📅 Agenda del club": entrenamientos, partidos y eventos publicados',
+        'Consulta allí fechas, horarios y ubicaciones de las actividades',
+        'Añade las actividades que te interesen al calendario de tu móvil'
       ]
     },
     {
