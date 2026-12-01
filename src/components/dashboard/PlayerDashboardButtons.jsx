@@ -34,7 +34,6 @@ export const DEFAULT_PLAYER_BUTTONS = [
   "chat_equipo",
   "calendario",
   "anuncios",
-  "eventos",
   "clasificaciones",
   "documentos",
   "galeria",
@@ -51,7 +50,6 @@ export const DEFAULT_BASKETBALL_PLAYER_BUTTONS = [
   "chat_equipo",
   "calendario",
   "anuncios",
-  "eventos",
   "documentos",
   "galeria",
   "encuestas"
