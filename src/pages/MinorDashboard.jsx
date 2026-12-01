@@ -574,7 +574,6 @@ export default function MinorDashboard() {
           <QuickActionCard emoji="📅" title="Calendario" subtitle="Horarios" href={"/AgendaClub"} color="from-blue-600 to-cyan-700" delay={0.12} />
           {!isComplementaria && <QuickActionCard emoji="🏆" title="Competición" subtitle="Clasificación" href={createPageUrl("CentroCompeticion")} color="from-yellow-500 to-orange-600" delay={0.14} />}
           <QuickActionCard emoji="📢" title="Anuncios" subtitle="Noticias" href={createPageUrl("Announcements")} color="from-pink-500 to-rose-600" badge={unreadAnnouncements} delay={0.16} />
-          <QuickActionCard emoji="🎉" title="Eventos" subtitle="Actividades" href={createPageUrl("ParentEventRSVP")} color="from-purple-500 to-violet-600" delay={0.18} />
           {!isComplementaria && <QuickActionCard emoji="📊" title="Valoraciones" subtitle="Mi nivel" href={createPageUrl("PlayerEvaluations")} color="from-indigo-500 to-blue-600" delay={0.2} />}
           <QuickActionCard emoji="🖼️" title="Galería" subtitle="Fotos" href={createPageUrl("Gallery")} color="from-teal-500 to-cyan-600" delay={0.22} />
           <QuickActionCard emoji="✉️" title="Mi Buzón" subtitle="Tu voz" href={createPageUrl("JuniorMailbox")} color="from-pink-500 to-purple-600" badge={unreadMailbox} delay={0.24} />
