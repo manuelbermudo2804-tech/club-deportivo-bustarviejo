@@ -139,7 +139,6 @@ export default function MinorPreview() {
           {[
             { emoji: "📅", title: "Calendario", subtitle: "Horarios", color: "from-blue-600 to-cyan-700" },
             { emoji: "📢", title: "Anuncios", subtitle: "Noticias", color: "from-pink-500 to-rose-600" },
-            { emoji: "🎉", title: "Eventos", subtitle: "Actividades", color: "from-purple-500 to-violet-600" },
             { emoji: "🖼️", title: "Galería", subtitle: "Fotos", color: "from-teal-500 to-cyan-600" },
             { emoji: "✉️", title: "Mi Buzón", subtitle: "Tu voz", color: "from-pink-500 to-purple-600" },
             { emoji: "📋", title: "Encuestas", subtitle: "Opina", color: "from-orange-500 to-amber-600" },
