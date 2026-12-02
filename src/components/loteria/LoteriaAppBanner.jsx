@@ -26,10 +26,11 @@ export default function LoteriaAppBanner() {
       <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-black text-white sm:text-base">🍀 {campana.titulo || "Lotería de Navidad"} · {campana.numero}</p>
+          <p className="mt-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-200 sm:text-xs">Agotada en comercios · Solo quedan online</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1">
             {typeof restantes === "number" && (
               <p className="text-xl font-black leading-none text-amber-300 sm:text-2xl">
-                {restantes} <span className="text-sm font-bold text-amber-200 sm:text-base">décimos quedan</span>
+                {restantes} <span className="text-sm font-bold text-amber-200 sm:text-base">décimos disponibles online</span>
               </p>
             )}
             {campana.fecha_cierre && (
@@ -38,7 +39,7 @@ export default function LoteriaAppBanner() {
           </div>
         </div>
         <span className="flex shrink-0 items-center gap-1 rounded-lg bg-amber-300 px-3 py-2 text-sm font-black text-red-950 shadow">
-          Comprar <ArrowUpRight className="h-4 w-4" />
+          Comprar online <ArrowUpRight className="h-4 w-4" />
         </span>
       </div>
     </a>
