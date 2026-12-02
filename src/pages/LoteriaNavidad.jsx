@@ -5,7 +5,6 @@ import { Loader2, ShoppingCart, ArrowUpRight } from "lucide-react";
 import DecimoTicket from "@/components/loteria/DecimoTicket";
 import SeccionLoteria from "@/components/loteria/SeccionLoteria";
 import TuLoteroAccess from "@/components/loteria/TuLoteroAccess";
-import ComercioCard from "@/components/loteria/ComercioCard";
 import CompartirLoteriaButton from "@/components/loteria/CompartirLoteriaButton";
 import PremioResultado from "@/components/loteria/PremioResultado";
 import TextoLoteria from "@/components/loteria/TextoLoteria";
@@ -36,7 +35,7 @@ export default function LoteriaNavidad() {
   // Se actualizan desde la página, sin alterar la carga de la campaña ni los pagos.
   useEffect(() => {
     const title = "Lotería de Navidad 2026 | CD Bustarviejo";
-    const description = "Compra la Lotería de Navidad del C.D. Bustarviejo online a través de TuLotero y consulta el número del club y los comercios colaboradores en Bustarviejo.";
+    const description = "La Lotería de Navidad del C.D. Bustarviejo está agotada en los comercios. Consigue los últimos décimos disponibles exclusivamente online a través de TuLotero.";
     document.title = title;
 
     const setMeta = (selector, attribute, value) => {
@@ -67,7 +66,6 @@ export default function LoteriaNavidad() {
   }
 
   const campana = data?.campana;
-  const comercios = data?.comercios || [];
   const cerrada = ventaCerrada(campana);
 
   if (!campana) {
@@ -94,14 +92,15 @@ export default function LoteriaNavidad() {
             <ShoppingCart className="h-7 w-7" />
           </div>
           <p className="mb-2 text-xs font-black uppercase tracking-[0.16em]">🎟️ Lotería de Navidad · CD Bustarviejo</p>
-          <h2 className="text-2xl font-black leading-tight sm:text-3xl">¡Quedan muy pocos décimos en los comercios!</h2>
+          <h2 className="text-2xl font-black leading-tight sm:text-3xl">¡Agotados en los comercios!</h2>
+          <p className="mx-auto mt-2 max-w-lg text-base font-black sm:text-lg">Los últimos décimos están disponibles exclusivamente online.</p>
           {typeof data?.tulotero?.restantes === "number" && (
             <div className="mx-auto mt-4 inline-flex flex-col items-center rounded-2xl bg-red-950 px-6 py-3 text-amber-300 shadow-lg">
               <span className="text-4xl font-black leading-none sm:text-5xl">{data.tulotero.restantes}</span>
               <span className="mt-1 text-xs font-black uppercase tracking-[0.14em] text-amber-200">décimos disponibles online</span>
             </div>
           )}
-          <p className="mx-auto mt-3 max-w-lg text-sm font-semibold leading-relaxed sm:text-base">Si todavía no tienes el tuyo, aún puedes conseguirlo online. ¡Colabora con el club y no te quedes sin lotería!</p>
+          <p className="mx-auto mt-3 max-w-lg text-sm font-semibold leading-relaxed sm:text-base">Ya no quedan décimos en los puntos de venta del pueblo. Si todavía no tienes el tuyo, puedes conseguirlo online a través de TuLotero.</p>
           <div className="mx-auto mt-4 max-w-lg rounded-2xl border border-red-950/15 bg-white/45 px-4 py-3 text-sm leading-relaxed shadow-sm sm:text-base">
             <p className="font-black">🧡 Tu décimo también ayuda al club</p>
             <p className="mt-1">De los 22 €, <strong>2 € son para el CD Bustarviejo</strong> y contribuyen a financiar la actividad de nuestros equipos. ¡Gracias por apoyar al club! ⚽</p>
@@ -133,20 +132,13 @@ export default function LoteriaNavidad() {
         )}
 
         {!cerrada && <>
-        <SeccionLoteria numero="1" titulo="Dónde comprarlo en el pueblo" icono="🏪">
-          {comercios.length === 0 ? (
-            <p className="text-slate-600 text-sm">Pronto publicaremos los comercios colaboradores.</p>
-          ) : (
-            <div className="space-y-3">
-              {comercios.map((c) => (
-                <ComercioCard key={c.id} comercio={c} />
-              ))}
-            </div>
-          )}
-        </SeccionLoteria>
+        <div className="rounded-2xl border border-amber-300/40 bg-amber-300/10 p-4 text-center text-amber-100">
+          <p className="font-black">🏪 Venta en comercios agotada</p>
+          <p className="mt-1 text-sm">A partir de ahora, la compra se realiza únicamente online.</p>
+        </div>
 
         {campana.tulotero_password && (
-          <SeccionLoteria numero="2" titulo="Acceso a TuLotero" icono="📱">
+          <SeccionLoteria numero="1" titulo="Acceso a TuLotero" icono="📱">
             <TuLoteroAccess password={campana.tulotero_password} />
           </SeccionLoteria>
         )}
@@ -160,7 +152,7 @@ export default function LoteriaNavidad() {
 
         <div className="rounded-2xl border border-amber-400/40 bg-white/5 backdrop-blur p-5 text-center space-y-3">
           <p className="text-amber-100 font-semibold">
-            🍀 Comparte esta página y ayuda al club a vender más décimos
+            🍀 Consigue tu décimo online y ayuda al CD Bustarviejo
           </p>
           <CompartirLoteriaButton mensaje={campana.mensaje_whatsapp} />
         </div>
