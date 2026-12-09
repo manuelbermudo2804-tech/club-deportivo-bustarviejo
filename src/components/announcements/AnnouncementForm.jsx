@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Loader2, Mail, Pin, Clock, AlertCircle, Sparkles, Bell, ShieldAlert, Bold, Highlighter, Heading2 } from "lucide-react";
+import { Loader2, Mail, Pin, Clock, AlertCircle, Sparkles, Bell, ShieldAlert, Bold, Highlighter, Heading2, ImagePlus, X } from "lucide-react";
 import AnnouncementCtaSelector from "./AnnouncementCtaSelector";
 
 export default function AnnouncementForm({ announcement, onSubmit, onCancel, isSubmitting }) {
@@ -42,7 +42,29 @@ export default function AnnouncementForm({ announcement, onSubmit, onCancel, isS
   });
 
   const [userSearch, setUserSearch] = useState("");
+  const [uploadingPoster, setUploadingPoster] = useState(false);
+  const posterInputRef = useRef(null);
   const contenidoRef = useRef(null);
+
+  const handlePosterUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { alert("Selecciona una imagen (JPG, PNG o WebP)."); event.target.value = ""; return; }
+    if (file.size > 15 * 1024 * 1024) { alert("La imagen no puede superar los 15 MB."); event.target.value = ""; return; }
+    setUploadingPoster(true);
+    try {
+      const result = await base44.integrations.Core.UploadFile({ file });
+      const url = result?.file_url || result?.url;
+      if (!url) throw new Error("La plataforma no ha devuelto la URL de la imagen.");
+      setCurrentAnnouncement(prev => ({ ...prev, cartel_imagen_url: url }));
+    } catch (error) {
+      console.error("Error subiendo cartel:", error);
+      alert("No se ha podido subir la imagen. Inténtalo de nuevo.");
+    } finally {
+      setUploadingPoster(false);
+      event.target.value = "";
+    }
+  };
   const convertirTextoAHtml = (texto = "") => texto.split("\n").map((linea) => {
     if (linea.startsWith("## ")) return `<h3>${linea.slice(3)}</h3>`;
     const html = linea.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>").replace(/==(.*?)==/g, "<mark>$1</mark>");
@@ -202,6 +224,31 @@ export default function AnnouncementForm({ announcement, onSubmit, onCancel, isS
                   onChange={(e) => setCurrentAnnouncement({ ...currentAnnouncement, titulo: e.target.value })}
                   required
                 />
+              </div>
+
+              {/* Cartel o imagen adjunta al anuncio */}
+              <div className="space-y-3 md:col-span-2 rounded-xl border-2 border-dashed border-orange-200 bg-orange-50/60 p-4">
+                <div>
+                  <Label className="flex items-center gap-2 text-base font-semibold text-slate-900"><ImagePlus className="h-5 w-5 text-orange-600" /> Cartel o imagen del anuncio</Label>
+                  <p className="mt-1 text-sm text-slate-600">Adjunta un cartel JPG, PNG o WebP. Se mostrará completo dentro del anuncio para que las familias puedan ampliarlo.</p>
+                </div>
+                {currentAnnouncement.cartel_imagen_url ? (
+                  <div className="space-y-2">
+                    <div className="overflow-hidden rounded-xl border bg-white">
+                      <img src={currentAnnouncement.cartel_imagen_url} alt="Vista previa del cartel adjunto" className="mx-auto max-h-[520px] w-full object-contain" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => posterInputRef.current?.click()} disabled={uploadingPoster}>Cambiar imagen</Button>
+                      <Button type="button" variant="outline" size="sm" className="text-red-600" onClick={() => setCurrentAnnouncement(prev => ({ ...prev, cartel_imagen_url: "" }))}><X className="mr-1 h-4 w-4" /> Quitar imagen</Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button type="button" variant="outline" className="w-full border-orange-300 bg-white" onClick={() => posterInputRef.current?.click()} disabled={uploadingPoster}>
+                    {uploadingPoster ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Subiendo imagen...</> : <><ImagePlus className="mr-2 h-4 w-4" /> Adjuntar cartel o imagen</>}
+                  </Button>
+                )}
+                <input ref={posterInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" className="hidden" onChange={handlePosterUpload} />
+                <p className="text-xs text-slate-500">Tamaño máximo: 15 MB. La imagen se guarda en la biblioteca de archivos de la app.</p>
               </div>
 
               {/* Prioridad */}
