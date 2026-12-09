@@ -103,6 +103,19 @@ export default function AnnouncementCard({ announcement, onEdit, onDelete, isAdm
         </div>
 
         <CardContent className="p-3">
+          {announcement.cartel_imagen_url && (
+            <div className="mb-3 overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <a href={announcement.cartel_imagen_url} target="_blank" rel="noopener noreferrer" className="block" title="Abrir cartel a tamaño completo">
+                <img
+                  src={announcement.cartel_imagen_url}
+                  alt={`Cartel del anuncio: ${announcement.titulo || ""}`}
+                  loading="lazy"
+                  className="mx-auto max-h-[680px] w-full object-contain"
+                />
+                <span className="block border-t border-slate-100 bg-slate-50 px-3 py-2 text-center text-xs font-semibold text-slate-600">Toca para ampliar el cartel</span>
+              </a>
+            </div>
+          )}
           <div className={`text-sm text-slate-700 mb-2 leading-relaxed whitespace-pre-wrap break-words ${!expanded && necesitaExpandir ? "line-clamp-3" : ""}`}>
             {contenido.split("\n").map((linea, i) => {
               const esTitulo = linea.startsWith("## ");
