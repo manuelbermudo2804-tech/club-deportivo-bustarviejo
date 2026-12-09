@@ -6,6 +6,7 @@ const TONES = {
   red: "bg-red-100 text-red-600",
   blue: "bg-blue-100 text-blue-600",
   cyan: "bg-cyan-100 text-cyan-600",
+  amber: "bg-amber-100 text-amber-700",
 };
 
 export default function DiagMetric({ icon: Icon, label, value, tone = "slate" }) {
