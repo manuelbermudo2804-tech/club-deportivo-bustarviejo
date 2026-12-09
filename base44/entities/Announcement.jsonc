@@ -217,6 +217,10 @@
         "type": "string"
       },
       "description": "Categor\u00edas destinatarias de anuncios grupales. Si contiene Todos, se dirige a todos los grupos."
+    },
+    "cartel_imagen_url": {
+      "type": "string",
+      "description": "URL p\u00fablica del cartel o imagen adjunta al anuncio"
     }
   },
   "required": [
