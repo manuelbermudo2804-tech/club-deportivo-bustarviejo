@@ -169,6 +169,40 @@
       },
       "description": "Encuesta r\u00e1pida en el mensaje"
     },
+    "lista": {
+      "type": "object",
+      "description": "Lista de apuntados (tipo WhatsApp): cada familia se a\u00f1ade con un toque",
+      "properties": {
+        "titulo": {
+          "type": "string"
+        },
+        "cerrada": {
+          "type": "boolean",
+          "default": false
+        },
+        "apuntados": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nombre": {
+                "type": "string"
+              },
+              "usuario_email": {
+                "type": "string"
+              },
+              "usuario_nombre": {
+                "type": "string"
+              },
+              "fecha": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        }
+      }
+    },
     "ubicacion": {
       "type": "object",
       "properties": {

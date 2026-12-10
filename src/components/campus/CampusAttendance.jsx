@@ -5,6 +5,7 @@ import CampusPasarLista from "@/components/campus/CampusPasarLista";
 
 const WEEKS=[{key:"S1",label:"Semana 1"},{key:"S2",label:"Semana 2"},{key:"S3",label:"Semana 3"},{key:"S4",label:"Semana 4"},{key:"S5",label:"Semana 5"}];
 const dateForWeek=(start,i)=>{const d=new Date((start||"2027-06-28")+"T12:00:00");d.setDate(d.getDate()+i*7);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const nowTime=()=>new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
 const defaultWeekIndex=start=>{const now=new Date();const todayLocal=new Date(now.getFullYear(),now.getMonth(),now.getDate());const first=new Date((start||"2027-06-28")+"T12:00:00");const diff=Math.floor((todayLocal-first)/86400000);return diff<0?0:Math.min(4,Math.floor(diff/7));};
 const cleanDni=v=>String(v||"").replace(/[\s.-]/g,"").toUpperCase();
 const dayLabel=date=>new Date(date+"T12:00:00").toLocaleDateString("es-ES",{weekday:"short",day:"2-digit",month:"2-digit"});

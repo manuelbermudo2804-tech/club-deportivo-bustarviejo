@@ -34,6 +34,8 @@ import { mentionCandidates } from "@/lib/chatMentions";
 import { uploadChatImage, isChatImage } from "@/components/chat/uploadChatImage";
 import { newClientId, isNetworkError, queueChatMessage } from "@/lib/chatQueue";
 import ChatPendingBanner from "../chat/ChatPendingBanner";
+import ListaMessage from "../chat/ListaMessage";
+import ChatListaDialog from "../chat/ChatListaDialog";
 
 const REACTIONS = ["👍", "❤️", "✅", "👏", "🎉"];
 const DIAS_SEMANA = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -56,6 +58,7 @@ export default function CoachChatWindow({ selectedCategory, user, allPlayers }) 
   const [showReactions, setShowReactions] = useState(null);
   const [showImagePreview, setShowImagePreview] = useState(null);
   const [showPollDialog, setShowPollDialog] = useState(false);
+  const [showListaDialog, setShowListaDialog] = useState(false);
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState(["", ""]);
   const [replyingTo, setReplyingTo] = useState(null);
@@ -504,6 +507,7 @@ export default function CoachChatWindow({ selectedCategory, user, allPlayers }) 
         audio_duracion: messageData.audio_duracion,
         archivos_adjuntos: messageData.adjuntos || messageData.archivos_adjuntos || [],
         encuesta: messageData.encuesta,
+        lista: messageData.lista,
         ubicacion: messageData.ubicacion,
         respuesta_a: messageData.respuesta_a,
         mensaje_citado: messageData.mensaje_citado,
@@ -805,7 +809,7 @@ export default function CoachChatWindow({ selectedCategory, user, allPlayers }) 
                       <div className="mt-1">
                         <ChatAudioBubble url={msg.audio_url} duration={msg.audio_duracion} isMine={isMine} />
                       </div>
-                    ) : msg.encuesta ? null : (
+                    ) : (msg.encuesta || msg.lista) ? null : (
                       <p style={{fontSize: msg.mensaje?.trim().length <= 3 ? '3rem' : '15px', lineHeight: '1.4', fontWeight: 400, whiteSpace: 'pre-wrap', wordWrap: 'break-word'}}>
                         <EmojiScaler content={msg.mensaje} currentUserName={user?.full_name} />
                         {msg.editado && <span className="text-xs opacity-50 ml-1">(editado)</span>}
@@ -840,6 +844,17 @@ export default function CoachChatWindow({ selectedCategory, user, allPlayers }) 
                        userName={user.full_name}
                        onVote={(msgId, optionIdx) => votePollMutation.mutate({ messageId: msgId, optionIndex: optionIdx })}
                        isCreator={msg.remitente_email === user.email}
+                     />
+                   )}
+
+                   {msg.lista && (
+                     <ListaMessage
+                       lista={msg.lista}
+                       messageId={msg.id}
+                       userEmail={user.email}
+                       isCreator={msg.remitente_email === user.email}
+                       isAdmin={user.role === 'admin'}
+                       onChanged={() => queryClient.invalidateQueries({ queryKey: ['coachGroupMessages'] })}
                      />
                    )}
 
@@ -925,9 +940,11 @@ export default function CoachChatWindow({ selectedCategory, user, allPlayers }) 
         onCameraCapture={handleCameraCapture}
         onLocationClick={() => setShowLocationDialog(true)}
         onPollClick={() => setShowPollDialog(true)}
+        onListClick={() => setShowListaDialog(true)}
         uploading={uploading || uploadingImage}
         placeholder="Escribe un mensaje..."
       />
+      <ChatListaDialog open={showListaDialog} onOpenChange={setShowListaDialog} onSend={handleSendMessage} />
 
       {/* Dialogs */}
       <Dialog open={showLocationDialog} onOpenChange={setShowLocationDialog}>

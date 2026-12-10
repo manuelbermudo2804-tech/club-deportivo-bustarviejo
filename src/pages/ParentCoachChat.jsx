@@ -33,6 +33,8 @@ import { uploadChatImage } from "@/components/chat/uploadChatImage";
 import useMentionNames from "@/hooks/useMentionNames";
 import { newClientId, isNetworkError, queueChatMessage } from "@/lib/chatQueue";
 import ChatPendingBanner from "@/components/chat/ChatPendingBanner";
+import ListaMessage from "@/components/chat/ListaMessage";
+import ChatListaDialog from "@/components/chat/ChatListaDialog";
 
 
 const REACTIONS = ["👍", "❤️", "😊", "👏", "🎉", "⚽"];
@@ -323,6 +325,7 @@ export default function ParentCoachChat() {
          archivos_adjuntos: messageData.adjuntos || [],
          ...(messageData.ubicacion ? { ubicacion: messageData.ubicacion } : {}),
          ...(messageData.encuesta ? { encuesta: messageData.encuesta } : {}),
+         ...(messageData.lista ? { lista: messageData.lista } : {}),
          ...(messageData.respuesta_a ? { respuesta_a: messageData.respuesta_a } : {}),
          ...(messageData.mensaje_citado ? { mensaje_citado: messageData.mensaje_citado } : {}),
          grupo_id: gid,
@@ -430,6 +433,7 @@ export default function ParentCoachChat() {
 
   const [showLocationDlg, setShowLocationDlg] = useState(false);
   const [showPollDlg, setShowPollDlg] = useState(false);
+  const [showListaDlg, setShowListaDlg] = useState(false);
   const handleSendMessage = useCallback((messageData) => {
     if (replyingTo) {
       messageData.respuesta_a = replyingTo.id;
@@ -561,7 +565,7 @@ export default function ParentCoachChat() {
                     </div>
                   )}
                   <div className={`flex ${isMine ? 'justify-end mr-2' : 'justify-start ml-2'} group ${sameAuthorRun ? 'mt-0.5' : 'mt-2'}`}>
-                    {(msg.mensaje || msg.audio_url || msg.archivos_adjuntos?.length > 0) && !msg.encuesta && !msg.poll && !msg.ubicacion && (
+                    {(msg.mensaje || msg.audio_url || msg.archivos_adjuntos?.length > 0) && !msg.encuesta && !msg.poll && !msg.lista && !msg.ubicacion && (
                       <div className="max-w-[72%] rounded-2xl px-3 py-2 relative" style={{
                         fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
                         fontSize: '15px', lineHeight: '1.4', fontWeight: 400, wordWrap: 'break-word', whiteSpace: 'pre-wrap',
@@ -623,6 +627,13 @@ export default function ParentCoachChat() {
                         <p className="text-xs text-slate-500 mt-1 px-2">{format(parseChatDate(msg.created_date), "HH:mm", { locale: es })}</p>
                       </div>
                     )}
+                    {msg.lista && (
+                      <div className="w-full max-w-[85%] rounded-2xl p-2" style={{ backgroundColor: isMine ? '#DCF8C6' : '#FFFFFF', boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)' }}>
+                        <div className="mb-1 px-2"><p className={`text-xs font-semibold ${isCoach ? 'text-green-700' : 'text-blue-700'}`}>{isMine ? 'Tú' : `${isCoach ? '🏃 ' : ''}${msg.remitente_nombre}`}</p></div>
+                        <ListaMessage lista={msg.lista} messageId={msg.id} userEmail={user.email} isCreator={msg.remitente_email === user.email} isAdmin={user.role === 'admin'} onChanged={() => queryClient.invalidateQueries({ queryKey: ['coachParentChatMessages', categoryKey] })} />
+                        <p className="text-xs text-slate-500 mt-1 px-2">{format(parseChatDate(msg.created_date), "HH:mm", { locale: es })}</p>
+                      </div>
+                    )}
                     {msg.ubicacion && (
                       <div className="w-full max-w-[85%] rounded-2xl p-2" style={{ backgroundColor: isMine ? '#DCF8C6' : '#FFFFFF', boxShadow: '0 1px 0.5px rgba(0,0,0,0.13)' }}>
                         <div className="mb-1 px-2"><p className={`text-xs font-semibold ${isCoach ? 'text-green-700' : 'text-blue-700'}`}>{isMine ? 'Tú' : `${isCoach ? '🏃 ' : ''}${msg.remitente_nombre}`}</p></div>
@@ -649,9 +660,10 @@ export default function ParentCoachChat() {
           </div>
         )}
         <ChatPendingBanner grupoId={toGroupId(selectedCategory || "")} />
-        <UnifiedChatInput mentionCandidates={mentionCandidates(messages, user?.full_name, [categoryCoach?.full_name, ...teamMentionNames])} onSendMessage={handleSendMessage} onFileUpload={handleFileUpload} onCameraCapture={handleCameraCapture} onLocationClick={() => setShowLocationDlg(true)} onPollClick={() => setShowPollDlg(true)} uploading={uploading || uploadingImage} placeholder="Escribe tu mensaje..." />
+        <UnifiedChatInput mentionCandidates={mentionCandidates(messages, user?.full_name, [categoryCoach?.full_name, ...teamMentionNames])} onSendMessage={handleSendMessage} onFileUpload={handleFileUpload} onCameraCapture={handleCameraCapture} onLocationClick={() => setShowLocationDlg(true)} onPollClick={() => setShowPollDlg(true)} onListClick={() => setShowListaDlg(true)} uploading={uploading || uploadingImage} placeholder="Escribe tu mensaje..." />
         <ChatLocationDialog open={showLocationDlg} onOpenChange={setShowLocationDlg} onSend={handleSendMessage} />
         <ChatPollDialog open={showPollDlg} onOpenChange={setShowPollDlg} onSend={handleSendMessage} />
+        <ChatListaDialog open={showListaDlg} onOpenChange={setShowListaDlg} onSend={handleSendMessage} />
       </div>
     );
 

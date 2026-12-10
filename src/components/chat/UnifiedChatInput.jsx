@@ -1,7 +1,7 @@
 import React, { useState, useEffect, memo, useRef } from "react";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Send, Smile, Paperclip, Camera, MapPin, BarChart3, FileText, X } from "lucide-react";
+import { Send, Smile, Paperclip, Camera, MapPin, BarChart3, FileText, X, ListOrdered } from "lucide-react";
 import EmojiPicker from "./EmojiPicker";
 import AudioRecordButton from "./AudioRecordButton";
 
@@ -27,6 +27,7 @@ const UnifiedChatInput = memo(function UnifiedChatInput({
   onCameraCapture,
   onLocationClick,
   onPollClick,
+  onListClick,
   uploading,
   placeholder = "Escribe un mensaje...",
   showAudio = true,
@@ -52,7 +53,8 @@ const UnifiedChatInput = memo(function UnifiedChatInput({
   const hasCamera = !!onCameraCapture;
   const hasLocation = !!onLocationClick;
   const hasPoll = !!onPollClick;
-  const attachActions = [hasFiles, hasCamera, hasLocation, hasPoll].filter(Boolean).length;
+  const hasList = !!onListClick;
+  const attachActions = [hasFiles, hasCamera, hasLocation, hasPoll, hasList].filter(Boolean).length;
 
   const handleSend = () => {
     if (!localText.trim() && pendingAttachments.length === 0) return;
@@ -168,7 +170,7 @@ const UnifiedChatInput = memo(function UnifiedChatInput({
                   <>
                     <div className="fixed inset-0 z-40" onClick={() => setShowAttachMenu(false)} />
                     <div className="fixed bottom-[70px] left-1/2 -translate-x-1/2 bg-white rounded-3xl shadow-2xl p-4 z-50 border-2 border-slate-200 w-[340px]">
-                      <div className={`grid gap-3 ${attachActions >= 4 ? 'grid-cols-4' : attachActions === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                      <div className={`grid gap-3 ${attachActions === 4 ? 'grid-cols-4' : attachActions >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
                         {hasFiles && (
                           <button onClick={() => { fileInputRef.current?.click(); setShowAttachMenu(false); }} className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-all">
                             <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center shadow-sm">
@@ -199,6 +201,14 @@ const UnifiedChatInput = memo(function UnifiedChatInput({
                               <BarChart3 className="w-6 h-6 text-purple-600" />
                             </div>
                             <span className="text-xs font-medium text-slate-700">Encuesta</span>
+                          </button>
+                        )}
+                        {hasList && (
+                          <button onClick={() => { onListClick?.(); setShowAttachMenu(false); }} className="flex flex-col items-center gap-1.5 p-2 rounded-2xl hover:bg-slate-50 active:bg-slate-100 transition-all">
+                            <div className="w-12 h-12 rounded-full bg-amber-50 flex items-center justify-center shadow-sm">
+                              <ListOrdered className="w-6 h-6 text-amber-600" />
+                            </div>
+                            <span className="text-xs font-medium text-slate-700">Lista</span>
                           </button>
                         )}
                       </div>

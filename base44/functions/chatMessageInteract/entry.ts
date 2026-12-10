@@ -108,6 +108,39 @@ Deno.serve(async (req) => {
       return Response.json({ ok: true });
     }
 
+    // Listas de apuntados (tipo WhatsApp): cada uno se añade o quita a sí mismo
+    if (action === 'lista_add' || action === 'lista_remove' || action === 'lista_toggle') {
+      if (!msg.lista) return Response.json({ error: 'El mensaje no tiene lista' }, { status: 400 });
+      const lista = msg.lista;
+      const apuntados = lista.apuntados || [];
+      const esAutor = msg.remitente_email === user.email || user.role === 'admin';
+
+      if (action === 'lista_toggle') {
+        if (!esAutor) return Response.json({ error: 'Solo quien creó la lista puede cerrarla' }, { status: 403 });
+        await base44.asServiceRole.entities.ChatMessage.update(messageId, { lista: { ...lista, cerrada: !lista.cerrada } });
+        return Response.json({ ok: true });
+      }
+      if (lista.cerrada) return Response.json({ error: 'La lista está cerrada' }, { status: 400 });
+
+      if (action === 'lista_add') {
+        const nombre = String(body.nombre || '').trim().slice(0, 80);
+        if (!nombre) return Response.json({ error: 'Escribe un nombre' }, { status: 400 });
+        if (apuntados.some((a) => a.nombre.toLowerCase() === nombre.toLowerCase())) {
+          return Response.json({ error: 'Ese nombre ya está en la lista' }, { status: 400 });
+        }
+        const nuevos = [...apuntados, { nombre, usuario_email: user.email, usuario_nombre: user.full_name, fecha: now }];
+        await base44.asServiceRole.entities.ChatMessage.update(messageId, { lista: { ...lista, apuntados: nuevos } });
+        return Response.json({ ok: true });
+      }
+
+      const idx = Number(body.index);
+      const item = apuntados[idx];
+      if (!item) return Response.json({ error: 'No encontrado' }, { status: 404 });
+      if (item.usuario_email !== user.email && !esAutor) return Response.json({ error: 'Solo puedes quitar tus nombres' }, { status: 403 });
+      await base44.asServiceRole.entities.ChatMessage.update(messageId, { lista: { ...lista, apuntados: apuntados.filter((_, i) => i !== idx) } });
+      return Response.json({ ok: true });
+    }
+
     return Response.json({ error: 'Acción no soportada' }, { status: 400 });
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 });
