@@ -38,7 +38,7 @@ export default function ChatMessageActions({
         <Button
           size="sm"
           variant="ghost"
-          className="opacity-0 group-hover:opacity-100 h-6 w-6 p-0"
+          className="opacity-60 lg:opacity-0 lg:group-hover:opacity-100 h-6 w-6 p-0"
         >
           <span className="text-lg">⋮</span>
         </Button>

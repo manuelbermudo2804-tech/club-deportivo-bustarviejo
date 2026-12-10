@@ -242,7 +242,9 @@ const UnifiedChatInput = memo(function UnifiedChatInput({
                 handleFileUploadLocal({ target: { files } });
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
+                // En móvil (como WhatsApp) Intro = salto de línea; se envía con el botón
+                const isTouch = window.matchMedia?.('(pointer: coarse)').matches;
+                if (e.key === 'Enter' && !e.shiftKey && !isTouch) {
                   e.preventDefault();
                   handleSend();
                 }
