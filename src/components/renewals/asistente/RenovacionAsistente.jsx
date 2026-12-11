@@ -5,6 +5,7 @@ import PasoTemporada from "./PasoTemporada";
 import PasoQuien from "./PasoQuien";
 import PasoPlazo from "./PasoPlazo";
 import PasoAvisar from "./PasoAvisar";
+import GuiaRenovacion from "./GuiaRenovacion";
 import { temporadaEsSiguiente, fechaLimiteValida } from "./asistenteUtils";
 
 // Todo el proceso de renovación en una sola pantalla, en orden.
@@ -24,6 +25,7 @@ export default function RenovacionAsistente({ cfg, players }) {
 
   return (
     <div className="space-y-4">
+      <GuiaRenovacion />
       <PasoTemporada temporada={cfg.temporada} ok={temporadaOk} />
       <PasoQuien cfg={cfg} update={update} players={players} ok={temporadaOk && quienOk} />
       <PasoPlazo cfg={cfg} update={update} ok={plazoOk} />
