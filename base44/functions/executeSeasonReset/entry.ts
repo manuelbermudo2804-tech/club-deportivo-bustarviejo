@@ -182,6 +182,8 @@ Deno.serve(async (req) => {
         activo: false,
         estado_renovacion: 'pendiente',
         temporada_renovacion: config.newSeasonName,
+        // Borrar avisos de renovación de la temporada anterior (si no, no se volvería a avisar)
+        recordatorios_renovacion_enviados: [],
         enlace_firma_jugador: '',
         enlace_firma_tutor: '',
         firma_jugador_completada: false,
