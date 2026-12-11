@@ -35,10 +35,11 @@ Deno.serve(async (req) => {
     // Renovación por equipos: solo se preparan (y avisan) los equipos ya abiertos.
     const porEquipos = activeConfig.renovaciones_por_equipos === true;
     const equiposAbiertos = Array.isArray(activeConfig.renovaciones_equipos_abiertos) ? activeConfig.renovaciones_equipos_abiertos : [];
-    if (porEquipos && equiposAbiertos.length === 0) {
-      return Response.json({ error: 'Has elegido renovar por equipos, pero no hay ningún equipo abierto todavía.' }, { status: 400 });
+    const jugadoresAbiertos = Array.isArray(activeConfig.renovaciones_jugadores_abiertos) ? activeConfig.renovaciones_jugadores_abiertos : [];
+    if (porEquipos && equiposAbiertos.length === 0 && jugadoresAbiertos.length === 0) {
+      return Response.json({ error: 'Has elegido abrir solo a algunos, pero no hay ningún equipo ni jugador abierto todavía.' }, { status: 400 });
     }
-    const equipoAbierto = (p) => !porEquipos || equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim());
+    const equipoAbierto = (p) => !porEquipos || equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()) || jugadoresAbiertos.includes(p.id);
 
     // Solo preparar jugadores activos del club para la temporada siguiente.
     // No incluir fichas históricas/inactivas ni desactivar a quienes siguen jugando.

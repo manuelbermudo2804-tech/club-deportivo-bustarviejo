@@ -278,7 +278,8 @@ Deno.serve(async (req) => {
       if (season.permitir_renovaciones !== true) return fail('El plazo de renovaciones no está abierto.', 409);
       if (season.renovaciones_por_equipos === true &&
         !(Array.isArray(season.renovaciones_equipos_abiertos) ? season.renovaciones_equipos_abiertos : [])
-          .includes(String(player.categoria_principal || player.deporte || '').trim())) {
+          .includes(String(player.categoria_principal || player.deporte || '').trim()) &&
+        !(Array.isArray(season.renovaciones_jugadores_abiertos) ? season.renovaciones_jugadores_abiertos : []).includes(player.id)) {
         return fail('La renovación de este equipo todavía no está abierta.', 409);
       }
       if (!season.fecha_limite_renovaciones || new Date() > new Date(String(season.fecha_limite_renovaciones).slice(0,10) + 'T23:59:59')) return fail('El plazo de renovaciones ha finalizado o no tiene fecha límite configurada.', 409);

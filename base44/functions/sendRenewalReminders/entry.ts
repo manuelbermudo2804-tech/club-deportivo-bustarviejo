@@ -57,7 +57,8 @@ Deno.serve(async (req) => {
       estado_renovacion: 'pendiente',
       temporada_renovacion: activeConfig.temporada,
     })).filter((p) => activeConfig.renovaciones_por_equipos !== true ||
-      equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()));
+      equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()) ||
+      (activeConfig.renovaciones_jugadores_abiertos || []).includes(p.id));
 
     // Filtrar los que ya recibieron este umbral
     const aNotificar = pendientes.filter(p => {

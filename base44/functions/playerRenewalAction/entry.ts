@@ -32,7 +32,8 @@ Deno.serve(async (req) => {
     // Renovación por equipos: el equipo actual del jugador debe estar abierto
     const equipoAbierto = (cfg, p) => cfg.renovaciones_por_equipos !== true ||
       (Array.isArray(cfg.renovaciones_equipos_abiertos) ? cfg.renovaciones_equipos_abiertos : [])
-        .includes(String(p.categoria_principal || p.deporte || '').trim());
+        .includes(String(p.categoria_principal || p.deporte || '').trim()) ||
+      (Array.isArray(cfg.renovaciones_jugadores_abiertos) ? cfg.renovaciones_jugadores_abiertos : []).includes(p.id);
 
     const verifyOwnership = async (id) => {
       const player = await base44.asServiceRole.entities.Player.get(id);

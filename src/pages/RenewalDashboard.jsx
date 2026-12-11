@@ -20,9 +20,10 @@ import { CheckmarkAnimation } from "../components/animations/SuccessAnimation";
 import AdultTransitionPanel from "../components/renewals/AdultTransitionPanel";
 import RecalcSiblingDiscountsButton from "../components/renewals/RecalcSiblingDiscountsButton";
 import { equipoRenovacionAbierto } from "@/lib/renovacionAbierta";
+import RenovacionAsistente from "@/components/renewals/asistente/RenovacionAsistente";
 
 export default function RenewalDashboard() {
-  const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "overview");
+  const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "pasos");
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedFamilies, setSelectedFamilies] = useState([]);
@@ -330,6 +331,9 @@ CD Bustarviejo`
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5 sm:space-y-6">
         <div className="-mx-1 overflow-x-auto px-1 pb-1">
           <TabsList className="flex h-auto w-max min-w-full justify-start gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm lg:w-auto lg:min-w-0">
+          <TabsTrigger value="pasos" className="min-h-10 shrink-0 gap-2 rounded-xl px-3 text-xs sm:px-4 sm:text-sm data-[state=active]:bg-orange-600 data-[state=active]:text-white">
+            <CheckCircle2 className="h-4 w-4" /> Paso a paso
+          </TabsTrigger>
           <TabsTrigger value="overview" className="min-h-10 shrink-0 gap-2 rounded-xl px-3 text-xs sm:px-4 sm:text-sm data-[state=active]:bg-slate-900 data-[state=active]:text-white">
             <BarChart3 className="h-4 w-4" /> Resumen
           </TabsTrigger>
@@ -347,6 +351,10 @@ CD Bustarviejo`
           </TabsTrigger>
           </TabsList>
         </div>
+
+        <TabsContent value="pasos">
+          <RenovacionAsistente cfg={seasonConfig} players={allPlayers} />
+        </TabsContent>
 
         {/* TAB: RESUMEN */}
         <TabsContent value="overview" className="space-y-6">

@@ -91,7 +91,7 @@
     "renovaciones_por_equipos": {
       "type": "boolean",
       "default": false,
-      "description": "Si est\u00e1 activo, la renovaci\u00f3n se abre equipo a equipo en lugar de para todo el club a la vez"
+      "description": "Si est\u00e1 activo, la renovaci\u00f3n se abre solo a los equipos y jugadores elegidos en lugar de para todo el club a la vez"
     },
     "renovaciones_equipos_abiertos": {
       "type": "array",
@@ -100,6 +100,14 @@
       },
       "default": [],
       "description": "Equipos (categor\u00edas) cuya renovaci\u00f3n ya est\u00e1 abierta cuando se renueva por equipos"
+    },
+    "renovaciones_jugadores_abiertos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "IDs de jugadores sueltos con la renovaci\u00f3n abierta (por ejemplo, para probar el proceso con un solo jugador)"
     },
     "tienda_ropa_abierta": {
       "type": "boolean",

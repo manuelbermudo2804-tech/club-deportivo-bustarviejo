@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import SolidarityFundConfig from "./SolidarityFundConfig";
 import TemaFestivoPanel from "@/components/festivo/TemaFestivoPanel";
-import RenovacionesPorEquipos from "./RenovacionesPorEquipos";
+import { Link } from "react-router-dom";
 
 export default function FeatureControlSection({
   activeSeason,
@@ -58,29 +58,11 @@ export default function FeatureControlSection({
               <RefreshCw className="mt-1 h-5 w-5 text-blue-600" />
               <div className="flex-1">
                 <h3 className="font-semibold text-slate-900">Renovaciones · Temporada {activeSeason.temporada}</h3>
-                <p className="mt-1 text-sm text-slate-600">Configura la fecha límite y los avisos. Mantén las renovaciones cerradas hasta que el club decida abrir el proceso.</p>
+                <p className="mt-1 text-sm text-slate-600">Todo el proceso (a quién abrir, fecha límite, apertura y avisos) se hace ahora en un solo sitio, paso a paso.</p>
+                <p className="mt-1 text-xs text-slate-500">Estado: {activeSeason.permitir_renovaciones ? "abiertas" : "cerradas"}{activeSeason.fecha_limite_renovaciones ? ` · fecha límite ${String(activeSeason.fecha_limite_renovaciones).slice(0, 10)}` : ""}</p>
               </div>
+              <Link to="/RenewalDashboard?tab=pasos" className="shrink-0 rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-700">Gestionar renovaciones</Link>
             </div>
-            <FeatureRow icon={<RefreshCw className="w-5 h-5 text-blue-600" />} title="Permitir Renovaciones" subtitle="Abre o cierra la renovación para la temporada activa" checked={activeSeason.permitir_renovaciones || false} onChange={(v) => toggleFeature('permitir_renovaciones', v)} />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1">
-                <Label htmlFor="renewal-deadline">Fecha límite de renovación</Label>
-                <Input id="renewal-deadline" type="date" value={activeSeason.fecha_limite_renovaciones ? String(activeSeason.fecha_limite_renovaciones).slice(0, 10) : ""} onChange={(e) => update({ fecha_limite_renovaciones: e.target.value || null })} />
-                <p className="text-xs text-slate-500">El cierre automático se aplicará después de esta fecha.</p>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="renewal-reminders">Recordatorios automáticos</Label>
-                <div className="flex items-center justify-between rounded-lg border bg-white p-3">
-                  <span className="text-sm text-slate-700">Enviar avisos a 30, 15, 7, 3 y 1 día</span>
-                  <Switch id="renewal-reminders" checked={activeSeason.enviar_recordatorios_renovacion === true} onCheckedChange={(v) => update({ enviar_recordatorios_renovacion: v })} />
-                </div>
-                <p className="text-xs text-slate-500">Solo se enviarán si las renovaciones están abiertas y hay fecha límite.</p>
-              </div>
-            </div>
-            <RenovacionesPorEquipos activeSeason={activeSeason} update={update} />
-            {activeSeason.permitir_renovaciones && !activeSeason.fecha_limite_renovaciones && (
-              <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">⚠️ Renovaciones abiertas sin fecha límite: configura una fecha antes de confiar en el cierre automático.</p>
-            )}
           </div>
 
           {/* Bizum */}
