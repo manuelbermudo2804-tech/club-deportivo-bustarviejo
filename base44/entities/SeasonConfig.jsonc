@@ -88,6 +88,19 @@
       "default": 15,
       "description": "D\u00edas antes de la fecha l\u00edmite para enviar recordatorio autom\u00e1tico"
     },
+    "renovaciones_por_equipos": {
+      "type": "boolean",
+      "default": false,
+      "description": "Si est\u00e1 activo, la renovaci\u00f3n se abre equipo a equipo en lugar de para todo el club a la vez"
+    },
+    "renovaciones_equipos_abiertos": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Equipos (categor\u00edas) cuya renovaci\u00f3n ya est\u00e1 abierta cuando se renueva por equipos"
+    },
     "tienda_ropa_abierta": {
       "type": "boolean",
       "default": false,

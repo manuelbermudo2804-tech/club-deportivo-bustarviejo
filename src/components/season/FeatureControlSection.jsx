@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import SolidarityFundConfig from "./SolidarityFundConfig";
 import TemaFestivoPanel from "@/components/festivo/TemaFestivoPanel";
+import RenovacionesPorEquipos from "./RenovacionesPorEquipos";
 
 export default function FeatureControlSection({
   activeSeason,
@@ -76,6 +77,7 @@ export default function FeatureControlSection({
                 <p className="text-xs text-slate-500">Solo se enviarán si las renovaciones están abiertas y hay fecha límite.</p>
               </div>
             </div>
+            <RenovacionesPorEquipos activeSeason={activeSeason} update={update} />
             {activeSeason.permitir_renovaciones && !activeSeason.fecha_limite_renovaciones && (
               <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">⚠️ Renovaciones abiertas sin fecha límite: configura una fecha antes de confiar en el cierre automático.</p>
             )}

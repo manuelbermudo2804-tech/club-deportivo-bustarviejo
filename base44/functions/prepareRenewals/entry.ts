@@ -32,12 +32,21 @@ Deno.serve(async (req) => {
 
     const temporada = activeConfig.temporada;
 
+    // Renovación por equipos: solo se preparan (y avisan) los equipos ya abiertos.
+    const porEquipos = activeConfig.renovaciones_por_equipos === true;
+    const equiposAbiertos = Array.isArray(activeConfig.renovaciones_equipos_abiertos) ? activeConfig.renovaciones_equipos_abiertos : [];
+    if (porEquipos && equiposAbiertos.length === 0) {
+      return Response.json({ error: 'Has elegido renovar por equipos, pero no hay ningún equipo abierto todavía.' }, { status: 400 });
+    }
+    const equipoAbierto = (p) => !porEquipos || equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim());
+
     // Solo preparar jugadores activos del club para la temporada siguiente.
     // No incluir fichas históricas/inactivas ni desactivar a quienes siguen jugando.
     const allPlayers = await base44.asServiceRole.entities.Player.list('-updated_date', 20000);
-    const eligiblePlayers = allPlayers.filter((p) => p.activo === true || (
+    const eligiblePlayers = allPlayers.filter((p) => (p.activo === true || (
       p.estado_renovacion === 'renovado' && p.temporada_renovacion === temporada
-    ));
+    )) && equipoAbierto(p));
+    const adultPlayerEmails = new Set();
 
     // Preparar cambios
     let updatedCount = 0;
@@ -51,6 +60,8 @@ Deno.serve(async (req) => {
         skippedNoRenueva += 1;
         continue;
       }
+      // Ya renovado para esta temporada: no volver a marcarlo pendiente al abrir otro equipo.
+      if (p.estado_renovacion === 'renovado' && p.temporada_renovacion === temporada) continue;
 
       const needsPreparation =
         p.temporada_renovacion !== temporada || p.estado_renovacion !== 'pendiente';
@@ -68,14 +79,8 @@ Deno.serve(async (req) => {
 
       if (p.email_padre) affectedFamilies.add(p.email_padre);
       if (p.email_tutor_2) affectedFamilies.add(p.email_tutor_2);
-    }
-
-    // Detectar jugadores +18 que se gestionan solos
-    const adultPlayerEmails = new Set();
-    for (const p of eligiblePlayers) {
-      if (p.es_mayor_edad && p.email_jugador && p.estado_renovacion !== 'no_renueva') {
-        adultPlayerEmails.add(p.email_jugador);
-      }
+      // Jugadores +18 que se gestionan solos
+      if (p.es_mayor_edad && p.email_jugador) adultPlayerEmails.add(p.email_jugador);
     }
 
     // Notificar a familias afectadas

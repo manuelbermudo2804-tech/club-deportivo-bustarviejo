@@ -276,6 +276,11 @@ Deno.serve(async (req) => {
       if (seasons.length !== 1) return fail('Debe existir exactamente una temporada activa.', 409);
       const season = seasons[0];
       if (season.permitir_renovaciones !== true) return fail('El plazo de renovaciones no está abierto.', 409);
+      if (season.renovaciones_por_equipos === true &&
+        !(Array.isArray(season.renovaciones_equipos_abiertos) ? season.renovaciones_equipos_abiertos : [])
+          .includes(String(player.categoria_principal || player.deporte || '').trim())) {
+        return fail('La renovación de este equipo todavía no está abierta.', 409);
+      }
       if (!season.fecha_limite_renovaciones || new Date() > new Date(String(season.fecha_limite_renovaciones).slice(0,10) + 'T23:59:59')) return fail('El plazo de renovaciones ha finalizado o no tiene fecha límite configurada.', 409);
 
       const categoria = String(body.categoria || player.deporte || '').trim();

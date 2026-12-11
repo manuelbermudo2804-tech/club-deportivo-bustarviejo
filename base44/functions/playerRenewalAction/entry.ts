@@ -29,6 +29,11 @@ Deno.serve(async (req) => {
     }
 
     // Helper: verificar que el usuario es padre/tutor del jugador
+    // Renovación por equipos: el equipo actual del jugador debe estar abierto
+    const equipoAbierto = (cfg, p) => cfg.renovaciones_por_equipos !== true ||
+      (Array.isArray(cfg.renovaciones_equipos_abiertos) ? cfg.renovaciones_equipos_abiertos : [])
+        .includes(String(p.categoria_principal || p.deporte || '').trim());
+
     const verifyOwnership = async (id) => {
       const player = await base44.asServiceRole.entities.Player.get(id);
       if (!player) throw new Error('Jugador no encontrado');
@@ -124,6 +129,9 @@ Deno.serve(async (req) => {
       }
 
       const actual = await verifyOwnership(playerId);
+      if (!equipoAbierto(activeConfig, actual)) {
+        return Response.json({ success: false, error: 'La renovación de este equipo todavía no está abierta. El club avisará cuando le toque.' }, { status: 409 });
+      }
 
       // Validar en servidor las deudas que se adjuntan a la primera cuota. No confiar en IDs/notas del navegador.
       if (user.role !== 'admin' && Array.isArray(payments) && payments.length > 0) {
@@ -249,7 +257,10 @@ Deno.serve(async (req) => {
           return Response.json({ success: false, error: 'El plazo de renovaciones ha finalizado.' }, { status: 409 });
         }
       }
-      await verifyOwnership(playerId);
+      const jugador = await verifyOwnership(playerId);
+      if (!equipoAbierto(activeConfig, jugador)) {
+        return Response.json({ success: false, error: 'La renovación de este equipo todavía no está abierta.' }, { status: 409 });
+      }
 
       const updated = await base44.asServiceRole.entities.Player.update(playerId, {
         estado_renovacion: 'no_renueva',

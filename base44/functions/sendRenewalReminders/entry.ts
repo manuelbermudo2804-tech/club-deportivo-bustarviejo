@@ -52,10 +52,12 @@ Deno.serve(async (req) => {
     const umbralKey = String(diasRestantes);
 
     // Pendientes de la temporada activa
-    const pendientes = await base44.asServiceRole.entities.Player.filter({
+    const equiposAbiertos = Array.isArray(activeConfig.renovaciones_equipos_abiertos) ? activeConfig.renovaciones_equipos_abiertos : [];
+    const pendientes = (await base44.asServiceRole.entities.Player.filter({
       estado_renovacion: 'pendiente',
       temporada_renovacion: activeConfig.temporada,
-    });
+    })).filter((p) => activeConfig.renovaciones_por_equipos !== true ||
+      equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()));
 
     // Filtrar los que ya recibieron este umbral
     const aNotificar = pendientes.filter(p => {

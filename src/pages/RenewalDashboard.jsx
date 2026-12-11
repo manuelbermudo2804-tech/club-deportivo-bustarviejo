@@ -472,7 +472,7 @@ CD Bustarviejo`
                   </div>
                   <div>
                     <h3 className="font-bold text-lg">Preparar renovaciones</h3>
-                    <p className="text-sm text-slate-600">Marca a los jugadores como pendientes y avisa a las familias</p>
+                    <p className="text-sm text-slate-600">Marca a los jugadores como pendientes y avisa a las familias. Si renováis por equipos, solo a los equipos abiertos.</p>
                   </div>
                   <Button
                     onClick={async () => {
