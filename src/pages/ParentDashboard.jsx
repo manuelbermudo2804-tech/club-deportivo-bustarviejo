@@ -35,6 +35,7 @@ import HazteSocioBanner from "../components/membership/HazteSocioBanner";
 
 
 import { useUnifiedNotifications } from "../components/notifications/useUnifiedNotifications";
+import { puedeRenovar } from "@/lib/renovacionAbierta";
 
 
 
@@ -169,9 +170,7 @@ export default function ParentDashboard() {
   // Jugadores inactivos pendientes de renovar
   const activeSeasonLocal = seasonConfigs?.[0] || null;
   const pendingInactivePlayers = allPlayers.filter(p => 
-    p.activo === false &&
-    p.estado_renovacion === 'pendiente' &&
-    (!activeSeasonLocal || p.temporada_renovacion === activeSeasonLocal.temporada)
+    p.activo === false && puedeRenovar(activeSeasonLocal, p)
   );
   
   // Debug logs removed to reduce excessive re-renders
@@ -542,7 +541,7 @@ export default function ParentDashboard() {
         )}
 
         {/* Widget de estado de renovaciones REMOVIDO - solo mostrar si hay jugadores pendientes activos */}
-        {!playersLoading && activeSeason?.permitir_renovaciones && myPlayers.length > 0 && myPlayers.some(p => p.estado_renovacion === "pendiente" && p.temporada_renovacion === activeSeason?.temporada) && (
+        {!playersLoading && activeSeason?.permitir_renovaciones && myPlayers.length > 0 && myPlayers.some(p => puedeRenovar(activeSeason, p)) && (
           <RenewalStatusWidget 
             players={myPlayers} 
             payments={payments}

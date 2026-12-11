@@ -33,10 +33,13 @@ Deno.serve(async (req) => {
     }
 
     // Obtener jugadores pendientes de esta temporada
-    const pendientes = await base44.asServiceRole.entities.Player.filter({
+    // Renovación por equipos: solo se cierran los equipos que han tenido la renovación abierta.
+    const equiposAbiertos = Array.isArray(activeConfig.renovaciones_equipos_abiertos) ? activeConfig.renovaciones_equipos_abiertos : [];
+    const pendientes = (await base44.asServiceRole.entities.Player.filter({
       estado_renovacion: 'pendiente',
       temporada_renovacion: activeConfig.temporada
-    });
+    })).filter((p) => activeConfig.renovaciones_por_equipos !== true ||
+      equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()));
 
     if (pendientes.length === 0) {
       return Response.json({ message: 'No hay jugadores pendientes de renovación', processed: 0 });

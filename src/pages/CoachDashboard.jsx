@@ -47,6 +47,7 @@ import { calculatePaymentStats } from "../components/payments/paymentHelpers";
 import DesktopDashboardHeader from "../components/dashboard/DesktopDashboardHeader";
 import DashboardButtonCard from "../components/dashboard/DashboardButtonCard";
 import MainSponsorBadge from "../components/sponsors/MainSponsorBadge";
+import { puedeRenovar } from "@/lib/renovacionAbierta";
 
 
 export default function CoachDashboard() {
@@ -381,7 +382,7 @@ export default function CoachDashboard() {
         />
 
         {/* Estado de renovaciones (progreso) */}
-        {showParentSection && activeSeason?.permitir_renovaciones && myParentPlayers.length > 0 && myParentPlayers.some(p => p.estado_renovacion === "pendiente" && p.temporada_renovacion === activeSeason?.temporada) && (
+        {showParentSection && activeSeason?.permitir_renovaciones && myParentPlayers.length > 0 && myParentPlayers.some(p => puedeRenovar(activeSeason, p)) && (
           <RenewalStatusWidget 
             players={myParentPlayers} 
             payments={allPayments}

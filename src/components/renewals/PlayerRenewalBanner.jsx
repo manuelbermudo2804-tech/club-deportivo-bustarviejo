@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import RenewalPaymentFlow from "./RenewalPaymentFlow";
+import { puedeRenovar } from "@/lib/renovacionAbierta";
 
 const CATEGORIAS = [
   "Fútbol Pre-Benjamín (Mixto)", "Fútbol Benjamín (Mixto)", "Fútbol Alevín (Mixto)",
@@ -98,10 +99,7 @@ export default function PlayerRenewalBanner({ player, seasonConfig }) {
   });
 
   // No mostrar si no hay renovaciones activas o el jugador no está pendiente
-  if (!seasonConfig?.permitir_renovaciones) return null;
-  if (!player) return null;
-  if (player.estado_renovacion !== "pendiente") return null;
-  if (player.temporada_renovacion !== seasonConfig?.temporada) return null;
+  if (!player || !puedeRenovar(seasonConfig, player)) return null;
 
   const suggestedCat = suggestCategory(player.fecha_nacimiento);
 

@@ -16,6 +16,7 @@ import PlayerCardRenewal from "./card/PlayerCardRenewal";
 import RMBadge from "@/components/reconocimiento/RMBadge";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { puedeRenovar, pendienteRenovacion } from "@/lib/renovacionAbierta";
 
 const categoryColors = {
   "Prebenjamín": "bg-purple-100 text-purple-700",
@@ -197,8 +198,10 @@ export default function PlayerCard({ player, onEdit, onViewProfile, isParent = f
       return { text: "🏥 Lesionado", cls: "bg-red-600 text-white" };
     if (player.sancionado)
       return { text: "🟨 Sancionado", cls: "bg-amber-600 text-white" };
-    if (player.estado_renovacion === "pendiente" && seasonConfig?.permitir_renovaciones)
+    if (puedeRenovar(seasonConfig, player))
       return { text: "⚠️ RENOVAR", cls: "bg-red-500 text-white animate-pulse" };
+    if (pendienteRenovacion(seasonConfig, player))
+      return { text: "⏳ Renovación próximamente", cls: "bg-slate-500 text-white" };
     if (player.estado_renovacion === "no_renueva" && seasonConfig?.permitir_renovaciones)
       return { text: "❌ No renueva", cls: "bg-slate-500 text-white" };
     if (player.activo) return { text: "Activo", cls: "bg-green-500 text-white" };
@@ -416,7 +419,7 @@ export default function PlayerCard({ player, onEdit, onViewProfile, isParent = f
             <RMBadge playerId={player.id} className="text-xs" />
 
             {/* ═══════ RENEWAL ═══════ */}
-            {player.estado_renovacion === "pendiente" && isParent && seasonConfig?.permitir_renovaciones && (
+            {isParent && puedeRenovar(seasonConfig, player) && (
               <PlayerCardRenewal
                 player={player}
                 needsCategoryChange={needsCategoryChange}

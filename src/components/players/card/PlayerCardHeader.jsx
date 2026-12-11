@@ -1,6 +1,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { User, FileCheck } from "lucide-react";
+import { puedeRenovar, pendienteRenovacion } from "@/lib/renovacionAbierta";
 
 const sportColors = {
   "Fútbol Masculino": "bg-blue-500",
@@ -36,9 +37,13 @@ export default function PlayerCardHeader({ player, seasonConfig, fichaCompleta, 
       )}
 
       <div className="absolute top-3 left-3 flex flex-col gap-1">
-        {player.estado_renovacion === "pendiente" && seasonConfig?.permitir_renovaciones ? (
+        {puedeRenovar(seasonConfig, player) ? (
           <Badge className="bg-red-600 text-white animate-pulse shadow-lg">
             ⚠️ RENOVAR JUGADOR
+          </Badge>
+        ) : pendienteRenovacion(seasonConfig, player) ? (
+          <Badge className="bg-slate-500 text-white shadow-lg">
+            ⏳ Renovación próximamente
           </Badge>
         ) : player.estado_renovacion === "no_renueva" && seasonConfig?.permitir_renovaciones ? (
           <Badge className="bg-slate-600 text-white shadow-lg">

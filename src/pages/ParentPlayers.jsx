@@ -25,6 +25,7 @@ import InscriptionSuccessScreen from "../components/inscriptions/InscriptionSucc
 import ShareFormButton from "../components/players/ShareFormButton";
 import MinorAccessBanner from "../components/minor/MinorAccessBanner";
 import AddExtraActivityDialog from "../components/players/AddExtraActivityDialog";
+import { puedeRenovar } from "@/lib/renovacionAbierta";
 
 
 export default function ParentPlayers() {
@@ -941,7 +942,7 @@ Email: info@cdbustarviejo.com
   const otrosPlayers = players.filter(p => !agrupadosIds.has(p.id));
   
   // Detectar jugadores con renovación pendiente
-  const playersToRenew = players.filter(p => p.estado_renovacion === "pendiente");
+  const playersToRenew = players.filter(p => puedeRenovar(seasonConfig, p));
   
   // Important banner conditions
   const hasPlayers = players.length > 0;

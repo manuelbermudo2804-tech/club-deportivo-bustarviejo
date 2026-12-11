@@ -19,6 +19,7 @@ import { es } from "date-fns/locale";
 import { CheckmarkAnimation } from "../components/animations/SuccessAnimation";
 import AdultTransitionPanel from "../components/renewals/AdultTransitionPanel";
 import RecalcSiblingDiscountsButton from "../components/renewals/RecalcSiblingDiscountsButton";
+import { equipoRenovacionAbierto } from "@/lib/renovacionAbierta";
 
 export default function RenewalDashboard() {
   const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "overview");
@@ -88,9 +89,11 @@ export default function RenewalDashboard() {
 
   // Familias que NO han renovado
   const familiasNoRenovadas = useMemo(() => {
+    // Solo equipos con la renovación abierta: así no se recuerda a quien todavía no puede renovar.
     const jugadoresPendientes = allPlayers.filter(p => 
       p.estado_renovacion === "pendiente" && 
-      p.temporada_renovacion === seasonConfig?.temporada
+      p.temporada_renovacion === seasonConfig?.temporada &&
+      equipoRenovacionAbierto(seasonConfig, p)
     );
 
     // Agrupar por email de padre O email_jugador (adultos +18)

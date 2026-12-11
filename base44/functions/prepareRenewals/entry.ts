@@ -43,8 +43,9 @@ Deno.serve(async (req) => {
     // Solo preparar jugadores activos del club para la temporada siguiente.
     // No incluir fichas históricas/inactivas ni desactivar a quienes siguen jugando.
     const allPlayers = await base44.asServiceRole.entities.Player.list('-updated_date', 20000);
+    // Incluye también a los que el cambio de temporada dejó inactivos y pendientes de esta temporada.
     const eligiblePlayers = allPlayers.filter((p) => (p.activo === true || (
-      p.estado_renovacion === 'renovado' && p.temporada_renovacion === temporada
+      p.temporada_renovacion === temporada && ['pendiente', 'renovado'].includes(p.estado_renovacion)
     )) && equipoAbierto(p));
     const adultPlayerEmails = new Set();
 
@@ -63,17 +64,17 @@ Deno.serve(async (req) => {
       // Ya renovado para esta temporada: no volver a marcarlo pendiente al abrir otro equipo.
       if (p.estado_renovacion === 'renovado' && p.temporada_renovacion === temporada) continue;
 
-      const needsPreparation =
-        p.temporada_renovacion !== temporada || p.estado_renovacion !== 'pendiente';
-
-      if (!needsPreparation) continue;
+      // Ya pendiente y ya avisado de la apertura: no repetir el aviso.
+      const yaPendiente = p.temporada_renovacion === temporada && p.estado_renovacion === 'pendiente';
+      const enviados = Array.isArray(p.recordatorios_renovacion_enviados) ? p.recordatorios_renovacion_enviados : [];
+      if (yaPendiente && enviados.includes('apertura')) continue;
 
       await base44.asServiceRole.entities.Player.update(p.id, {
         temporada_renovacion: temporada,
         estado_renovacion: 'pendiente',
         // Mantener activo: preparar la temporada siguiente no debe desactivar al jugador actual.
         fecha_renovacion: null,
-        recordatorios_renovacion_enviados: [],
+        recordatorios_renovacion_enviados: [...(yaPendiente ? enviados : []), 'apertura'],
       });
       updatedCount += 1;
 
