@@ -1,5 +1,6 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -44,9 +45,10 @@ export default function RenovacionesPorEquipos({ activeSeason, update }) {
               </label>
             ))}
           </div>
-          <p className="rounded-lg border border-blue-200 bg-blue-50 p-2 text-xs text-blue-900">
-            Después de abrir un equipo, ve a <strong>Renovaciones → Acciones → Preparar renovaciones</strong>: solo se avisará a las familias de los equipos abiertos que aún no tenían aviso. Quien ya renovó no se toca.
-          </p>
+          <div className="flex flex-col gap-2 rounded-lg border border-blue-200 bg-blue-50 p-2 text-xs text-blue-900 sm:flex-row sm:items-center sm:justify-between">
+            <p>Después de abrir un equipo, pulsa <strong>Preparar renovaciones</strong>: solo se avisará a las familias de los equipos abiertos que aún no tenían aviso. Quien ya renovó no se toca.</p>
+            <Link to="/RenewalDashboard?tab=actions" className="shrink-0 rounded-md bg-blue-600 px-3 py-1.5 text-center font-semibold text-white hover:bg-blue-700">Ir a Preparar renovaciones</Link>
+          </div>
         </>
       )}
     </div>

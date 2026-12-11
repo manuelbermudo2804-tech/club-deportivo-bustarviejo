@@ -21,7 +21,7 @@ import AdultTransitionPanel from "../components/renewals/AdultTransitionPanel";
 import RecalcSiblingDiscountsButton from "../components/renewals/RecalcSiblingDiscountsButton";
 
 export default function RenewalDashboard() {
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState(() => new URLSearchParams(window.location.search).get("tab") || "overview");
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [selectedFamilies, setSelectedFamilies] = useState([]);
