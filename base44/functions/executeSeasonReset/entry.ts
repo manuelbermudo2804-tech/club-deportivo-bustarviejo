@@ -288,7 +288,11 @@ Deno.serve(async (req) => {
         activa: true,
         cuota_unica: config.cuotaUnica,
         cuota_tres_meses: config.cuotaTresMeses,
-        permitir_renovaciones: true
+        // Renovaciones cerradas: se abren desde el Centro de Renovaciones → Paso a paso
+        permitir_renovaciones: false,
+        renovaciones_por_equipos: true,
+        renovaciones_equipos_abiertos: [],
+        renovaciones_jugadores_abiertos: []
       });
       log.push(`✅ Temporada ${config.newSeasonName} reactivada`);
     } else {
@@ -298,7 +302,11 @@ Deno.serve(async (req) => {
         cuota_unica: config.cuotaUnica,
         cuota_tres_meses: config.cuotaTresMeses,
         fecha_inicio: new Date().toISOString().split('T')[0],
-        permitir_renovaciones: true,
+        // Renovaciones cerradas: se abren desde el Centro de Renovaciones → Paso a paso
+        permitir_renovaciones: false,
+        renovaciones_por_equipos: true,
+        renovaciones_equipos_abiertos: [],
+        renovaciones_jugadores_abiertos: [],
         tienda_ropa_abierta: false,
         loteria_navidad_abierta: false,
         bizum_activo: activeSeason?.bizum_activo || false,
