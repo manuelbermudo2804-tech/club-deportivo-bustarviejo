@@ -130,6 +130,12 @@ Deno.serve(async (req) => {
       }
 
       const actual = await verifyOwnership(playerId);
+      // Evita renovar dos veces (doble clic, reenvío) y crear cuotas duplicadas
+      if (user.role !== 'admin' && (actual.estado_renovacion !== 'pendiente' || actual.temporada_renovacion !== activeConfig.temporada)) {
+        return Response.json({ success: false, error: actual.estado_renovacion === 'renovado'
+          ? `${actual.nombre} ya está renovado para esta temporada.`
+          : `${actual.nombre} no está pendiente de renovar. Escribe al club si crees que es un error.` }, { status: 409 });
+      }
       if (!equipoAbierto(activeConfig, actual)) {
         return Response.json({ success: false, error: 'La renovación de este equipo todavía no está abierta. El club avisará cuando le toque.' }, { status: 409 });
       }
@@ -259,6 +265,10 @@ Deno.serve(async (req) => {
         }
       }
       const jugador = await verifyOwnership(playerId);
+      // No se puede marcar "no renueva" a quien ya renovó (y pagó) ni a quien no está pendiente
+      if (user.role !== 'admin' && (jugador.estado_renovacion !== 'pendiente' || jugador.temporada_renovacion !== activeConfig.temporada)) {
+        return Response.json({ success: false, error: `${jugador.nombre} no está pendiente de renovar.` }, { status: 409 });
+      }
       if (!equipoAbierto(activeConfig, jugador)) {
         return Response.json({ success: false, error: 'La renovación de este equipo todavía no está abierta.' }, { status: 409 });
       }

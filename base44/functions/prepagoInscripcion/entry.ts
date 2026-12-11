@@ -302,8 +302,12 @@ Deno.serve(async (req) => {
 
       const modalidad = String(body.modalidad || '');
       if (!MODALIDADES.includes(modalidad)) return fail('Elige pago único o tres plazos.');
-      const ya = await db.PrepagoInscripcion.filter({ tipo_operacion: 'renovacion', player_id: playerId, temporada: season.temporada, estado: 'Pagado' }, '-created_date', 10);
+      // Ya renovado (también tras pagar con tarjeta, que deja el prepago como "Consumido"): nunca cobrar dos veces
+      const ya = await db.PrepagoInscripcion.filter({ tipo_operacion: 'renovacion', player_id: playerId, temporada: season.temporada, estado: { $in: ['Pagado', 'Consumido'] } }, '-created_date', 10);
       if (ya.length) return Response.json({ ya_pagado: true, prepago_id: ya[0].id });
+      if (player.estado_renovacion !== 'pendiente' || player.temporada_renovacion !== season.temporada) {
+        return fail(player.estado_renovacion === 'renovado' ? `${player.nombre} ya está renovado para esta temporada.` : `${player.nombre} no está pendiente de renovar.`, 409);
+      }
       const pendientes = await db.PrepagoInscripcion.filter({ tipo_operacion: 'renovacion', player_id: playerId, temporada: season.temporada, estado: 'Pendiente' }, '-created_date', 10);
       if (pendientes.length) {
         const stripeSecret = Deno.env.get('STRIPE_SECRET_KEY');
