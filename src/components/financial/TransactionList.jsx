@@ -44,6 +44,8 @@ const ALL_CATEGORIES = [
   "Suministros", "Marketing", "Eventos y Celebraciones", "Otros Gastos"
 ];
 
+import CategoryPicker from "@/components/financial/CategoryPicker";
+
 export default function TransactionList({ 
   transactions = [], 
   onDelete,
@@ -126,6 +128,10 @@ export default function TransactionList({
   const [filterSubtipoDoc, setFilterSubtipoDoc] = useState("all");
 
   const categorias = [...new Set(transactions.map(t => t.categoria))].filter(Boolean);
+  const categoryOptions = React.useMemo(
+    () => [...new Set([...ALL_CATEGORIES, ...customCategories])].sort((a, b) => a.localeCompare(b, "es")),
+    [customCategories]
+  );
   const tiposDocumento = [...new Set(transactions.map(t => t.tipo_documento))].filter(Boolean);
   const subtiposDocumento = [...new Set(transactions.map(t => t.subtipo_documento))].filter(Boolean);
 
@@ -330,19 +336,11 @@ export default function TransactionList({
                             <AlertTriangle className="mr-1 h-3 w-3" />Revisar categoría
                           </Badge>
                         )}
-                        <Select
+                        <CategoryPicker
                           value={categoryEdits[t.id] || t.categoria}
-                          onValueChange={(value) => setCategoryEdits((prev) => ({ ...prev, [t.id]: value }))}
-                        >
-                          <SelectTrigger className="h-8 text-xs">
-                            <SelectValue placeholder="Seleccionar categoría" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {[...new Set([...ALL_CATEGORIES, ...customCategories])].sort((a,b) => a.localeCompare(b, "es")).map((category) => (
-                              <SelectItem key={category} value={category}>{category}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          options={categoryOptions}
+                          onChange={(value) => setCategoryEdits((prev) => ({ ...prev, [t.id]: value }))}
+                        />
                         {(t.revisar_clasificacion || (categoryEdits[t.id] && categoryEdits[t.id] !== t.categoria)) && (
                           <Button
                             size="sm"
