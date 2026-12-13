@@ -14,8 +14,37 @@
   animation: loteriaBorderPulse 1.35s ease-in-out infinite;
 }
 
+/* Destello dorado que cruza el banner de lotería */
+@keyframes loteriaShine {
+  0% { transform: translateX(-120%) skewX(-20deg); }
+  60%, 100% { transform: translateX(320%) skewX(-20deg); }
+}
+.loteria-shine::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgb(252 211 77 / 0.28), transparent);
+  animation: loteriaShine 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Parpadeo de la etiqueta "Última oportunidad" */
+@keyframes loteriaUrgente {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.06); }
+}
+.loteria-urgente {
+  display: inline-block;
+  animation: loteriaUrgente 1s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .loteria-pulse-border {
+  .loteria-pulse-border,
+  .loteria-urgente,
+  .loteria-shine::after {
     animation: none;
   }
 }
