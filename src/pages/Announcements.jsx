@@ -354,7 +354,7 @@ export default function Announcements() {
       if (families.length === 0) return;
 
       const allConvs = await base44.entities.PrivateConversation.list('-ultimo_mensaje_fecha', 5000);
-      const contenidoLimpio = (announcement.contenido || "").replace(/\*\*(.*?)\*\*/g, "$1").replace(/==(.*?)==/g, "$1").replace(/^## /gm, "");
+      const contenidoLimpio = announcement.contenido || ""; // Conservar negritas, resaltados y títulos para mostrarlos con formato en el chat.
       const text = `📢 ${announcement.titulo}\n\n${contenidoLimpio}`;
 
       for (const family of families) {
