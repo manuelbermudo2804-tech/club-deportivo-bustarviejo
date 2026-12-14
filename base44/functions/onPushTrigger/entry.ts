@@ -407,7 +407,8 @@ Deno.serve(async (req) => {
           // Notificar a todos los coordinadores
           const users = await base44.asServiceRole.entities.User.list('-created_date', 5000);
           for (const u of users) {
-            if (u.es_coordinador) targetEmails.push(u.email);
+            // Durante la baja del coordinador, los administradores también reciben los mensajes nuevos.
+            if (u.es_coordinador || u.role === 'admin') targetEmails.push(u.email);
           }
         } else {
           targetEmails.push(conv.padre_email);
