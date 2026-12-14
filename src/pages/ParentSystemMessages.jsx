@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import SocialLinks from "../components/SocialLinks";
 import { useChatUnreadCounts } from "../components/chat/useChatUnreadCounts";
+import AnnouncementRichText from "../components/announcements/AnnouncementRichText";
 
 // Renderiza texto con enlaces markdown [texto](ruta) como links internos de la app
 function RenderMessageText({ text }) {
@@ -268,6 +269,7 @@ export default function ParentSystemMessages() {
                   });
 
                   const isSystem = msg.remitente_email === 'sistema@cdbustarviejo.com';
+                  const isClubAnnouncement = msg.remitente_nombre === '📢 Anuncios del Club';
 
                   return (
                     <React.Fragment key={msg.id}>
@@ -286,9 +288,13 @@ export default function ParentSystemMessages() {
                               {isSystem ? '🤖 Sistema de Recordatorios' : msg.remitente_nombre}
                             </p>
                           </div>
-                          <p className="whitespace-pre-wrap" style={{color: '#000000', fontSize: '14.2px', lineHeight: '19px'}}>
-                            <RenderMessageText text={msg.mensaje} />
-                          </p>
+                          {isClubAnnouncement ? (
+                            <AnnouncementRichText text={msg.mensaje.replace(/^📢 /, "")} className="text-sm text-slate-900 leading-relaxed space-y-1" />
+                          ) : (
+                            <p className="whitespace-pre-wrap" style={{color: '#000000', fontSize: '14.2px', lineHeight: '19px'}}>
+                              <RenderMessageText text={msg.mensaje} />
+                            </p>
+                          )}
                           
                           {msg.archivos_adjuntos?.length > 0 && (
                             <div className="mt-2 space-y-1">
