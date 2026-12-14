@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { playerAllCategories } from "../utils/playerCategoryFilter";
 import { announcementTargetsUser } from "../utils/announcementRecipientFilter";
+import AnnouncementRichText from "./AnnouncementRichText";
 
 // Modal bloqueante de acuse de recibo obligatorio (Estrategia A).
 // Se muestra al abrir la app si el usuario tiene anuncios marcados como
@@ -117,14 +118,12 @@ export default function MandatoryReadModal({ user }) {
           <ShieldAlert className="w-7 h-7 shrink-0" />
           <div>
             <p className="text-xs font-medium opacity-90">Anuncio importante del club</p>
-            <h2 className="text-lg font-bold leading-tight">{current.titulo}</h2>
+            <h2 className="text-lg font-bold leading-tight"><AnnouncementRichText text={current.titulo} inline /></h2>
           </div>
         </div>
 
         <div className="p-5 overflow-y-auto flex-1">
-          <p className="text-sm text-slate-700 whitespace-pre-wrap break-words leading-relaxed">
-            {current.contenido}
-          </p>
+          <AnnouncementRichText text={current.contenido} className="text-sm text-slate-700 break-words leading-relaxed space-y-1" />
 
           {pending.length > 1 && (
             <p className="mt-4 text-xs text-slate-400 text-center">
