@@ -458,6 +458,11 @@ Deno.serve(async (req) => {
         const conv = convs[0];
         if (!conv) return Response.json({ skipped: 'conversation not found' });
         const targetEmails = (conv.participantes || []).map(p => p.email).filter(e => e !== senderEmail);
+        // Los administradores también reciben los avisos de nuevos mensajes del chat de Staff.
+        const allUsers = await base44.asServiceRole.entities.User.list('-created_date', 5000);
+        for (const u of allUsers) {
+          if (u.role === 'admin' && u.email !== senderEmail) targetEmails.push(u.email);
+        }
         const senderName = data.autor_nombre || 'Alguien';
         const preview = (data.mensaje || '').substring(0, 80);
         const result = await sendPushToEmails(base44, targetEmails, `👥 Staff: ${senderName}`, preview || '📎 Archivo', '/StaffChat', `staff-${convId}-${event.entity_id}`);
