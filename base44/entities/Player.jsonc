@@ -632,6 +632,9 @@
           "data.email_tutor_2": "{{user.email}}"
         },
         {
+          "data.email_jugador": "{{user.email}}"
+        },
+        {
           "user_condition": {
             "role": "admin"
           }
