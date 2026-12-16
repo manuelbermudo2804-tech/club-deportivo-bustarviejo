@@ -72,12 +72,20 @@ export default function NuevoContratoForm({ onCreated }) {
       };
       familias.forEach(añadirTutores);
       menores.forEach(añadirTutores);
-      return { staff: [...staff, ...menores], familias };
+      // Los jugadores adultos autorizados a acceder a la app firman su propia autorización de imagen.
+      const adultos = jugadores.filter((p) => !esMenorLegal(p) && p.email_jugador && p.acceso_jugador_autorizado === true)
+        .map((p) => ({ key: `adulto:${p.id}`, email: p.email_jugador, nombre: p.nombre, jugador: p, menor: false,
+          tutores: [{ email: p.email_jugador, nombre: p.nombre, enApp: registrados.has(p.email_jugador.toLowerCase()) }] }));
+      return { staff: [...staff, ...menores], familias: [...familias, ...adultos] };
     },
   });
   const listaCompleta = (familia ? data?.familias : data?.staff) || [];
   const esSancion = tipo === "sancion_disciplinaria";
-  const lista = esSancion ? listaCompleta.filter((s) => s.menor && s.tutores?.some((t) => t.enApp)) : listaCompleta;
+  const lista = esSancion
+    ? listaCompleta.filter((s) => s.menor && s.tutores?.some((t) => t.enApp))
+    : tipo === "autorizacion_imagen"
+      ? listaCompleta.filter((s) => (s.menor || s.key.startsWith("adulto:")) && s.tutores?.some((t) => t.enApp))
+      : listaCompleta;
   const elegido = lista.find((s) => s.key === destino);
   const [quienes, setQuienes] = useState([]);
   const [entrenadoraMenor, setEntrenadoraMenor] = useState(false);
@@ -142,9 +150,10 @@ export default function NuevoContratoForm({ onCreated }) {
           const final = rellenar(texto, nombreParaDocumento, elegido.jugador?.nombre);
           await crearFirma({
             email: f.email,
-            nombre: firmaPorTutor ? `${elegido.jugador.nombre} (tutor legal · ${f.nombre})` : elegido.nombre,
+            nombre: firmaPorTutor ? (tipo === "autorizacion_imagen" && !elegido.menor ? elegido.jugador.nombre : `${elegido.jugador.nombre} (tutor legal · ${f.nombre})`) : elegido.nombre,
             textoFirmar: final, esMenor: esSancion ? true : (!familia && !!elegido.menor),
             jugadorId: elegido.jugador?.id, jugadorNombre: elegido.jugador?.nombre,
+            rolFirmante: tipo === "autorizacion_imagen" ? (elegido.menor ? "tutor_legal" : "jugador_adulto") : undefined,
           });
         }
       }
