@@ -85,24 +85,32 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (user.role !== 'admin') return Response.json({ error: 'Solo administradores' }, { status: 403 });
     if (req.method !== 'POST') return Response.json({ error: 'Método no permitido' }, { status: 405 });
 
-    const apiKey = Deno.env.get('RESEND_API_KEY');
-    if (!apiKey) return Response.json({ error: 'RESEND_API_KEY no configurada' }, { status: 500 });
+    const testMemberId = '6b229c3ed383ebb90b62fefe';
+    const testMembers = await base44.asServiceRole.entities.ClubMember.filter({ id: testMemberId });
+    const testMember = testMembers?.[0];
+    if (!testMember || testMember.numero_socio !== 'TEST-EMAIL-2026-002' ||
+        testMember.email !== TEST_RECIPIENT || testMember.es_socio_externo !== true ||
+        testMember.estado_pago !== 'Pagado' || testMember.activo !== true ||
+        testMember.stripe_test_mode !== true) {
+      return Response.json({ error: 'El registro de prueba no cumple las condiciones de seguridad.' }, { status: 409 });
+    }
 
-    const outcomes = await Promise.allSettled([
-      sendResend(apiKey, '[PRUEBA] Alta web · Bienvenida CD Bustarviejo', webhookEmail()),
-      sendResend(apiKey, '[PRUEBA] Alta app/familiar · Bienvenida CD Bustarviejo', appApprovalEmail())
-    ]);
-    const results = outcomes.map((outcome, index) => ({
-      tipo: index === 0 ? 'alta_web' : 'alta_app_aprobacion_manual',
-      ok: outcome.status === 'fulfilled',
-      resend_id: outcome.status === 'fulfilled' ? outcome.value : undefined,
-      error: outcome.status === 'rejected' ? String(outcome.reason?.message || outcome.reason) : undefined
-    }));
+    const result = await base44.functions.invoke('publicMemberCard', {
+      action: 'sendCarnetEmail',
+      memberId: testMemberId,
+      forceResend: true
+    });
+    const payload = result?.data || result;
+    if (!payload?.success) {
+      return Response.json({ error: payload?.error || 'No se pudo enviar el carnet de prueba', detail: payload }, { status: 502 });
+    }
     return Response.json({
-      ok: results.every((item) => item.ok),
+      ok: true,
       to: TEST_RECIPIENT,
-      results,
-      message: 'Dos correos de prueba generados con los diseños de los flujos reales. No se ha creado ni modificado ningún socio ni se ha iniciado ningún pago.'
+      resend_id: payload.emailResult?.id || null,
+      cardUrl: payload.cardUrl,
+      alreadySent: payload.alreadySent === true,
+      message: 'Se ha solicitado el envío del carnet individual del socio ficticio. No se ha modificado ningún socio real ni iniciado ningún pago.'
     });
   } catch (error) {
     return Response.json({ error: error?.message || 'Error interno' }, { status: 500 });
