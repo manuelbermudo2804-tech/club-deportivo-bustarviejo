@@ -363,16 +363,13 @@ Deno.serve(async (req) => {
             </div>
             <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0;">
               <p style="font-size: 16px; color: #334155;">Hola <strong>${member.nombre_completo}</strong>,</p>
-              <p style="color: #475569;">Tu carnet de socio digital del CD Bustarviejo ya está listo:</p>
-              <div style="text-align: center; margin: 24px 0;">
-                <a href="${cardUrl}" style="display: inline-block; background: #16a34a; color: white; padding: 16px 32px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
-                  📱 Ver mi Carnet Digital
+              <p style="color: #475569;">Tu cuota está confirmada y tu carnet digital individual ya está preparado.</p>
+              <div style="text-align: center; margin: 28px 0;">
+                <a href="${cardUrl}" style="display: inline-block; background: linear-gradient(135deg,#991b1b,#ea580c); color: white; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
+                  📱 Ver e instalar mi carnet
                 </a>
               </div>
-              <div style="background: #fff7ed; border: 2px solid #fed7aa; border-radius: 12px; padding: 16px; margin: 20px 0;">
-                <p style="margin: 0; font-size: 14px; color: #9a3412;"><strong>💡 Consejo:</strong> Guarda este enlace en los favoritos de tu móvil para tenerlo siempre a mano.</p>
-              </div>
-              <p style="color: #64748b; font-size: 13px;">Enseña tu carnet digital en los comercios adheridos para obtener tus descuentos.</p>
+              <p style="color: #475569; font-size: 14px; line-height:1.6;">Guarda el acceso en la pantalla de inicio de tu móvil para tenerlo siempre disponible. El carnet acredita tu condición de socio en los torneos, campus, jornadas y actividades del club.</p>
             </div>
             <div style="text-align: center; padding: 20px; color: #94a3b8; font-size: 12px; border-radius: 0 0 16px 16px; background: #f1f5f9;">
               <p style="margin: 0;">CD Bustarviejo — Deporte y valores desde 1989</p>
