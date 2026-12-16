@@ -68,6 +68,15 @@ export default function FirmarContratoModal({ user }) {
         tutor_relacion: tutor.relacion.trim(), tutor_firma_uri: await subirFirma(tutorCanvas),
       });
       await base44.entities.ContratoVoluntariado.update(c.id, data);
+      // Al firmarse la autorización, actualizamos el estado de imagen del jugador.
+      if (c.tipo === "autorizacion_imagen" && c.jugador_id) {
+        try {
+          await base44.entities.Player.update(c.jugador_id, { autorizacion_fotografia: "SI AUTORIZO" });
+        } catch (e) {
+          console.error("La firma quedó guardada, pero no se pudo actualizar el estado de autorización de imagen", e);
+          toast.error("La firma se ha guardado, pero el estado de autorización necesita revisión del club.");
+        }
+      }
       if (c.grupo !== "familia") {
         await base44.auth.updateMe({ nombre_completo_oficial: data.firma_nombre, dni_entrenador: data.firma_dni });
       }
@@ -94,7 +103,7 @@ export default function FirmarContratoModal({ user }) {
         <div className="text-sm whitespace-pre-wrap bg-slate-50 border rounded-lg p-3 max-h-60 overflow-y-auto">{c.texto}</div>
         <SelloFirmaClub sello={c.club_sello_uri} firma={c.club_firma_uri} firmante={c.club_firmante} />
         <div className="border rounded-lg p-3 space-y-2">
-          <p className="font-semibold text-sm">🧑 Firma {menor ? "del menor" : c.grupo === "familia" ? `del padre, madre o tutor de ${c.jugador_nombre}` : "del firmante"}</p>
+          <p className="font-semibold text-sm">🧑 Firma {menor ? "del menor" : c.rol_firmante === "jugador_adulto" ? `de ${c.jugador_nombre}` : c.grupo === "familia" ? `del padre, madre o tutor de ${c.jugador_nombre}` : "del firmante"}</p>
           <Input placeholder={`Nombre y apellidos ${menor ? "del menor" : "de quien firma"}`} value={nombre} onChange={(e) => setNombre(e.target.value)} />
           <Input placeholder={`DNI / NIE ${menor ? "del menor" : ""}`} value={dni} onChange={(e) => setDni(e.target.value)} />
           <SignaturePad onChange={setCanvas} />
@@ -104,7 +113,9 @@ export default function FirmarContratoModal({ user }) {
           <Checkbox checked={acepto} onCheckedChange={(v) => setAcepto(!!v)} className="mt-0.5" />
           {c.tipo === "sancion_disciplinaria"
             ? "Confirmo que he recibido y conozco esta comunicación disciplinaria. Mi firma acredita su recepción, no implica conformidad ni aceptación de la sanción."
-            : `He leído el acuerdo y lo acepto${menor ? " (y, como tutor, autorizo al menor)" : ""}.`}
+            : c.tipo === "autorizacion_imagen"
+              ? `Autorizo expresamente la captación y el uso de imágenes y vídeos de ${c.jugador_nombre} en los términos indicados en este documento.`
+              : `He leído el acuerdo y lo acepto${menor ? " (y, como tutor, autorizo al menor)" : ""}.`}
         </label>
         <label className="flex items-start gap-2 text-sm">
           <Checkbox checked={privacidad} onCheckedChange={(v) => setPrivacidad(!!v)} className="mt-0.5" />
