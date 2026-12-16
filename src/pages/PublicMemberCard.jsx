@@ -1,11 +1,10 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react";
 import BackToAppButton from "../components/public/BackToAppButton";
 import BackToWebsiteButton from "../components/public/BackToWebsiteButton";
 import usePublicPageTracker from "../components/public/usePublicPageTracker";
-import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -231,7 +230,7 @@ export default function PublicMemberCard() {
             <div className="text-center">
               <h3 className="text-lg font-bold text-slate-900 mb-2">🎫 Mucho más que un carnet</h3>
               <p className="text-sm text-slate-700 leading-relaxed">
-                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Con él podrás disfrutar de ventajas y descuentos exclusivos en comercios colaboradores, además de promociones y beneficios especiales en torneos, eventos y actividades organizadas por el club, según las condiciones de cada iniciativa.
+                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Ser socio te permitirá acceder a ventajas y condiciones especiales en los torneos, campus, jornadas y demás eventos organizados por el club. En cada actividad se indicará qué beneficio corresponde a los socios y cómo utilizarlo.
               </p>
             </div>
 
