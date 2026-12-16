@@ -19,6 +19,7 @@ import DesktopDashboardHeader from "../components/dashboard/DesktopDashboardHead
 import DashboardButtonCard from "../components/dashboard/DashboardButtonCard";
 import MainSponsorBadge from "../components/sponsors/MainSponsorBadge";
 import PorraPromoBanner from "../components/porra/PorraPromoBanner";
+import MemberCardAnnouncementBanner from "@/components/membership/MemberCardAnnouncementBanner";
 import DailySummaryBanner from "../components/dashboard/DailySummaryBanner";
 import BirthdayBanner from "../components/birthday/BirthdayBanner";
 import StaffBirthdaysBanner from "../components/birthday/StaffBirthdaysBanner";
@@ -754,6 +755,7 @@ export default function Home() {
 
         {/* Banner promocional Porra Mundial 2026 */}
         <PorraPromoBanner />
+        <MemberCardAnnouncementBanner />
 
         {/* Banner de Lotería de Navidad */}
         {loteriaVisible && (
