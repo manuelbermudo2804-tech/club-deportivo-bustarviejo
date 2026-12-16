@@ -85,10 +85,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     if (user.role !== 'admin') return Response.json({ error: 'Solo administradores' }, { status: 403 });
     if (req.method !== 'POST') return Response.json({ error: 'Método no permitido' }, { status: 405 });
 
-    const testMemberId = '6b229c3ed383ebb90b62fefe';
+    const testMemberId = '6b22a49b4c4fb2890d6f4822';
     const testMembers = await base44.asServiceRole.entities.ClubMember.filter({ id: testMemberId });
     const testMember = testMembers?.[0];
-    if (!testMember || testMember.numero_socio !== 'TEST-EMAIL-2026-002' ||
+    if (!testMember || testMember.numero_socio !== 'TEST-EMAIL-2026-004' ||
         testMember.email !== TEST_RECIPIENT || testMember.es_socio_externo !== true ||
         testMember.estado_pago !== 'Pagado' || testMember.activo !== true ||
         testMember.stripe_test_mode !== true) {
