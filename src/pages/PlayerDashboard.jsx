@@ -39,6 +39,7 @@ import DashboardButtonCard from "../components/dashboard/DashboardButtonCard";
 import MainSponsorBanner from "../components/sponsors/MainSponsorBanner";
 import MainSponsorBadge from "../components/sponsors/MainSponsorBadge";
 import PorraPromoBanner from "../components/porra/PorraPromoBanner";
+import MemberCardAnnouncementBanner from "@/components/membership/MemberCardAnnouncementBanner";
 import VoluntariadoBanner from "@/components/volunteer/VoluntariadoBanner";
 import { hayCategoriaConPago } from "@/lib/pagoAdelantado";
 
@@ -662,6 +663,7 @@ export default function PlayerDashboard() {
 
         {/* Banner Porra Mundial 2026 (visible para jugadores +18, NO para menores) */}
         <PorraPromoBanner />
+        <MemberCardAnnouncementBanner />
 
         {/* Aviso fino de oportunidades de voluntariado abiertas */}
         <VoluntariadoBanner user={user} />
