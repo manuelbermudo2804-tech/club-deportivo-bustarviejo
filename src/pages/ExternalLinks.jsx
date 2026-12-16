@@ -184,11 +184,11 @@ export default function ExternalLinks() {
       <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="font-bold text-slate-900">Prueba real de los dos correos de alta de socio</h2>
-            <p className="mt-1 text-sm text-slate-600">Envía a presidente@cdbustarviejo.com los diseños actuales de alta desde la web y de aprobación desde la app. Usa datos ficticios; no crea socios ni procesa pagos.</p>
+            <h2 className="font-bold text-slate-900">Prueba real del carnet digital externo</h2>
+            <p className="mt-1 text-sm text-slate-600">Envía a presidente@cdbustarviejo.com el enlace individual del socio ficticio TEST-EMAIL-2026-002, marcado como pagado. No afecta a socios reales ni procesa pagos.</p>
           </div>
           <Button onClick={sendWelcomeTest} disabled={sendingWelcomeTest} className="shrink-0 bg-orange-600 hover:bg-orange-700">
-            {sendingWelcomeTest ? "Enviando..." : "Enviar las dos pruebas reales"}
+            {sendingWelcomeTest ? "Enviando carnet..." : "Enviar carnet de prueba"}
           </Button>
         </div>
       </section>
