@@ -309,7 +309,8 @@ Deno.serve(async (req) => {
         if (!memberId) {
           return Response.json({ error: 'memberId requerido' }, { status: 400, headers: jsonHeaders });
         }
-        const newToken = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
+        const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+        const newToken = Array.from(tokenBytes, b => b.toString(16).padStart(2, '0')).join('');
         await base44.asServiceRole.entities.ClubMember.update(memberId, { carnet_token: newToken });
         return Response.json({ token: newToken }, { headers: jsonHeaders });
       }
@@ -354,6 +355,8 @@ Deno.serve(async (req) => {
         const cardUrl = `${appBaseUrl}/PublicMemberCard?token=${carnetToken}`;
 
         const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+        if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY no configurada');
+        const safeName = escapeHtml(member.nombre_completo || 'socio/a');
 
         const emailHtml = `
           <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
