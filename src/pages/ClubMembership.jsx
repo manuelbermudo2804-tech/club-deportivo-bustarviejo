@@ -286,7 +286,7 @@ export default function ClubMembership() {
       const sameEmail = email && String(member.email || "").trim().toLowerCase() === email;
       const memberDni = String(member.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
       const sameDni = dni && memberDni === dni;
-      return (sameEmail || sameDni) && member.numero_socio;
+      return (dni ? sameDni : sameEmail) && member.numero_socio;
     });
     if (previousMembership?.numero_socio) return previousMembership.numero_socio;
 
