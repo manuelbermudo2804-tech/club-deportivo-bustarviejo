@@ -724,9 +724,21 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       // Generar número de socio
       const currentYear = new Date().getFullYear();
       const allCurrentMembers = await base44.entities.ClubMember.list();
-      const membersThisYear = allCurrentMembers.filter(m => m.numero_socio?.includes(`CDB-${currentYear}`));
-      const nextNumber = membersThisYear.length + 1;
-      const numeroSocio = `CDB-${currentYear}-${String(nextNumber).padStart(4, '0')}`;
+      const normalizedDni = String(manualImportForm.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
+      const previousMember = allCurrentMembers.find(member => normalizedDni && String(member.dni || "").replace(/[.\\s-]/g, "").toUpperCase() === normalizedDni && member.numero_socio);
+      const usedNumbers = new Set(allCurrentMembers.map(member => member.numero_socio).filter(Boolean));
+      const highestNumber = allCurrentMembers.reduce((highest, member) => {
+        const parts = String(member.numero_socio || "").split("-");
+        const serial = parts.length === 3 && parts[0] === "CDB" && parts[1] === String(currentYear) ? Number(parts[2]) : 0;
+        return Number.isInteger(serial) ? Math.max(highest, serial) : highest;
+      }, 0);
+      let nextNumber = highestNumber + 1;
+      let candidate = `CDB-${currentYear}-${String(nextNumber).padStart(4, "0")}`;
+      while (usedNumbers.has(candidate)) {
+        nextNumber += 1;
+        candidate = `CDB-${currentYear}-${String(nextNumber).padStart(4, "0")}`;
+      }
+      const numeroSocio = previousMember?.numero_socio || candidate;
 
       // Crear socio
       await base44.entities.ClubMember.create({
