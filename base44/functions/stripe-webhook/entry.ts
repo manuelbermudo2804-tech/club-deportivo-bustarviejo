@@ -1241,8 +1241,9 @@ Deno.serve(async (req) => {
               const candidate = candidates?.[0];
               if (candidate) {
                 await base44.asServiceRole.entities.ClubMember.update(candidate.id, memberUpdateData);
-                member = candidate;
-                console.log('[stripe-webhook] ClubMember detectado por email+temporada, marcado Pagado', { id: candidate.id });
+                const refreshedMembers = await base44.asServiceRole.entities.ClubMember.filter({ id: candidate.id });
+                member = refreshedMembers?.[0] || null;
+                console.log('[stripe-webhook] ClubMember detectado por email+temporada, marcado Pagado', { id: candidate.id, refreshed: !!member });
               }
             } catch (e) {
               console.error('[stripe-webhook] Error buscando ClubMember por email:', e?.message || e);
