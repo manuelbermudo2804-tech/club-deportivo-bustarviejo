@@ -1322,10 +1322,22 @@ Deno.serve(async (req) => {
             }
           }
 
-          // Emails de confirmación (socio y admin)
+          // Confirmación al titular del carnet. En externos se envía un enlace individual, nunca un carnet estático.
           try {
-            const to = member?.email || email;
-            if (to) {
+            const to = member?.email || metadata.email || email;
+            if (member?.es_socio_externo === true && member.estado_pago === 'Pagado' && member.activo !== false && to && member.carnet_email_enviado !== true) {
+              let carnetToken = member.carnet_token;
+              if (!carnetToken || carnetToken.length < 48) {
+                const bytes = crypto.getRandomValues(new Uint8Array(32));
+                carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+                await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken });
+              }
+              const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+              const safeName = String(member.nombre_completo || metadata.nombre_completo || 'socio/a').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+              const emailHtml = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;background:#fff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:linear-gradient(135deg,#7f1d1d,#ea580c);padding:30px;text-align:center;color:#fff"><h1 style="margin:0">🎫 Tu carnet digital de socio</h1><p>CD Bustarviejo</p></div><div style="padding:28px;color:#334155"><p>Hola <strong>${safeName}</strong>,</p><p>Hemos confirmado tu cuota. Tu carnet digital individual ya está listo.</p><p style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#991b1b;color:#fff;padding:16px 28px;border-radius:10px;text-decoration:none;font-weight:bold">📱 Ver e instalar mi carnet</a></p><p>Guarda el acceso en la pantalla de inicio de tu móvil. Podrás acreditar tu condición de socio en los torneos, campus, jornadas y actividades del club.</p></div><div style="background:#f8fafc;padding:18px;text-align:center;color:#64748b;font-size:12px">CD Bustarviejo · <a href="mailto:info@cdbustarviejo.com">info@cdbustarviejo.com</a></div></div>`;
+              await sendEmailResend({ to, subject: '🎫 Tu carnet digital de socio — CD Bustarviejo', body: emailHtml });
+              await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken, carnet_email_enviado: true, carnet_enviado: true, fecha_carnet_enviado: new Date().toISOString() });
+            } else if (to && member?.es_socio_externo !== true) {
               await sendEmailResend({
                 to,
                 subject: '🎉 ¡Bienvenido/a al CD Bustarviejo!',
@@ -1340,7 +1352,7 @@ Deno.serve(async (req) => {
             await sendEmailResend({
               to: 'info@cdbustarviejo.com',
               subject: `✅ Nuevo socio pagado (Stripe) - ${member?.nombre_completo || metadata.nombre_completo || email}`,
-              body: `Socio pagado: ${member?.nombre_completo || metadata.nombre_completo || ''}\nEmail: ${email}\nNúmero: ${member?.numero_socio || 'pendiente'}\nTemporada: ${temporada}\n${member?.id ? 'Auto-creado desde web' : 'Existente actualizado'}`
+              body: `Socio pagado: ${member?.nombre_completo || metadata.nombre_completo || ''}\nEmail titular: ${to || 'no disponible'}\nNúmero: ${member?.numero_socio || 'pendiente'}\nTemporada: ${temporada}`
             });
           } catch (emailErr) {
             console.error('[stripe-webhook] Error enviando email Socio:', emailErr?.message || emailErr);
