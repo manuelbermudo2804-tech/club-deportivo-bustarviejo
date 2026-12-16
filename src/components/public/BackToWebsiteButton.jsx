@@ -17,8 +17,7 @@ export default function BackToWebsiteButton({ url = "https://www.cdbustarviejo.c
       className={`fixed ${positionClasses[position] || positionClasses["top-right"]} z-50 flex items-center gap-2 bg-white/90 backdrop-blur-sm text-slate-800 font-semibold text-sm px-4 py-2.5 rounded-full shadow-lg hover:bg-white hover:scale-105 active:scale-95 transition-all border border-slate-200`}
     >
       <Globe className="w-4 h-4" />
-      <span className="hidden sm:inline">Web del club</span>
-      <span className="sm:hidden">Web</span>
+      <span>Ir a la web del club</span>
     </a>
   );
 }
