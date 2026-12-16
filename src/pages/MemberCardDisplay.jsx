@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import { motion } from "framer-motion";
 
 export default function MemberCardDisplay() {
   const [user, setUser] = useState(null);
@@ -222,14 +223,15 @@ export default function MemberCardDisplay() {
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
-          <div className="relative mx-auto aspect-[1.62/1] w-full overflow-hidden rounded-2xl border border-amber-200/80 bg-gradient-to-br from-red-950 via-red-700 to-orange-500 p-4 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-6">
+          <div className="relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500 p-4 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-6">
             <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[28px] border-white/10 shadow-[0_0_55px_rgba(255,255,255,0.24)]" />
+            <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 z-20 w-1/2 skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/35 to-transparent" animate={{ x: ["0%", "360%"] }} transition={{ duration: 5, repeat: Infinity, ease: "linear", repeatDelay: 1 }} />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_25%,rgba(255,255,255,0.20)_48%,transparent_62%)]" />
             <div className="pointer-events-none absolute bottom-[-55%] left-[-10%] h-[95%] w-[130%] rotate-[-13deg] rounded-[50%] border-t-2 border-white/25 bg-gradient-to-r from-red-500/10 via-orange-300/25 to-transparent" />
             <div className="relative z-10 flex h-full flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" alt="Escudo CD Bustarviejo" className="h-12 w-12 rounded-xl border border-amber-100 bg-white object-contain p-1 shadow-[0_0_22px_rgba(255,230,150,0.7)] sm:h-16 sm:w-16" />
+                  <div className="relative rounded-xl border border-amber-100 bg-gradient-to-br from-white via-amber-100 to-amber-300 p-1 shadow-[0_0_24px_rgba(255,230,150,0.9)]"><motion.div className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-gradient-to-tr from-transparent via-white/90 to-transparent" animate={{ opacity: [0.1, 0.9, 0.1] }} transition={{ duration: 2.5, repeat: Infinity }} /></div><img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" alt="Escudo CD Bustarviejo" className="h-12 w-12 rounded-xl border border-amber-100 bg-white object-contain p-1 shadow-[0_0_22px_rgba(255,230,150,0.7)] sm:h-16 sm:w-16" />
                   <div><p className="text-[9px] font-bold uppercase tracking-[0.24em] text-amber-100 sm:text-xs">Club Deportivo</p><h1 className="text-lg font-black uppercase leading-tight tracking-wide sm:text-2xl">Bustarviejo</h1><p className="text-[9px] font-semibold tracking-[0.2em] text-white/80 sm:text-xs">CARNET OFICIAL DE SOCIO</p></div>
                 </div>
                 <div className={`rounded-full border px-2 py-1 text-[9px] font-black tracking-widest shadow-lg sm:px-3 sm:text-xs ${isActive ? "border-emerald-200 bg-emerald-400/20 text-emerald-50" : "border-red-200 bg-red-950/60 text-red-100"}`}>{isActive ? "● ACTIVO" : "● EXPIRADO"}</div>
@@ -247,11 +249,7 @@ export default function MemberCardDisplay() {
             </div>
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/80" />
           </div>
-          <div className="rounded-xl border border-amber-300/30 bg-slate-950 px-4 py-3 text-center text-white shadow-lg">
-            <div className="mb-1 flex items-center justify-center gap-2 text-xs font-semibold text-white/80"><Clock className="h-4 w-4" /> HORA ACTUAL · VALIDACIÓN ANTIFRAUDE</div>
-            <p className="font-mono text-3xl font-bold tracking-[0.18em]">{format(currentTime, 'HH:mm:ss')}</p>
-            <p className="mt-1 text-xs capitalize text-white/70">{format(currentTime, "EEEE, d 'de' MMMM yyyy", { locale: es })}</p>
-          </div>
+          
         </div>
 
         {/* Lista de comercios con descuentos */}
