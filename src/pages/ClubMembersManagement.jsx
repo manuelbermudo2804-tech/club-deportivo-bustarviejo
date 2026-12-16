@@ -163,6 +163,11 @@ export default function ClubMembersManagement() {
         console.log('[ClubMembersManagement] Enviando confirmación de pago a:', memberEmail);
         
         try {
+          if (member.es_socio_externo === true) {
+            const response = await base44.functions.invoke('publicMemberCard', { action: 'sendCarnetEmail', memberId: member.id });
+            if (response?.data?.error || response?.error) throw new Error(response.data?.error || response.error);
+            toast.success(response?.data?.alreadySent ? "El carnet ya constaba como enviado" : "📧 Enlace al carnet digital enviado");
+          } else {
           const CLUB_LOGO_URL = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg";
           
           await base44.functions.invoke('sendEmail', {
@@ -308,6 +313,7 @@ export default function ClubMembersManagement() {
           });
           console.log('[ClubMembersManagement] ✅ Email de confirmación enviado');
           toast.success("📧 Email con carnet digital enviado al socio");
+          }
         } catch (error) {
           console.error("[ClubMembersManagement] ❌ Error enviando email:", error);
           toast.error("No se pudo enviar el email de confirmación");
