@@ -221,74 +221,38 @@ export default function MemberCardDisplay() {
     }`}>
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
-        <Card className="overflow-hidden rounded-[2rem] border-2 border-amber-300/80 bg-slate-950 shadow-[0_25px_70px_rgba(0,0,0,0.55)]">
-          <CardContent className="p-0">
-            {/* Header del carnet con logo */}
-             <div className="relative isolate overflow-hidden bg-gradient-to-br from-red-900 via-red-600 to-orange-500 p-6 text-center text-white">
-               <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rotate-12 rounded-full border-[22px] border-white/10 shadow-[0_0_45px_rgba(255,255,255,0.28)]" />
-               <div className="pointer-events-none absolute -left-20 bottom-[-5rem] h-56 w-[140%] rotate-[-18deg] bg-gradient-to-r from-transparent via-amber-200/35 to-transparent blur-xl" />
-               <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-white/90 to-transparent" />
-               <img 
-                 src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" 
-                 alt="Logo CD Bustarviejo" 
-                 className="relative z-10 mx-auto mb-3 h-16 w-16 rounded-2xl border-2 border-amber-200 bg-white object-contain p-1 shadow-[0_0_28px_rgba(255,230,150,0.8)]"
-               />
-               <h1 className="relative z-10 mb-1 text-2xl font-black tracking-[0.16em] drop-shadow-lg">🎫 CARNET DE SOCIO</h1>
-               <p className="relative z-10 text-xs font-semibold uppercase tracking-[0.3em] text-amber-100">CD Bustarviejo</p>
-             </div>
-
-            {/* Estado del carnet - GRANDE Y CLARO */}
-            <div className={`p-8 text-center ${
-              isActive ? 'bg-green-50' : 'bg-red-50'
-            }`}>
-              {isActive ? (
-                <>
-                  <CheckCircle2 className="w-24 h-24 text-green-600 mx-auto mb-4 animate-pulse" />
-                  <p className="text-4xl font-black text-green-900 mb-2">ACTIVO</p>
-                  <p className="text-lg text-green-700 font-semibold">Socio activo · ventajas del club</p>
-                </>
-              ) : (
-                <>
-                  <XCircle className="w-24 h-24 text-red-600 mx-auto mb-4 animate-pulse" />
-                  <p className="text-4xl font-black text-red-900 mb-2">EXPIRADO</p>
-                  <p className="text-lg text-red-700 font-semibold">Carnet no vigente</p>
-                </>
-              )}
-            </div>
-
-            {/* Reloj antifraude */}
-            <div className="border-y border-amber-300/30 bg-black px-4 py-4 text-center text-white shadow-inner">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Clock className="w-5 h-5" />
-                <p className="text-sm font-medium">Hora actual (antifraude)</p>
+        <div className="space-y-4">
+          <div className="relative mx-auto aspect-[1.62/1] w-full overflow-hidden rounded-2xl border border-amber-200/80 bg-gradient-to-br from-red-950 via-red-700 to-orange-500 p-4 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-6">
+            <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[28px] border-white/10 shadow-[0_0_55px_rgba(255,255,255,0.24)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_25%,rgba(255,255,255,0.20)_48%,transparent_62%)]" />
+            <div className="pointer-events-none absolute bottom-[-55%] left-[-10%] h-[95%] w-[130%] rotate-[-13deg] rounded-[50%] border-t-2 border-white/25 bg-gradient-to-r from-red-500/10 via-orange-300/25 to-transparent" />
+            <div className="relative z-10 flex h-full flex-col justify-between">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" alt="Escudo CD Bustarviejo" className="h-12 w-12 rounded-xl border border-amber-100 bg-white object-contain p-1 shadow-[0_0_22px_rgba(255,230,150,0.7)] sm:h-16 sm:w-16" />
+                  <div><p className="text-[9px] font-bold uppercase tracking-[0.24em] text-amber-100 sm:text-xs">Club Deportivo</p><h1 className="text-lg font-black uppercase leading-tight tracking-wide sm:text-2xl">Bustarviejo</h1><p className="text-[9px] font-semibold tracking-[0.2em] text-white/80 sm:text-xs">CARNET OFICIAL DE SOCIO</p></div>
+                </div>
+                <div className={`rounded-full border px-2 py-1 text-[9px] font-black tracking-widest shadow-lg sm:px-3 sm:text-xs ${isActive ? "border-emerald-200 bg-emerald-400/20 text-emerald-50" : "border-red-200 bg-red-950/60 text-red-100"}`}>{isActive ? "● ACTIVO" : "● EXPIRADO"}</div>
               </div>
-              <p className="text-3xl font-mono font-bold tracking-wider">
-                {format(currentTime, 'HH:mm:ss')}
-              </p>
-              <p className="text-sm opacity-75 mt-1">
-                {format(currentTime, "EEEE, d 'de' MMMM yyyy", { locale: es })}
-              </p>
-            </div>
-
-            {/* Datos del socio */}
-            <div className="space-y-3 bg-gradient-to-br from-white via-slate-50 to-amber-50 p-6">
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wide">Socio</p>
-                <p className="text-xl font-bold text-slate-900">{memberData.nombre_completo || user?.full_name}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wide">Número de Socio</p>
-                <p className="text-xl font-mono font-black tracking-wider text-red-700">{memberData.numero_socio || "Pendiente de asignación"}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-500 uppercase tracking-wide">Válido hasta</p>
-                <p className="text-base font-semibold text-slate-700">
-                  {memberData.fecha_vencimiento ? format(new Date(memberData.fecha_vencimiento), "d 'de' MMMM yyyy", { locale: es }) : "Sin fecha de vencimiento"}
-                </p>
+              <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+                <div className="min-w-0">
+                  <p className="text-[8px] font-bold uppercase tracking-[0.2em] text-amber-100 sm:text-[10px]">Socio titular</p>
+                  <p className="truncate text-sm font-extrabold leading-tight drop-shadow sm:text-xl">{memberData.nombre_completo || user?.full_name}</p>
+                  <p className="mt-2 text-[8px] font-bold uppercase tracking-[0.2em] text-amber-100 sm:text-[10px]">Número de socio</p>
+                  <p className="text-sm font-black tracking-wider sm:text-lg">{memberData.numero_socio || "Pendiente de asignación"}</p>
+                  <p className="mt-1 text-[8px] text-white/80 sm:text-[10px]">Válido hasta: {memberData.fecha_vencimiento ? format(new Date(memberData.fecha_vencimiento), "dd/MM/yyyy") : "Sin fecha"}</p>
+                </div>
+                <div className="text-right"><p className="text-[8px] font-bold uppercase tracking-widest text-amber-100 sm:text-[10px]">Temporada</p><p className="text-xs font-black sm:text-sm">{seasonConfig?.temporada || "2026 / 2027"}</p><p className="mt-2 text-[8px] font-semibold uppercase tracking-widest text-white/70">Socio oficial</p></div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/80" />
+          </div>
+          <div className="rounded-xl border border-amber-300/30 bg-slate-950 px-4 py-3 text-center text-white shadow-lg">
+            <div className="mb-1 flex items-center justify-center gap-2 text-xs font-semibold text-white/80"><Clock className="h-4 w-4" /> HORA ACTUAL · VALIDACIÓN ANTIFRAUDE</div>
+            <p className="font-mono text-3xl font-bold tracking-[0.18em]">{format(currentTime, 'HH:mm:ss')}</p>
+            <p className="mt-1 text-xs capitalize text-white/70">{format(currentTime, "EEEE, d 'de' MMMM yyyy", { locale: es })}</p>
+          </div>
+        </div>
 
         {/* Lista de comercios con descuentos */}
         {seasonConfig?.comercios_descuento && seasonConfig.comercios_descuento.length > 0 && (
