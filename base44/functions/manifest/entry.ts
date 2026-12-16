@@ -11,11 +11,17 @@ Deno.serve(async (req) => {
   const ICON_MASKABLE_192 = ICON_MASKABLE;
   const ICON_MASKABLE_512 = ICON_MASKABLE;
 
+  const requestUrl = new URL(req.url);
+  const requestedStartUrl = requestUrl.searchParams.get("start_url") || "/";
+  const cardMatch = requestedStartUrl.match(/^\/PublicMemberCard\?token=([a-f0-9]{48,128})$/i);
+  const isMemberCard = Boolean(cardMatch);
+  // Solo permitimos fijar como inicio el carnet público con un token aleatorio válido.
+  const startUrl = isMemberCard ? requestedStartUrl : "/";
   const manifest = {
-    name: "CD Bustarviejo",
-    short_name: "CD Bustarviejo",
-    id: "/",
-    start_url: "/",
+    name: isMemberCard ? "Carnet CD Bustarviejo" : "CD Bustarviejo",
+    short_name: isMemberCard ? "Mi Carnet" : "CD Bustarviejo",
+    id: startUrl,
+    start_url: startUrl,
     scope: "/",
     display: "standalone",
     orientation: "portrait",
@@ -27,28 +33,25 @@ Deno.serve(async (req) => {
       { src: ICON_MASKABLE_192, sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: ICON_MASKABLE_512, sizes: "512x512", type: "image/png", purpose: "maskable" }
     ],
-    share_target: {
-      action: "/ShareReceiver",
-      method: "POST",
-      enctype: "multipart/form-data",
-      params: {
-        title: "title",
-        text: "text",
-        url: "url",
-        files: [
-          {
-            name: "files",
-            accept: ["image/*"]
-          }
-        ]
+    ...(isMemberCard ? {} : {
+      share_target: {
+        action: "/ShareReceiver",
+        method: "POST",
+        enctype: "multipart/form-data",
+        params: {
+          title: "title",
+          text: "text",
+          url: "url",
+          files: [{ name: "files", accept: ["image/*"] }]
+        }
       }
-    }
+    })
   };
 
   return new Response(JSON.stringify(manifest, null, 2), {
     headers: {
       "Content-Type": "application/manifest+json; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": isMemberCard ? "no-store" : "public, max-age=300",
       "X-Content-Type-Options": "nosniff",
       "Access-Control-Allow-Origin": "*"
     }
