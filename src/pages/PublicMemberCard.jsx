@@ -29,45 +29,25 @@ export default function PublicMemberCard() {
       return;
     }
 
-    // Fetch member data directly from entities (no backend needed)
-    // The SDK is initialized with requiresAuth: false so this works without login
+    // El servidor valida el token y devuelve únicamente los datos públicos del carnet.
     (async () => {
       try {
-        const members = await base44.entities.ClubMember.filter({ carnet_token: token });
-        if (!members || members.length === 0) {
-          setError('Carnet no encontrado');
-          setLoading(false);
-          return;
-        }
-        const member = members[0];
-        
-        const configs = await base44.entities.SeasonConfig.filter({ activa: true });
-        const seasonConfig = configs?.[0];
-        
-        if (!seasonConfig?.carnet_publico_activo) {
-          setError('Servicio no disponible');
-          setLoading(false);
-          return;
-        }
-        
-        const now = new Date();
-        const vencimiento = member.fecha_vencimiento ? new Date(member.fecha_vencimiento) : null;
-        const isPaid = member.estado_pago === 'Pagado';
-        const isExpired = vencimiento ? now > vencimiento : false;
-        const isActive = isPaid && !isExpired && member.activo !== false;
-        
+        const response = await base44.functions.invoke('publicMemberCard', { action: 'getCard', token });
+        const card = response?.data || response;
+        if (!card || card.error) throw new Error(card?.error || 'No se pudo cargar el carnet');
         setData({
-          nombre: member.nombre_completo,
-          numero_socio: member.numero_socio || "Pendiente de asignación",
-          estado: isActive ? 'activo' : 'expirado',
-          fecha_alta: member.fecha_alta || null,
-          fecha_vencimiento: member.fecha_vencimiento || null,
-          comercios: seasonConfig.comercios_descuento || [],
+          nombre: card.nombre,
+          numero_socio: card.numero_socio || "Pendiente de asignación",
+          temporada: card.temporada || '',
+          estado: card.estado,
+          fecha_alta: card.fecha_alta || null,
+          fecha_vencimiento: card.fecha_vencimiento || null,
+          comercios: [],
         });
-        setLoading(false);
       } catch (err) {
         console.error('Error loading public card:', err);
         setError(err.message || 'Error al cargar el carnet');
+      } finally {
         setLoading(false);
       }
     })();
@@ -138,7 +118,7 @@ export default function PublicMemberCard() {
                   <p className="text-sm font-black tracking-wider sm:text-lg">{data.numero_socio}</p>
                   <p className="mt-1 text-[8px] text-white/80 sm:text-[10px]">Válido hasta: {data.fecha_vencimiento ? format(new Date(data.fecha_vencimiento), "dd/MM/yyyy") : "Sin fecha"}</p>
                 </div>
-                <div className="text-right"><p className="text-[8px] font-bold uppercase tracking-widest text-amber-100 sm:text-[10px]">Temporada</p><p className="text-xs font-black sm:text-sm">Socio oficial</p></div>
+                <div className="text-right"><p className="text-[8px] font-bold uppercase tracking-widest text-amber-100 sm:text-[10px]">Temporada</p><p className="text-xs font-black sm:text-sm">{data.temporada || "Socio oficial"}</p></div>
               </div>
               <div className="mt-2 flex items-end justify-between gap-2 border-t border-white/25 pt-2"><div><p className="text-[7px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[9px]"><Clock className="mr-1 inline h-3 w-3" /> Hora actual · antifraude</p><p className="font-mono text-lg font-black leading-none tracking-[0.16em] sm:text-2xl">{format(currentTime, "HH:mm:ss")}</p></div><p className="text-right text-[7px] capitalize text-white/80 sm:text-[9px]">{format(currentTime, "dd/MM/yyyy")}</p></div>
             </div>
