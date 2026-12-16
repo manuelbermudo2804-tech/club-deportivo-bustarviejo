@@ -39,7 +39,7 @@ ${carnetBlock(nombre,'CDB-2026-PRUEBA',temporada,'00000000T')}
 <p style="margin:12px 0;font-size:15px;color:#333">Atentamente,<br/><strong style="color:#ea580c">CD Bustarviejo</strong><br/><span style="font-size:12px;color:#64748b">Tu club de siempre 💚</span></p>`);
 }
 
-export default async function(req: Request): Promise<Response> {
+Deno.serve(async (req: Request): Promise<Response> => {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
@@ -67,4 +67,4 @@ export default async function(req: Request): Promise<Response> {
   } catch (error) {
     return Response.json({ error: error?.message || 'Error interno' }, { status: 500 });
   }
-}
+});
