@@ -10,6 +10,10 @@
     "entrenador_nombre": {
       "type": "string"
     },
+    "rol_firmante": {
+      "type": "string",
+      "description": "Rol de quien firma cuando el documento requiere identificar jugador adulto o tutor legal"
+    },
     "tipo": {
       "type": "string",
       "description": "Plantilla usada (voluntariado, codigo_conducta, viaje...)"
