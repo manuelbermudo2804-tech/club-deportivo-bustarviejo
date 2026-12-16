@@ -223,7 +223,7 @@ export default function MemberCardDisplay() {
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
-          <div className="relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500 p-4 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-6">
+          <div className={`relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 ${isActive ? "border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500" : "border-slate-400 bg-gradient-to-br from-slate-950 via-slate-800 to-slate-700"} p-3 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-5`}>
             <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[28px] border-white/10 shadow-[0_0_55px_rgba(255,255,255,0.24)]" />
             <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 z-20 w-1/2 skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/35 to-transparent" animate={{ x: ["0%", "360%"] }} transition={{ duration: 5, repeat: Infinity, ease: "linear", repeatDelay: 1 }} />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_25%,rgba(255,255,255,0.20)_48%,transparent_62%)]" />
@@ -234,7 +234,7 @@ export default function MemberCardDisplay() {
                   <div className="relative rounded-xl border border-amber-100 bg-gradient-to-br from-white via-amber-100 to-amber-300 p-1 shadow-[0_0_24px_rgba(255,230,150,0.9)]"><motion.div className="pointer-events-none absolute inset-0 z-10 rounded-xl bg-gradient-to-tr from-transparent via-white/90 to-transparent" animate={{ opacity: [0.1, 0.9, 0.1] }} transition={{ duration: 2.5, repeat: Infinity }} /></div><img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" alt="Escudo CD Bustarviejo" className="h-12 w-12 rounded-xl border border-amber-100 bg-white object-contain p-1 shadow-[0_0_22px_rgba(255,230,150,0.7)] sm:h-16 sm:w-16" />
                   <div><p className="text-[9px] font-bold uppercase tracking-[0.24em] text-amber-100 sm:text-xs">Club Deportivo</p><h1 className="text-lg font-black uppercase leading-tight tracking-wide sm:text-2xl">Bustarviejo</h1><p className="text-[9px] font-semibold tracking-[0.2em] text-white/80 sm:text-xs">CARNET OFICIAL DE SOCIO</p></div>
                 </div>
-                <div className={`rounded-full border px-2 py-1 text-[9px] font-black tracking-widest shadow-lg sm:px-3 sm:text-xs ${isActive ? "border-emerald-200 bg-emerald-400/20 text-emerald-50" : "border-red-200 bg-red-950/60 text-red-100"}`}>{isActive ? "● ACTIVO" : "● EXPIRADO"}</div>
+                <div className={`rounded-full border px-2 py-1 text-[9px] font-black tracking-widest shadow-lg sm:px-3 sm:text-xs ${isActive ? "border-emerald-200 bg-emerald-400/20 text-emerald-50" : "border-red-200 bg-red-950/60 text-red-100"}`}>{isActive ? "● ACTIVO" : "● NO VÁLIDO"}</div>
               </div>
               <div className="grid grid-cols-[1fr_auto] items-end gap-2">
                 <div className="min-w-0">
@@ -246,7 +246,9 @@ export default function MemberCardDisplay() {
                 </div>
                 <div className="text-right"><p className="text-[8px] font-bold uppercase tracking-widest text-amber-100 sm:text-[10px]">Temporada</p><p className="text-xs font-black sm:text-sm">{seasonConfig?.temporada || "2026 / 2027"}</p><p className="mt-2 text-[8px] font-semibold uppercase tracking-widest text-white/70">Socio oficial</p></div>
               </div>
+              <div className="mt-2 flex items-end justify-between gap-2 border-t border-white/25 pt-2"><div><p className="text-[7px] font-bold uppercase tracking-[0.18em] text-amber-100 sm:text-[9px]"><Clock className="mr-1 inline h-3 w-3" /> Hora actual · antifraude</p><p className="font-mono text-lg font-black leading-none tracking-[0.16em] sm:text-2xl">{format(currentTime, "HH:mm:ss")}</p></div><p className="text-right text-[7px] capitalize text-white/80 sm:text-[9px]">{format(currentTime, "dd/MM/yyyy")}</p></div>
             </div>
+            {!isActive && <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-slate-950/25"><span className="rotate-[-12deg] border-y-2 border-red-300 bg-red-950/90 px-5 py-2 text-xl font-black tracking-[0.22em] text-red-100 shadow-2xl sm:text-2xl">NO VÁLIDO</span></div>}
             <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-white/80" />
           </div>
           
