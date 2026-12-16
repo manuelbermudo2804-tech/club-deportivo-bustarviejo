@@ -244,13 +244,13 @@ export default function MemberCardDisplay() {
                 <>
                   <CheckCircle2 className="w-24 h-24 text-green-600 mx-auto mb-4 animate-pulse" />
                   <p className="text-4xl font-black text-green-900 mb-2">ACTIVO</p>
-                  <p className="text-lg text-green-700 font-semibold">Válido para descuentos</p>
+                  <p className="text-lg text-green-700 font-semibold">Socio activo · ventajas del club</p>
                 </>
               ) : (
                 <>
                   <XCircle className="w-24 h-24 text-red-600 mx-auto mb-4 animate-pulse" />
                   <p className="text-4xl font-black text-red-900 mb-2">EXPIRADO</p>
-                  <p className="text-lg text-red-700 font-semibold">No válido para descuentos</p>
+                  <p className="text-lg text-red-700 font-semibold">Carnet no vigente</p>
                 </>
               )}
             </div>
@@ -273,11 +273,11 @@ export default function MemberCardDisplay() {
             <div className="p-6 bg-white space-y-3">
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Socio</p>
-                <p className="text-xl font-bold text-slate-900">{user?.full_name}</p>
+                <p className="text-xl font-bold text-slate-900">{memberData.nombre_completo || user?.full_name}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Número de Socio</p>
-                <p className="text-lg font-mono font-bold text-orange-600">#{memberData.id.slice(-8).toUpperCase()}</p>
+                <p className="text-lg font-mono font-bold tracking-wide text-orange-600">{memberData.numero_socio || "Pendiente de asignación"}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Válido hasta</p>
@@ -345,9 +345,9 @@ export default function MemberCardDisplay() {
         <Card className="border-2 border-white shadow-xl bg-white/95">
           <CardContent className="p-6 space-y-4">
             <div className="text-center">
-              <h3 className="text-lg font-bold text-slate-900 mb-2">🎫 ¿Qué es el Carnet de Socio?</h3>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">🎫 Mucho más que un carnet</h3>
               <p className="text-sm text-slate-700 leading-relaxed">
-                El carnet digital te identifica como <strong>socio oficial del CD Bustarviejo</strong> y te permite acceder a descuentos exclusivos en comercios colaboradores de la zona.
+                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Con él podrás disfrutar de ventajas y descuentos exclusivos en comercios colaboradores, además de promociones y beneficios especiales en torneos, eventos y actividades organizadas por el club, según las condiciones de cada iniciativa.
               </p>
             </div>
 
