@@ -329,10 +329,24 @@ Deno.serve(async (req) => {
           return Response.json({ error: 'Socio no encontrado' }, { status: 404, headers: jsonHeaders });
         }
 
+        if (member.estado_pago !== 'Pagado' || member.activo === false) {
+          return Response.json({ error: 'Solo se puede enviar el carnet a un socio pagado y activo.' }, { status: 409, headers: jsonHeaders });
+        }
+        if (!member.es_socio_externo) {
+          return Response.json({ error: 'Este envío está reservado a socios externos.' }, { status: 400, headers: jsonHeaders });
+        }
+        if (!member.email) {
+          return Response.json({ error: 'El socio no tiene email de contacto.' }, { status: 400, headers: jsonHeaders });
+        }
+        if (member.carnet_email_enviado === true && !forceResend) {
+          return Response.json({ success: true, alreadySent: true, message: 'El carnet ya fue enviado.' }, { headers: jsonHeaders });
+        }
+
         let carnetToken = member.carnet_token;
-        if (!carnetToken) {
-          carnetToken = crypto.randomUUID().replace(/-/g, '').slice(0, 16);
-          await base44.asServiceRole.entities.ClubMember.update(memberId, { carnet_token: carnetToken });
+        if (!carnetToken || carnetToken.length < 48) {
+          const bytes = crypto.getRandomValues(new Uint8Array(32));
+          carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+          await base44.asServiceRole.entities.ClubMember.update(memberId, { carnet_token: carnetToken, carnet_email_enviado: false });
         }
 
         // URL a la página React pública de la app
