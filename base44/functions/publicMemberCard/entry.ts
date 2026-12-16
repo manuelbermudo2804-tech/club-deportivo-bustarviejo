@@ -273,7 +273,33 @@ Deno.serve(async (req) => {
     try {
       const base44 = createClientFromRequest(req);
       const body = await req.json();
-      const { action, memberId } = body;
+      const { action, memberId, token, forceResend = false } = body;
+
+      // Consulta pública segura: solo devuelve datos mínimos para mostrar el carnet.
+      if (action === 'getCard') {
+        if (typeof token !== 'string' || token.length < 48 || token.length > 128) {
+          return Response.json({ error: 'Enlace no válido' }, { status: 400, headers: jsonHeaders });
+        }
+        const members = await base44.asServiceRole.entities.ClubMember.filter({ carnet_token: token });
+        const member = members?.[0];
+        if (!member) return Response.json({ error: 'Carnet no encontrado' }, { status: 404, headers: jsonHeaders });
+        const configs = await base44.asServiceRole.entities.SeasonConfig.filter({ activa: true });
+        const season = configs?.[0];
+        if (!season?.carnet_publico_activo) {
+          return Response.json({ error: 'Servicio no disponible' }, { status: 403, headers: jsonHeaders });
+        }
+        const expiry = member.fecha_vencimiento ? new Date(member.fecha_vencimiento) : null;
+        const expired = expiry ? Date.now() > expiry.getTime() : false;
+        return Response.json({
+          nombre: member.nombre_completo || '',
+          numero_socio: member.numero_socio || 'Pendiente de asignación',
+          temporada: member.temporada || season.temporada || '',
+          fecha_alta: member.fecha_alta || null,
+          fecha_vencimiento: member.fecha_vencimiento || null,
+          estado: member.estado_pago === 'Pagado' && !expired && member.activo !== false ? 'activo' : 'expirado',
+          comercios: []
+        }, { headers: jsonHeaders });
+      }
 
       if (action === 'generateToken') {
         const user = await base44.auth.me();
