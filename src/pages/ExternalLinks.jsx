@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
 import { useNavigate } from "react-router-dom";
 import { ExternalLink, Copy, Check, Globe, Users, CreditCard, Trophy, Megaphone, QrCode, Target, Handshake, Sparkles, ArrowRight, MessageCircle, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -152,6 +153,19 @@ function LinkCard({ page }) {
 
 export default function ExternalLinks() {
   const navigate = useNavigate();
+  const [sendingWelcomeTest, setSendingWelcomeTest] = useState(false);
+  const sendWelcomeTest = async () => {
+    setSendingWelcomeTest(true);
+    try {
+      const result = await base44.functions.invoke("testExternalMemberWelcome", {});
+      if (result?.data?.ok) toast.success(`Correo de prueba enviado a ${result.data.to}`);
+      else toast.error(result?.data?.error || "No se pudo enviar el correo de prueba");
+    } catch (error) {
+      toast.error(error?.response?.data?.error || error?.message || "Error al enviar el correo de prueba");
+    } finally {
+      setSendingWelcomeTest(false);
+    }
+  };
   return (
     <div className="mx-auto w-full max-w-[1600px] space-y-5 p-3 sm:p-5 lg:p-6">
       <div className="overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-orange-950 p-5 text-white shadow-md sm:p-6">
@@ -166,6 +180,18 @@ export default function ExternalLinks() {
           </div>
         </div>
       </div>
+
+      <section className="rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-bold text-slate-900">Prueba del correo de bienvenida de socios</h2>
+            <p className="mt-1 text-sm text-slate-600">Envía una previsualización HTML a presidente@cdbustarviejo.com. Usa datos ficticios; no crea socios ni procesa pagos.</p>
+          </div>
+          <Button onClick={sendWelcomeTest} disabled={sendingWelcomeTest} className="shrink-0 bg-orange-600 hover:bg-orange-700">
+            {sendingWelcomeTest ? "Enviando..." : "Enviar correo de prueba"}
+          </Button>
+        </div>
+      </section>
 
       {/* CTA — Constructor de páginas */}
       <button
