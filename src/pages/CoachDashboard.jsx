@@ -39,6 +39,7 @@ import CoachClassificationsMatchesBanner from "../components/dashboard/CoachClas
 import BirthdayBanner from "../components/birthday/BirthdayBanner";
 import ShareFormButton from "../components/players/ShareFormButton";
 import PorraPromoBanner from "../components/porra/PorraPromoBanner";
+import MemberCardAnnouncementBanner from "@/components/membership/MemberCardAnnouncementBanner";
 import MeteoDashboardBanner from "../components/meteo/MeteoDashboardBanner";
 
 import { format } from "date-fns";
@@ -458,6 +459,7 @@ export default function CoachDashboard() {
 
         {/* Banner Porra (como en el panel de familias) */}
         <PorraPromoBanner />
+        <MemberCardAnnouncementBanner />
 
         {/* Botón personalizar */}
         <div className="flex justify-end">
