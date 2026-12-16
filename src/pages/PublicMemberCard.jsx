@@ -118,9 +118,10 @@ export default function PublicMemberCard() {
         <Card className="overflow-hidden rounded-[2rem] border-2 border-amber-300/80 bg-slate-950 shadow-[0_25px_70px_rgba(0,0,0,0.55)]">
           <CardContent className="p-0">
             {/* Header */}
-            <div className={`relative isolate overflow-hidden bg-gradient-to-br from-red-800 via-red-600 to-orange-500 p-6 text-center text-white ${
-              isActive ? "bg-gradient-to-r from-green-600 to-green-700" : "bg-gradient-to-r from-red-600 to-red-700"
-            }`}>
+            <div className="relative isolate overflow-hidden bg-gradient-to-br from-red-900 via-red-600 to-orange-500 p-6 text-center text-white">
+              <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rotate-12 rounded-full border-[22px] border-white/10 shadow-[0_0_45px_rgba(255,255,255,0.28)]" />
+              <div className="pointer-events-none absolute -left-20 bottom-[-5rem] h-56 w-[140%] rotate-[-18deg] bg-gradient-to-r from-transparent via-amber-200/35 to-transparent blur-xl" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-transparent via-white/90 to-transparent" />
               <img src={CLUB_LOGO} alt="Logo CD Bustarviejo" className="relative z-10 mx-auto mb-3 h-16 w-16 rounded-2xl border-2 border-amber-200 bg-white object-contain p-1 shadow-[0_0_28px_rgba(255,230,150,0.8)]" />
               <h1 className="relative z-10 mb-1 text-2xl font-black tracking-[0.16em] drop-shadow-lg">🎫 CARNET DE SOCIO</h1>
               <p className="relative z-10 text-xs font-semibold uppercase tracking-[0.3em] text-amber-100">CD Bustarviejo</p>
