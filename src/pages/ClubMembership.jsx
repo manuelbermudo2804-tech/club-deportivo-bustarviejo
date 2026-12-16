@@ -278,12 +278,33 @@ export default function ClubMembership() {
   const currentUser = user;
 
   // Función para generar número de socio único
-  const generateNumeroSocio = async () => {
+  const generateNumeroSocio = async (identity = {}) => {
     const allMembers = await base44.entities.ClubMember.list();
+    const email = String(identity.email || "").trim().toLowerCase();
+    const dni = String(identity.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
+    const previousMembership = allMembers.find(member => {
+      const sameEmail = email && String(member.email || "").trim().toLowerCase() === email;
+      const memberDni = String(member.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
+      const sameDni = dni && memberDni === dni;
+      return (sameEmail || sameDni) && member.numero_socio;
+    });
+    if (previousMembership?.numero_socio) return previousMembership.numero_socio;
+
     const currentYear = new Date().getFullYear();
-    const membersThisYear = allMembers.filter(m => m.numero_socio?.includes(`CDB-${currentYear}`));
-    const nextNumber = membersThisYear.length + 1;
-    return `CDB-${currentYear}-${String(nextNumber).padStart(4, '0')}`;
+    const prefix = `CDB-${currentYear}-`;
+    const usedNumbers = new Set(allMembers.map(member => member.numero_socio).filter(Boolean));
+    const highestNumber = allMembers.reduce((highest, member) => {
+      const parts = String(member.numero_socio || "").split("-");
+      const serial = parts.length === 3 && parts[0] === "CDB" && parts[1] === String(currentYear) ? Number(parts[2]) : 0;
+      return Number.isInteger(serial) ? Math.max(highest, serial) : highest;
+    }, 0);
+    let nextNumber = highestNumber + 1;
+    let candidate = `${prefix}${String(nextNumber).padStart(4, "0")}`;
+    while (usedNumbers.has(candidate)) {
+      nextNumber += 1;
+      candidate = `${prefix}${String(nextNumber).padStart(4, "0")}`;
+    }
+    return candidate;
   };
 
   // Renovar un referido histórico
@@ -291,7 +312,7 @@ export default function ClubMembership() {
     if (!confirm(`¿Renovar a ${referido.nombre_completo} como socio para ${seasonConfig?.temporada}?`)) return;
     
     try {
-      const numeroSocio = await generateNumeroSocio();
+      const numeroSocio = await generateNumeroSocio(referido);
       await base44.entities.ClubMember.create({
         numero_socio: numeroSocio,
         nombre_completo: referido.nombre_completo,
@@ -319,7 +340,7 @@ export default function ClubMembership() {
   const createMembershipMutation = useMutation({
     mutationFn: async (data) => {
       // Generar número de socio único
-      const numeroSocio = await generateNumeroSocio();
+      const numeroSocio = await generateNumeroSocio(data);
       
       const membership = await base44.entities.ClubMember.create({
         ...data,
