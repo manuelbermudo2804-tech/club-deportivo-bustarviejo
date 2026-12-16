@@ -727,6 +727,41 @@ export default function Payments() {
   };
 
   // Confirma una transferencia bancaria verificada por administración, aunque la familia no haya adjuntado justificante.
+  // Cierra cuotas de importe cero cubiertas por un acuerdo, sin inventar un cobro ni crear ingresos en tesorería.
+  const handleMarkCoveredByAgreement = async (payment) => {
+    if (!isAdmin || !payment || payment.isVirtual || payment.estado === "Pagado") return;
+    if (Math.abs(Number(payment.cantidad) || 0) > 0.001) {
+      toast.error("Esta opción solo está disponible para cuotas de importe 0€.");
+      return;
+    }
+    const confirmed = window.confirm(
+      `¿Marcar como cubierta por acuerdo la cuota de diciembre de ${payment.jugador_nombre}?\\n\\nImporte: 0€. Se marcará como PAGADA por exención/acuerdo, sin registrar ningún cobro ni ingreso en tesorería.`
+    );
+    if (!confirmed) return;
+
+    try {
+      const today = new Date().toISOString().slice(0, 10);
+      const note = "Cuota exenta por acuerdo de colaboración (importe 0€). Sin movimiento de cobro ni ingreso en tesorería.";
+      await updatePaymentMutation.mutateAsync({
+        id: payment.id,
+        paymentData: {
+          estado: "Pagado",
+          fecha_pago: today,
+          importe_cobrado: 0,
+          notas: [payment.notas, note].filter(Boolean).join(" | "),
+        },
+      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["myPayments"] }),
+        queryClient.invalidateQueries({ queryKey: ["payments"] }),
+      ]);
+      toast.success("Cuota de importe cero marcada como cubierta por acuerdo.");
+    } catch (error) {
+      console.error("[Payments] Error marcando cuota exenta:", error);
+      toast.error(error?.message || "No se pudo actualizar la cuota.");
+    }
+  };
+
   const handleTransferReceived = async (payment) => {
     if (!isAdmin || !payment || payment.isVirtual || payment.estado === "Pagado") return;
     const confirmed = window.confirm(
