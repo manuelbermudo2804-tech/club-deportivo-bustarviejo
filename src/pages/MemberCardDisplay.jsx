@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store } from "lucide-react";
+import { CheckCircle2, XCircle, Clock } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
 
@@ -347,29 +346,16 @@ export default function MemberCardDisplay() {
             <div className="text-center">
               <h3 className="text-lg font-bold text-slate-900 mb-2">🎫 Mucho más que un carnet</h3>
               <p className="text-sm text-slate-700 leading-relaxed">
-                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Con él podrás disfrutar de ventajas y descuentos exclusivos en comercios colaboradores, además de promociones y beneficios especiales en torneos, eventos y actividades organizadas por el club, según las condiciones de cada iniciativa.
+                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Ser socio te permitirá acceder a ventajas y condiciones especiales en los torneos, campus, jornadas y demás eventos organizados por el club. En cada actividad se indicará qué beneficio corresponde a los socios y cómo utilizarlo.
               </p>
             </div>
 
             <div className="bg-slate-50 rounded-lg p-4 space-y-3">
-              <h4 className="font-bold text-slate-900 text-sm">📱 Cómo usar tu carnet:</h4>
+              <h4 className="font-bold text-slate-900 text-sm">⚽ Ventajas para socios en los eventos del club</h4>
               <div className="space-y-2 text-sm text-slate-700">
-                <div className="flex items-start gap-2">
-                  <span className="font-bold text-green-600 mt-0.5">1.</span>
-                  <p>Muestra tu carnet digital en el comercio adherido</p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="font-bold text-green-600 mt-0.5">2.</span>
-                  <p>El comercio verificará que el carnet está <strong>ACTIVO</strong> (verde)</p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="font-bold text-green-600 mt-0.5">3.</span>
-                  <p>El reloj en tiempo real garantiza que no es una captura de pantalla</p>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="font-bold text-green-600 mt-0.5">4.</span>
-                  <p>¡Disfruta de tu descuento inmediatamente!</p>
-                </div>
+                <div className="flex items-start gap-2"><span className="font-bold text-green-600 mt-0.5">1.</span><p>Consulta las condiciones especiales para socios en cada torneo, campus o actividad.</p></div>
+                <div className="flex items-start gap-2"><span className="font-bold text-green-600 mt-0.5">2.</span><p>Cuando se indique, muestra tu carnet digital con estado <strong>ACTIVO</strong>.</p></div>
+                <div className="flex items-start gap-2"><span className="font-bold text-green-600 mt-0.5">3.</span><p>Disfruta de la ventaja o descuento que el club haya establecido para ese evento.</p></div>
               </div>
             </div>
 
