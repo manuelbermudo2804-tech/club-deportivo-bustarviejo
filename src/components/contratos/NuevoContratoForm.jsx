@@ -16,6 +16,7 @@ const rellenar = (t, nombre, jugador) => t.replaceAll("{nombre}", nombre || "").
 export default function NuevoContratoForm({ onCreated }) {
   const [tipo, setTipo] = useState("voluntariado");
   const [destino, setDestino] = useState("");
+  const [buscarFirmante, setBuscarFirmante] = useState("");
   const [titulo, setTitulo] = useState(PLANTILLAS[0].titulo);
   const [texto, setTexto] = useState("");
   const [saving, setSaving] = useState(false);
