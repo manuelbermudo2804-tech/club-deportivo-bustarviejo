@@ -50,7 +50,12 @@ export async function descargarContratoPdf(c) {
     const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: c.firma_uri });
     const img = await toDataUrl(signed_url);
     ensure(80); y += 8;
-    doc.setFont("helvetica", "bold").text(c.es_menor ? (c.tipo === "sancion_disciplinaria" ? "Firma del jugador:" : "Firma del menor:") : "Firma del voluntario:", 15, y);
+    const etiquetaFirma = c.es_menor
+      ? (c.tipo === "sancion_disciplinaria" ? "Firma del jugador:" : "Firma del menor:")
+      : c.tipo === "autorizacion_imagen"
+        ? (c.rol_firmante === "jugador_adulto" ? "Firma del jugador adulto:" : "Firma del padre, madre o tutor:")
+        : c.grupo === "familia" ? "Firma del familiar/tutor:" : "Firma del voluntario:";
+    doc.setFont("helvetica", "bold").text(etiquetaFirma, 15, y);
     if (c.es_menor && c.tutor_firma_uri) doc.text(`Firma del tutor (${c.tutor_relacion || ""}):`, 105, y);
     y += 3;
     doc.addImage(img, "PNG", 15, y, 70, 30);
