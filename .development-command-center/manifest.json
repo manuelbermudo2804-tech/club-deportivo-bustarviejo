@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "knowledgeVersion": "1.0.0",
+  "sourceRepository": "manuelbermudo2804-tech/development-command-center",
+  "sourceBranch": "main",
+  "sourceCommit": "e3a28ed388f7bd7fac5b7bce09602b97d2aba412",
+  "app": "Club Deportivo Bustarviejo",
+  "appId": "6992c6be619d2da592897991",
+  "profile": {
+    "appType": "user_app",
+    "framework": "vite_spa",
+    "backendRuntime": "legacy",
+    "automationPipeline": "workflows",
+    "customAuthEnrolled": false,
+    "coreIntegrations": "client_allowed",
+    "unsupportedSkillsReason": "legacy_runtime_not_compiled"
+  },
+  "managedFiles": [
+    "AGENTS.md",
+    ".development-command-center/docs/ENGINEERING-MANUAL.md",
+    ".development-command-center/docs/BASE44-PRACTICES.md",
+    ".development-command-center/docs/GITHUB-VERCEL-WORKFLOW.md",
+    ".development-command-center/skills-catalog.md",
+    ".development-command-center/manifest.json"
+  ],
+  "protectedPaths": [
+    ".env",
+    ".env.*",
+    "base44/config.jsonc",
+    "base44/.types/**",
+    "base44/agent-skills/**"
+  ],
+  "notes": "Distribución controlada del conocimiento compartido. No se modifican lógica funcional, configuración Base44, datos ni despliegue."
+}
