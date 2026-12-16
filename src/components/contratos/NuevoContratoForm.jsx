@@ -87,6 +87,16 @@ export default function NuevoContratoForm({ onCreated }) {
     : tipo === "autorizacion_imagen"
       ? listaCompleta.filter((s) => (s.menor || s.key.startsWith("adulto:")) && s.tutores?.some((t) => t.enApp))
       : listaCompleta;
+  const normalizarBusqueda = (valor) => (valor || "").toString().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLowerCase();
+  const terminoBusqueda = normalizarBusqueda(buscarFirmante.trim());
+  const listaFiltrada = terminoBusqueda ? lista.filter((s) => {
+    const campos = [
+      s.nombre, s.email, s.jugador?.nombre, s.jugador?.email_jugador,
+      s.jugador?.email_padre, s.jugador?.email_tutor_2,
+      ...(s.tutores || []).flatMap((t) => [t.nombre, t.email]),
+    ];
+    return campos.some((campo) => normalizarBusqueda(campo).includes(terminoBusqueda));
+  }) : lista;
   const elegido = lista.find((s) => s.key === destino);
   const [quienes, setQuienes] = useState([]);
   const [entrenadoraMenor, setEntrenadoraMenor] = useState(false);
@@ -108,6 +118,7 @@ export default function NuevoContratoForm({ onCreated }) {
   const cambiarTipo = (id) => {
     const p = PLANTILLAS.find((x) => x.id === id);
     if (p.grupo !== plantilla.grupo || p.id === "sancion_disciplinaria" || tipo === "sancion_disciplinaria") { setDestino(""); setQuienes([]); }
+    setBuscarFirmante("");
     setTipo(id); setTitulo(p.titulo); setTexto(p.texto);
   };
 
@@ -183,10 +194,19 @@ export default function NuevoContratoForm({ onCreated }) {
         </SelectContent>
       </Select>
       {esSancion && <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Documento disciplinario confidencial. Solo aparecerán jugadores menores con al menos un tutor que tenga acceso a la app. El texto lo introduces tú y se solicitarán las dos firmas: jugador y tutor legal.</div>}
+      <div className="space-y-1">
+        <Input
+          value={buscarFirmante}
+          onChange={(e) => setBuscarFirmante(e.target.value)}
+          placeholder="Buscar por nombre de jugador o correo electrónico..."
+          aria-label="Buscar jugador o correo electrónico"
+        />
+        {buscarFirmante && <p className="text-xs text-slate-500">{listaFiltrada.length} resultado(s)</p>}
+      </div>
       <Select value={destino} onValueChange={elegir}>
         <SelectTrigger><SelectValue placeholder={familia ? "Elige el jugador (firma su familia)" : "Elige quién firma"} /></SelectTrigger>
         <SelectContent>
-          {lista.map((s) => (
+          {listaFiltrada.map((s) => (
             <SelectItem key={s.key} value={s.key}>
               {familia ? `${s.jugador.nombre} · ${s.email}` : `${s.nombre}${s.menor ? " · menor (firma en su panel y autoriza su tutor)" : ""}`}
             </SelectItem>
