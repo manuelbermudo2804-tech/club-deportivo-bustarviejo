@@ -221,19 +221,19 @@ export default function MemberCardDisplay() {
     }`}>
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
-        <Card className="border-4 border-white shadow-2xl">
+        <Card className="overflow-hidden rounded-[2rem] border-2 border-amber-300/80 bg-slate-950 shadow-[0_25px_70px_rgba(0,0,0,0.55)]">
           <CardContent className="p-0">
             {/* Header del carnet con logo */}
-             <div className={`p-6 text-center text-white ${
+             <div className={`relative isolate overflow-hidden bg-gradient-to-br from-red-800 via-red-600 to-orange-500 p-6 text-center text-white ${
                isActive ? 'bg-gradient-to-r from-green-600 to-green-700' : 'bg-gradient-to-r from-red-600 to-red-700'
              }`}>
                <img 
                  src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" 
                  alt="Logo CD Bustarviejo" 
-                 className="w-12 h-12 mx-auto mb-2 rounded-lg shadow-lg"
+                 className="relative z-10 mx-auto mb-3 h-16 w-16 rounded-2xl border-2 border-amber-200 bg-white object-contain p-1 shadow-[0_0_28px_rgba(255,230,150,0.8)]"
                />
-               <h1 className="text-2xl font-bold mb-1">🎫 CARNET DE SOCIO</h1>
-               <p className="text-sm opacity-90">CD Bustarviejo</p>
+               <h1 className="relative z-10 mb-1 text-2xl font-black tracking-[0.16em] drop-shadow-lg">🎫 CARNET DE SOCIO</h1>
+               <p className="relative z-10 text-xs font-semibold uppercase tracking-[0.3em] text-amber-100">CD Bustarviejo</p>
              </div>
 
             {/* Estado del carnet - GRANDE Y CLARO */}
@@ -256,7 +256,7 @@ export default function MemberCardDisplay() {
             </div>
 
             {/* Reloj antifraude */}
-            <div className="bg-slate-900 text-white p-4 text-center border-t-4 border-orange-500">
+            <div className="border-y border-amber-300/30 bg-black px-4 py-4 text-center text-white shadow-inner">
               <div className="flex items-center justify-center gap-2 mb-2">
                 <Clock className="w-5 h-5" />
                 <p className="text-sm font-medium">Hora actual (antifraude)</p>
@@ -270,14 +270,14 @@ export default function MemberCardDisplay() {
             </div>
 
             {/* Datos del socio */}
-            <div className="p-6 bg-white space-y-3">
+            <div className="space-y-3 bg-gradient-to-br from-white via-slate-50 to-amber-50 p-6">
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Socio</p>
                 <p className="text-xl font-bold text-slate-900">{memberData.nombre_completo || user?.full_name}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Número de Socio</p>
-                <p className="text-lg font-mono font-bold tracking-wide text-orange-600">{memberData.numero_socio || "Pendiente de asignación"}</p>
+                <p className="text-xl font-mono font-black tracking-wider text-red-700">{memberData.numero_socio || "Pendiente de asignación"}</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500 uppercase tracking-wide">Válido hasta</p>
