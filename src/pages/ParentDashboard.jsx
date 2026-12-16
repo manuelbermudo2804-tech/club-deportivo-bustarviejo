@@ -26,6 +26,7 @@ import DashboardButtonCard from "../components/dashboard/DashboardButtonCard";
 import MainSponsorBanner from "../components/sponsors/MainSponsorBanner";
 import MainSponsorBadge from "../components/sponsors/MainSponsorBadge";
 import PorraPromoBanner from "../components/porra/PorraPromoBanner";
+import MemberCardAnnouncementBanner from "@/components/membership/MemberCardAnnouncementBanner";
 import IncompleteDocsBanner from "../components/players/IncompleteDocsBanner";
 import MercadilloBanner from "../components/market/MercadilloBanner";
 import VoluntariadoBanner from "@/components/volunteer/VoluntariadoBanner";
@@ -633,6 +634,7 @@ export default function ParentDashboard() {
 
         {/* Banner promocional Porra Mundial 2026 */}
         <PorraPromoBanner />
+        <MemberCardAnnouncementBanner />
 
         {/* Acceso preferente Campus 2027: banner compacto junto al resto de avisos */}
         {players.length > 0 && campusSettings?.campana_preferente_activa === true && (
