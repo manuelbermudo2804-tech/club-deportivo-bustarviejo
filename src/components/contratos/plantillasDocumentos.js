@@ -47,6 +47,10 @@ Autorizo a los responsables del club a acompañarle y a tomar las decisiones nec
 
 Esta autorización es válida hasta que la retire por escrito al club.`,
   },
+  {
+    id: "autorizacion_imagen", grupo: "familia", titulo: "Autorización de imagen y vídeo",
+    texto: `AUTORIZACIÓN DE IMAGEN — CLUB DEPORTIVO BUSTARVIEJO\n\nDe conformidad con el derecho a la propia imagen recogido en la Ley Orgánica 1/1982, de 5 de mayo, y en el Reglamento (UE) 2016/679 (RGPD), autorizo al Club Deportivo Bustarviejo para la captación, almacenamiento y publicación de fotografías y vídeos de {jugador} durante entrenamientos, partidos, torneos y eventos organizados por el club.\n\nFINALIDAD Y CANALES: Las imágenes podrán utilizarse en los canales oficiales del club, incluyendo página web, redes sociales (Instagram, Facebook y X), materiales promocionales, prensa local y comunicaciones internas del club.\n\nDIFUSIÓN: Las imágenes se publicarán siempre en el contexto de la actividad deportiva del club, nunca con fines comerciales ajenos al mismo.\n\nREVOCACIÓN: Esta autorización puede revocarse en cualquier momento comunicándolo por escrito a info@cdbustarviejo.com. La revocación no tendrá carácter retroactivo sobre publicaciones ya realizadas.\n\nCONSERVACIÓN: Las imágenes se conservarán mientras dure la vinculación con el club y durante un periodo razonable posterior para fines de archivo histórico.\n\nAl firmar este documento, confirmo que he leído y acepto expresamente esta autorización.`,
+  },
   { id: "familia_libre", grupo: "familia", titulo: "Autorización puntual", texto: "Como padre, madre o tutor legal de {jugador}, autorizo:\n\n" },
   { id: "sancion_disciplinaria", grupo: "familia", titulo: "Notificación de sanción disciplinaria", texto: "" },
 ];
