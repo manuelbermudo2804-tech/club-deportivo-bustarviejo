@@ -2098,6 +2098,11 @@ export default function Payments() {
                                           <DropdownMenuContent align="end" className="w-64">
                                             {isAdmin && payment.estado !== "Pagado" && (
                                               <>
+                                                {Math.abs(Number(payment.cantidad) || 0) <= 0.001 && !payment.isVirtual && (
+                                                  <DropdownMenuItem onSelect={() => handleMarkCoveredByAgreement(payment)} className="text-green-700 focus:text-green-700">
+                                                    ✓ Marcar cubierta por acuerdo (0€)
+                                                  </DropdownMenuItem>
+                                                )}
                                                 <DropdownMenuItem onSelect={() => setEfectivoData({ payment, playerName: player.nombre })}>
                                                   💵 Registrar pago en efectivo
                                                 </DropdownMenuItem>
