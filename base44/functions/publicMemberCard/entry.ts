@@ -362,7 +362,7 @@ Deno.serve(async (req) => {
               <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0;">CD Bustarviejo</p>
             </div>
             <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0;">
-              <p style="font-size: 16px; color: #334155;">Hola <strong>${member.nombre_completo}</strong>,</p>
+              <p style="font-size: 16px; color: #334155;">Hola <strong>${safeName}</strong>,</p>
               <p style="color: #475569;">Tu cuota está confirmada y tu carnet digital individual ya está preparado.</p>
               <div style="text-align: center; margin: 28px 0;">
                 <a href="${cardUrl}" style="display: inline-block; background: linear-gradient(135deg,#991b1b,#ea580c); color: white; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
@@ -389,7 +389,13 @@ Deno.serve(async (req) => {
         });
 
         const emailResult = await emailRes.json();
-        await base44.asServiceRole.entities.ClubMember.update(memberId, { carnet_email_enviado: true });
+        if (!emailRes.ok) throw new Error(`Resend error ${emailRes.status}: ${JSON.stringify(emailResult)}`);
+        await base44.asServiceRole.entities.ClubMember.update(memberId, {
+          carnet_token: carnetToken,
+          carnet_email_enviado: true,
+          carnet_enviado: true,
+          fecha_carnet_enviado: new Date().toISOString()
+        });
 
         return Response.json({ success: true, emailResult, cardUrl }, { headers: jsonHeaders });
       }
