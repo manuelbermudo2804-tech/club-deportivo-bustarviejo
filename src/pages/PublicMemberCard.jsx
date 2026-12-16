@@ -2,8 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle } from "lucide-react";
-import BackToAppButton from "../components/public/BackToAppButton";
+import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle, Smartphone, ChevronDown } from "lucide-react";
 import BackToWebsiteButton from "../components/public/BackToWebsiteButton";
 import usePublicPageTracker from "../components/public/usePublicPageTracker";
 import { Badge } from "@/components/ui/badge";
@@ -18,10 +17,24 @@ export default function PublicMemberCard() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [isIOSDevice] = useState(() => /iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const [isStandalone] = useState(() => window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
+
+    if (token && /^[a-f0-9]{48,128}$/i.test(token)) {
+      let manifestLink = document.querySelector('link[rel="manifest"]');
+      if (!manifestLink) {
+        manifestLink = document.createElement("link");
+        manifestLink.rel = "manifest";
+        document.head.appendChild(manifestLink);
+      }
+      manifestLink.href = `/functions/manifest?start_url=${encodeURIComponent(`/PublicMemberCard?token=${token}`)}&v=${token.slice(0, 12)}`;
+    }
 
     if (!token) {
       setError("Enlace no válido");
@@ -52,6 +65,25 @@ export default function PublicMemberCard() {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    const onInstallAvailable = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    window.addEventListener("beforeinstallprompt", onInstallAvailable);
+    return () => window.removeEventListener("beforeinstallprompt", onInstallAvailable);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) {
+      setShowInstallHelp(true);
+      return;
+    }
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   useEffect(() => {
     const timer = setInterval(() => setCurrentTime(new Date()), 1000);
@@ -92,7 +124,6 @@ export default function PublicMemberCard() {
         ? "bg-gradient-to-br from-green-600 via-green-700 to-green-900"
         : "bg-gradient-to-br from-red-600 via-red-700 to-red-900"
     }`}>
-      <BackToAppButton />
       <BackToWebsiteButton />
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
@@ -183,28 +214,40 @@ export default function PublicMemberCard() {
               </p>
             </div>
 
-            <div className="bg-blue-50 border-2 border-blue-300 rounded-lg p-4 space-y-3">
-              <h4 className="font-bold text-blue-900 text-sm">📱 Tenlo siempre a mano — Añádelo a tu pantalla de inicio</h4>
-              
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
-                <p className="font-semibold text-slate-800 text-sm mb-1">🍎 iPhone / iPad:</p>
-                <ol className="text-xs text-slate-700 space-y-1 list-decimal list-inside">
-                  <li>Pulsa el botón <strong>Compartir</strong> (el cuadrado con flecha ↑) abajo en Safari</li>
-                  <li>Desliza y pulsa <strong>"Añadir a pantalla de inicio"</strong></li>
-                  <li>Dale a <strong>Añadir</strong> — ¡listo!</li>
-                </ol>
+            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
+              <div className="text-center">
+                <h4 className="font-bold text-blue-950">📲 Lleva tu carnet en el móvil</h4>
+                <p className="mt-1 text-xs text-blue-800">Añádelo una vez y tendrás un icono directo a tu carnet personal.</p>
               </div>
-
-              <div className="bg-white rounded-lg p-3 border border-blue-200">
-                <p className="font-semibold text-slate-800 text-sm mb-1">🤖 Android:</p>
-                <ol className="text-xs text-slate-700 space-y-1 list-decimal list-inside">
-                  <li>Pulsa los <strong>3 puntos</strong> (⋮) arriba a la derecha en Chrome</li>
-                  <li>Pulsa <strong>"Añadir a pantalla de inicio"</strong></li>
-                  <li>Confirma con <strong>Añadir</strong> — ¡listo!</li>
-                </ol>
-              </div>
-
-              <p className="text-xs text-blue-800 text-center">Aparecerá como un icono en tu móvil, como si fuera una app 🎉</p>
+              {!isStandalone && (
+                <button onClick={handleInstall} className="w-full rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-4 flex items-center justify-center gap-2 shadow-lg">
+                  <Smartphone className="w-5 h-5" />
+                  {installPrompt ? "Instalar mi carnet" : "Añadir mi carnet a inicio"}
+                </button>
+              )}
+              {isStandalone && <p className="text-center text-sm font-semibold text-green-800">✓ Ya tienes el carnet instalado en este dispositivo.</p>}
+              {showInstallHelp && !isStandalone && (
+                <div className="rounded-lg bg-white border border-blue-200 p-3 text-sm text-slate-700 space-y-2">
+                  {isIOSDevice ? (
+                    <>
+                      <p className="font-bold">En iPhone:</p>
+                      <p>1. Abre este enlace en <strong>Safari</strong>.</p>
+                      <p>2. Pulsa <strong>Compartir</strong> (cuadrado con flecha ↑).</p>
+                      <p>3. Elige <strong>«Añadir a pantalla de inicio»</strong> y confirma.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-bold">En Android:</p>
+                      <p>Abre el menú de Chrome (⋮) y pulsa <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</p>
+                    </>
+                  )}
+                </div>
+              )}
+              {!isStandalone && !showInstallHelp && !installPrompt && (
+                <button onClick={() => setShowInstallHelp(true)} className="w-full text-xs font-semibold text-blue-800 underline inline-flex items-center justify-center gap-1">
+                  Ver instrucciones <ChevronDown className="w-3 h-3" />
+                </button>
+              )}
             </div>
           </CardContent>
         </Card>
