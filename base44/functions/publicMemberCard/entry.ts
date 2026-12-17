@@ -6,7 +6,7 @@ import { createClientFromRequest, createClient } from 'npm:@base44/sdk@0.8.21';
 
 const APP_ID = Deno.env.get('BASE44_APP_ID');
 
-function isDateExpired(dateOnly, now = new Date()) {
+function isDateExpired(dateOnly: string | null | undefined, now: Date = new Date()): boolean {
   if (!dateOnly) return false;
   const value = String(dateOnly).slice(0, 10);
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);

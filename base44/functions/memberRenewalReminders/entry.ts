@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     for (const member of membersNeedingReminder) {
       try {
         const vencimiento = new Date(`${String(member.fecha_vencimiento).slice(0, 10)}T23:59:59`);
-        const diffDays = Math.ceil((vencimiento - now) / (1000 * 60 * 60 * 24));
+        const diffDays = Math.ceil((vencimiento.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
         const count = member.recordatorio_renovacion_count || 0;
 
         let shouldSend = false;

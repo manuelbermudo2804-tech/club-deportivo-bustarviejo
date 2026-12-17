@@ -6,14 +6,14 @@ const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/pub
 
 // Los socios externos tienen vigencia individual: un año desde el cobro confirmado.
 // Los socios gestionados desde la app conservan su calendario de temporada/cuotas.
-function externalMembershipExpiry(paymentDate = new Date()) {
-  const d = new Date(paymentDate);
+function externalMembershipExpiry(paymentDate: Date | string = new Date()): string {
+  const d = new Date(paymentDate instanceof Date ? paymentDate.getTime() : paymentDate);
   if (Number.isNaN(d.getTime())) throw new Error('Fecha de pago no válida');
   d.setFullYear(d.getFullYear() + 1);
   return d.toISOString().slice(0, 10);
 }
 
-async function getStripePaymentDate(stripe, session, event) {
+async function getStripePaymentDate(stripe: Stripe, session: any, event: any): Promise<Date> {
   try {
     const paymentIntentId = typeof session?.payment_intent === 'string'
       ? session.payment_intent : session?.payment_intent?.id;
