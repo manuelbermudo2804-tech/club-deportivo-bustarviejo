@@ -350,6 +350,7 @@ export default function ClubMembersManagement() {
         data: {
           estado_pago: newStatus,
           ...(newStatus === "Pagado" ? {
+            activo: true,
             fecha_pago: new Date().toISOString().split('T')[0]
           } : {})
         },
