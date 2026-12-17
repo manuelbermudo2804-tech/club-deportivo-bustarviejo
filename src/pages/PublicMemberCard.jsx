@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
-import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle, Smartphone, ChevronDown } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle, Smartphone } from "lucide-react";
 import usePublicPageTracker from "../components/public/usePublicPageTracker";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
@@ -123,7 +123,7 @@ export default function PublicMemberCard() {
         ? "bg-gradient-to-br from-green-600 via-green-700 to-green-900"
         : "bg-gradient-to-br from-red-600 via-red-700 to-red-900"
     }`}>
-          <div className="max-w-md w-full space-y-6">
+      <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
           <div className={`relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 ${isActive ? "border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500" : "border-slate-400 bg-gradient-to-br from-slate-950 via-slate-800 to-slate-700"} p-3 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-5`}>
