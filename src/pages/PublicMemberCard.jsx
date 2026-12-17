@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { base44 } from "@/api/base44Client";
 import { CheckCircle2, XCircle, Clock, MapPin, Phone, Store, AlertTriangle, Smartphone, ChevronDown } from "lucide-react";
-import BackToWebsiteButton from "../components/public/BackToWebsiteButton";
 import usePublicPageTracker from "../components/public/usePublicPageTracker";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
@@ -124,8 +123,7 @@ export default function PublicMemberCard() {
         ? "bg-gradient-to-br from-green-600 via-green-700 to-green-900"
         : "bg-gradient-to-br from-red-600 via-red-700 to-red-900"
     }`}>
-      <BackToWebsiteButton />
-      <div className="max-w-md w-full space-y-6">
+          <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
           <div className={`relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 ${isActive ? "border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500" : "border-slate-400 bg-gradient-to-br from-slate-950 via-slate-800 to-slate-700"} p-3 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-5`}>
@@ -204,53 +202,35 @@ export default function PublicMemberCard() {
           </Card>
         )}
 
-        {/* Info */}
-        <Card className="border-2 border-white shadow-xl bg-white/95">
-          <CardContent className="p-6 space-y-4">
-            <div className="text-center">
-              <h3 className="text-lg font-bold text-slate-900 mb-2">🎫 Mucho más que un carnet</h3>
-              <p className="text-sm text-slate-700 leading-relaxed">
-                Este carnet acredita tu condición de <strong>socio oficial del CD Bustarviejo</strong>. Ser socio te permitirá acceder a ventajas y condiciones especiales en los torneos, campus, jornadas y demás eventos organizados por el club. En cada actividad se indicará qué beneficio corresponde a los socios y cómo utilizarlo.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 space-y-3">
-              <div className="text-center">
-                <h4 className="font-bold text-blue-950">📲 Lleva tu carnet en el móvil</h4>
-                <p className="mt-1 text-xs text-blue-800">Añádelo una vez y tendrás un icono directo a tu carnet personal.</p>
+        {!isStandalone && (
+          <div className="mx-auto w-full max-w-sm text-center">
+            <button
+              onClick={handleInstall}
+              className="w-full rounded-xl bg-white px-5 py-3.5 font-bold text-green-800 shadow-lg transition hover:bg-green-50 flex items-center justify-center gap-2"
+            >
+              <Smartphone className="h-5 w-5" />
+              {installPrompt ? "Instalar mi carnet" : "Añadir mi carnet al móvil"}
+            </button>
+            {showInstallHelp && (
+              <div className="mt-3 rounded-xl bg-white/95 p-4 text-left text-sm text-slate-700 shadow">
+                {isIOSDevice ? (
+                  <>
+                    <p className="font-bold text-slate-900">En iPhone</p>
+                    <p className="mt-1">Abre este enlace en Safari, pulsa Compartir y selecciona «Añadir a pantalla de inicio».</p>
+                  </>
+                ) : (
+                  <>
+                    <p className="font-bold text-slate-900">Instalación</p>
+                    <p className="mt-1">Abre el menú de Chrome y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
+                  </>
+                )}
               </div>
-              {!isStandalone && (
-                <button onClick={handleInstall} className="w-full rounded-xl bg-green-700 hover:bg-green-800 text-white font-bold py-3 px-4 flex items-center justify-center gap-2 shadow-lg">
-                  <Smartphone className="w-5 h-5" />
-                  {installPrompt ? "Instalar mi carnet" : "Añadir mi carnet a inicio"}
-                </button>
-              )}
-              {isStandalone && <p className="text-center text-sm font-semibold text-green-800">✓ Ya tienes el carnet instalado en este dispositivo.</p>}
-              {showInstallHelp && !isStandalone && (
-                <div className="rounded-lg bg-white border border-blue-200 p-3 text-sm text-slate-700 space-y-2">
-                  {isIOSDevice ? (
-                    <>
-                      <p className="font-bold">En iPhone:</p>
-                      <p>1. Abre este enlace en <strong>Safari</strong>.</p>
-                      <p>2. Pulsa <strong>Compartir</strong> (cuadrado con flecha ↑).</p>
-                      <p>3. Elige <strong>«Añadir a pantalla de inicio»</strong> y confirma.</p>
-                    </>
-                  ) : (
-                    <>
-                      <p className="font-bold">En Android:</p>
-                      <p>Abre el menú de Chrome (⋮) y pulsa <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</p>
-                    </>
-                  )}
-                </div>
-              )}
-              {!isStandalone && !showInstallHelp && !installPrompt && (
-                <button onClick={() => setShowInstallHelp(true)} className="w-full text-xs font-semibold text-blue-800 underline inline-flex items-center justify-center gap-1">
-                  Ver instrucciones <ChevronDown className="w-3 h-3" />
-                </button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+            )}
+          </div>
+        )}
+        {isStandalone && (
+          <p className="text-center text-sm font-semibold text-white">✓ Mi Carnet está instalado en este dispositivo.</p>
+        )}
       </div>
     </div>
   );
