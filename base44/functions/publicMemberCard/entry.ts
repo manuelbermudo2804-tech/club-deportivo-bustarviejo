@@ -330,8 +330,8 @@ Deno.serve(async (req) => {
           return Response.json({ error: 'Socio no encontrado' }, { status: 404, headers: jsonHeaders });
         }
 
-        if (member.estado_pago !== 'Pagado' || member.activo === false) {
-          return Response.json({ error: 'Solo se puede enviar el carnet a un socio pagado y activo.' }, { status: 409, headers: jsonHeaders });
+        if (member.estado_pago !== 'Pagado') {
+          return Response.json({ error: 'Solo se puede enviar el carnet a un socio con el pago confirmado.' }, { status: 409, headers: jsonHeaders });
         }
         if (!member.es_socio_externo) {
           return Response.json({ error: 'Este envío está reservado a socios externos.' }, { status: 400, headers: jsonHeaders });
@@ -341,6 +341,10 @@ Deno.serve(async (req) => {
         }
         if (member.carnet_email_enviado === true && !forceResend) {
           return Response.json({ success: true, alreadySent: true, message: 'El carnet ya fue enviado.' }, { headers: jsonHeaders });
+        }
+
+        if (member.activo !== true) {
+          await base44.asServiceRole.entities.ClubMember.update(memberId, { activo: true });
         }
 
         let carnetToken = member.carnet_token;
