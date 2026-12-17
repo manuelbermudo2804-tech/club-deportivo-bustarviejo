@@ -1592,15 +1592,9 @@ Deno.serve(async (req) => {
                   ...renewalData,
                 });
                 console.log('[stripe-webhook] Socio renovado automáticamente', { email, temporada });
-              } else if (existing[0] && existing[0].estado_pago !== 'Pagado') {
-                await base44.asServiceRole.entities.ClubMember.update(existing[0].id, renewalData);
               } else if (existing[0]) {
-                // Ya estaba pagado, solo actualizar fechas de cobro
-                await base44.asServiceRole.entities.ClubMember.update(existing[0].id, {
-                  fecha_ultimo_cobro: new Date().toISOString(),
-                  fecha_proximo_cobro: fechaProximoCobro,
-                  stripe_subscription_status: 'active',
-                });
+                // Actualizar siempre la ficha vinculada a esta suscripción: estado, vigencia y próximo cobro.
+                await base44.asServiceRole.entities.ClubMember.update(existing[0].id, renewalData);
               }
 
               // No enviar emails de renovación de las suscripciones de prueba del Campus.

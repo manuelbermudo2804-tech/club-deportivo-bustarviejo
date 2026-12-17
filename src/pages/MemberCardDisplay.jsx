@@ -70,7 +70,9 @@ export default function MemberCardDisplay() {
 
         // Si no tiene hijos (socio externo): verificar fecha_vencimiento
         if (allPlayers.length === 0) {
-          const vencimiento = member.fecha_vencimiento ? new Date(member.fecha_vencimiento) : null;
+          const vencimiento = member.fecha_vencimiento
+            ? new Date(`${String(member.fecha_vencimiento).slice(0, 10)}T23:59:59.999`)
+            : null;
           const hoy = new Date();
           if (vencimiento && hoy > vencimiento) {
             console.log('❌ [MemberCard] Sin hijos - membresía VENCIDA:', member.fecha_vencimiento);

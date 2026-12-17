@@ -188,6 +188,7 @@ Deno.serve(async (req) => {
       origen: body.campus_registration_id ? 'campus_2027' : 'web_externa',
       campus_registration_id: body.campus_registration_id || '',
       origen_pago: isSuscripcion ? 'stripe_suscripcion' : 'stripe_unico',
+      es_socio_externo: 'true',
     };
 
     const allowedReturnHosts = new Set(['app.cdbustarviejo.com', 'www.cdbustarviejo.com', 'cdbustarviejo.com', 'alta-socio.vercel.app', 'manuelbermudo2804-tech.github.io']);
