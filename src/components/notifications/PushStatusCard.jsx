@@ -201,15 +201,15 @@ export default function PushStatusCard({ user }) {
                     setSendingTest(true);
                     setTestResult(null);
                     try {
-                      await base44.functions.invoke('sendPushNotification', {
-                        usuario_email: user.email,
-                        titulo: '🔔 Prueba de notificación',
-                        cuerpo: '¡Las notificaciones funcionan correctamente!',
-                        url: '/NotificationPreferences',
-                        tag: 'test-push-' + Date.now()
-                      });
-                      setTestResult('sent');
-                      toast.success('🔔 Notificación enviada. Si no la recibes en 10 segundos, comprueba los ajustes de tu móvil.');
+                      const response = await base44.functions.invoke('sendOwnPushTest', {});
+                      const result = response?.data;
+                      if (!result?.success || result.sent < 1) {
+                        setTestResult('failed');
+                        toast.error(result?.error || 'No se pudo enviar la prueba.');
+                      } else {
+                        setTestResult('sent');
+                        toast.success(`Prueba enviada al servicio push: ${result.sent} de ${result.total} dispositivos.`);
+                      }
                     } catch (e) {
                       setTestResult('failed');
                       toast.error('Error al enviar: ' + e.message);
@@ -236,8 +236,7 @@ export default function PushStatusCard({ user }) {
             {testResult === 'sent' && (
               <div className="mt-2 p-2 rounded-lg bg-blue-50 border border-blue-200">
                 <p className="text-xs text-blue-800">
-                  ℹ️ Notificación enviada. Si <strong>no te llega en 10 segundos</strong>, tus notificaciones están bloqueadas a nivel de sistema.
-                  Ve a <strong>Ajustes del móvil → Apps → Chrome/tu navegador → Notificaciones</strong> y actívalas.
+                  ℹ️ El servidor ha aceptado el envío. Esto todavía no confirma que el dispositivo haya mostrado la notificación; estamos registrando la recepción para poder verificarlo.
                 </p>
               </div>
             )}
