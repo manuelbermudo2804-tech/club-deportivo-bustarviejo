@@ -4,6 +4,30 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.21';
 // ============ PLANTILLAS DE EMAIL PREMIUM ============
 const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg';
 
+// Los socios externos tienen vigencia individual: un año desde el cobro confirmado.
+// Los socios gestionados desde la app conservan su calendario de temporada/cuotas.
+function externalMembershipExpiry(paymentDate = new Date()) {
+  const d = new Date(paymentDate);
+  if (Number.isNaN(d.getTime())) throw new Error('Fecha de pago no válida');
+  d.setFullYear(d.getFullYear() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
+async function getStripePaymentDate(stripe, session, event) {
+  try {
+    const paymentIntentId = typeof session?.payment_intent === 'string'
+      ? session.payment_intent : session?.payment_intent?.id;
+    if (paymentIntentId) {
+      const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
+      if (intent?.created) return new Date(intent.created * 1000);
+    }
+  } catch (e) {
+    console.warn('[stripe-webhook] No se pudo recuperar fecha exacta del PaymentIntent:', e?.message || e);
+  }
+  if (event?.created) return new Date(event.created * 1000);
+  return new Date();
+}
+
 function baseLayout(headerBg, headerTitle, headerEmoji, contentHtml) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:0;background:#f1f5f9">
@@ -804,15 +828,15 @@ Deno.serve(async (req) => {
               const normalizedEmail = payerEmail.toLowerCase().trim();
               const allMembersForSearch = await base44.asServiceRole.entities.ClubMember.filter({ temporada: tempActual });
               const candidates = allMembersForSearch.filter(m => m.email?.toLowerCase().trim() === normalizedEmail);
-              const pendingMember = candidates?.find(m => m.estado_pago !== 'Pagado');
+              const pendingCandidates = candidates.filter(m => m.estado_pago !== 'Pagado');
+              const pendingMember = pendingCandidates.length === 1 ? pendingCandidates[0] : null;
+              if (pendingCandidates.length > 1) {
+                console.error('[stripe-webhook] Payment Link ambiguo: varias fichas pendientes comparten email. No se asigna el cobro a ningún socio.');
+              }
 
               // Calcular fecha_vencimiento (1 año desde la fecha de pago)
-              let plFechaVenc = null;
-              try {
-                const plPayDate = new Date();
-                plPayDate.setFullYear(plPayDate.getFullYear() + 1);
-                plFechaVenc = plPayDate.toISOString().slice(0, 10);
-              } catch {}
+              const plPayDate = await getStripePaymentDate(stripe, session, event);
+              const plFechaVenc = externalMembershipExpiry(plPayDate);
 
               // Obtener datos de suscripción si aplica
               let plStripeSubId = null;
@@ -1193,13 +1217,12 @@ Deno.serve(async (req) => {
           const isSuscripcion = session.mode === 'subscription';
           const origenPago = metadata.origen_pago || (isSuscripcion ? 'stripe_suscripcion' : 'stripe_unico');
 
-          // Calcular fecha_vencimiento (1 año desde la fecha de pago)
-          let fechaVencimiento = null;
-          try {
-            const payDate = new Date();
-            payDate.setFullYear(payDate.getFullYear() + 1);
-            fechaVencimiento = payDate.toISOString().slice(0, 10);
-          } catch {}
+          // La landing pública crea socios externos: un año exacto desde el cobro confirmado.
+          // No aplicar esta regla a altas originadas dentro de la app.
+          const payDate = await getStripePaymentDate(stripe, session, event);
+          const fechaVencimiento = metadata.es_socio_externo === 'true'
+            ? externalMembershipExpiry(payDate)
+            : undefined;
 
           // Datos de suscripción si aplica
           let stripeSubId = null;
@@ -1226,7 +1249,7 @@ Deno.serve(async (req) => {
             renovacion_automatica: isSuscripcion,
             fecha_alta: today,
             fecha_pago: today,
-            fecha_vencimiento: fechaVencimiento,
+            ...(fechaVencimiento ? { fecha_vencimiento: fechaVencimiento } : {}),
             fecha_ultimo_cobro: new Date().toISOString(),
             stripe_customer_id: stripeCustomerId || undefined,
             stripe_subscription_id: stripeSubId || undefined,
@@ -1508,7 +1531,23 @@ Deno.serve(async (req) => {
 
             try {
               let existing = [];
-              try { existing = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada }); } catch {}
+              try { existing = await base44.asServiceRole.entities.ClubMember.filter({ stripe_subscription_id: subId }); } catch {}
+              if (existing.length === 0 && subMeta.membership_id) {
+                try { existing = await base44.asServiceRole.entities.ClubMember.filter({ id: String(subMeta.membership_id) }); } catch {}
+              }
+              if (existing.length === 0 && email) {
+                try {
+                  const emailMatches = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+                  if (emailMatches.length === 1) existing = emailMatches;
+                  else if (emailMatches.length > 1) console.error('[stripe-webhook] Renovación ambigua por email compartido; se exige subscription_id o membership_id.', { email, temporada, count: emailMatches.length });
+                } catch {}
+              }
+
+              const externalMember = existing[0]?.es_socio_externo === true || subMeta.es_socio_externo === 'true';
+              const invoicePaidAt = invoice.status_transitions?.paid_at
+                ? new Date(invoice.status_transitions.paid_at * 1000)
+                : new Date((event.created || Date.now() / 1000) * 1000);
+              const renewalExpiry = externalMember ? externalMembershipExpiry(invoicePaidAt) : undefined;
 
               const renewalData = {
                 estado_pago: 'Pagado',
@@ -1518,7 +1557,7 @@ Deno.serve(async (req) => {
                 renovacion_automatica: true,
                 fecha_alta: today,
                 fecha_pago: today,
-                fecha_vencimiento: fechaVencimiento,
+                ...(renewalExpiry ? { fecha_vencimiento: renewalExpiry } : {}),
                 fecha_ultimo_cobro: new Date().toISOString(),
                 fecha_proximo_cobro: fechaProximoCobro,
                 stripe_subscription_id: subId,
@@ -1703,7 +1742,12 @@ Deno.serve(async (req) => {
               const month = now.getMonth() + 1;
               const temporada = month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
               let members = await base44.asServiceRole.entities.ClubMember.filter({ stripe_subscription_id: subId });
-              if (!members?.length) members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+              if (!members?.length && subMeta.membership_id) members = await base44.asServiceRole.entities.ClubMember.filter({ id: String(subMeta.membership_id) });
+              if (!members?.length && email) {
+                const byEmail = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+                if (byEmail.length === 1) members = byEmail;
+                else if (byEmail.length > 1) console.error('[stripe-webhook] Impago ambiguo: no se modifican fichas de familiares por email compartido.', { email, count: byEmail.length });
+              }
               for (const member of (members||[])) {
                 await base44.asServiceRole.entities.ClubMember.update(member.id, {
                   stripe_subscription_status: 'past_due',
@@ -1829,15 +1873,18 @@ Deno.serve(async (req) => {
           const month = now.getMonth() + 1;
           const temporada = month >= 7 ? `${year}-${year + 1}` : `${year - 1}-${year}`;
 
-          let members = await base44.asServiceRole.entities.ClubMember.filter({ 
-            stripe_subscription_id: subscription.id 
+          let members = await base44.asServiceRole.entities.ClubMember.filter({
+            stripe_subscription_id: subscription.id
           });
-          // Si no encontramos por subscription_id, buscar por email+temporada
-          let member = members?.[0];
-          if (!member && email) {
-            members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
-            member = members?.[0];
+          if (!members.length && subMeta.membership_id) {
+            members = await base44.asServiceRole.entities.ClubMember.filter({ id: String(subMeta.membership_id) });
           }
+          if (!members.length && email) {
+            const byEmail = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
+            if (byEmail.length === 1) members = byEmail;
+            else if (byEmail.length > 1) console.error('[stripe-webhook] Cambio de suscripción ambiguo: no se actualizan fichas familiares.', { email, count: byEmail.length });
+          }
+          const member = members?.[0];
 
           if (member) {
             const updateData = {
@@ -1876,7 +1923,6 @@ Deno.serve(async (req) => {
             }
 
             await base44.asServiceRole.entities.ClubMember.update(member.id, updateData);
-            for (const additionalMember of (members||[]).slice(1)) await base44.asServiceRole.entities.ClubMember.update(additionalMember.id, updateData);
           }
         } catch (subErr) {
           console.error('[stripe-webhook] Error procesando actualización suscripción socio:', subErr?.message);

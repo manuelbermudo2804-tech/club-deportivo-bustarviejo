@@ -6,15 +6,24 @@ import { createClientFromRequest, createClient } from 'npm:@base44/sdk@0.8.21';
 
 const APP_ID = Deno.env.get('BASE44_APP_ID');
 
+function isDateExpired(dateOnly, now = new Date()) {
+  if (!dateOnly) return false;
+  const value = String(dateOnly).slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return new Date(dateOnly).getTime() < now.getTime();
+  const endOfDay = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999);
+  return now.getTime() > endOfDay.getTime();
+}
+
 function escapeHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function renderCardHTML(member, seasonConfig) {
   const now = new Date();
-  const vencimiento = member.fecha_vencimiento ? new Date(member.fecha_vencimiento) : null;
+  const vencimiento = member.fecha_vencimiento ? new Date(`${String(member.fecha_vencimiento).slice(0, 10)}T12:00:00`) : null;
   const isPaid = member.estado_pago === 'Pagado';
-  const isExpired = vencimiento ? now > vencimiento : false;
+  const isExpired = isDateExpired(member.fecha_vencimiento, now);
   const isActive = isPaid && !isExpired && member.activo !== false;
   const comercios = seasonConfig?.comercios_descuento || [];
   const numero = member.numero_socio || member.id?.slice(-8).toUpperCase() || '---';
@@ -288,8 +297,7 @@ Deno.serve(async (req) => {
         if (!season?.carnet_publico_activo) {
           return Response.json({ error: 'Servicio no disponible' }, { status: 403, headers: jsonHeaders });
         }
-        const expiry = member.fecha_vencimiento ? new Date(member.fecha_vencimiento) : null;
-        const expired = expiry ? Date.now() > expiry.getTime() : false;
+        const expired = isDateExpired(member.fecha_vencimiento);
         return Response.json({
           nombre: member.nombre_completo || '',
           numero_socio: member.numero_socio || 'Pendiente de asignación',
