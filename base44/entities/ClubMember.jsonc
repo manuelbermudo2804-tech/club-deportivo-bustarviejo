@@ -216,6 +216,16 @@
       "default": false,
       "description": "Si ya se envi\u00f3 el email con el enlace al carnet p\u00fablico"
     },
+    "carnet_digital_email_enviado": {
+      "type": "boolean",
+      "default": false,
+      "description": "Si ya se envi\u00f3 el tercer email independiente con el enlace al carnet digital"
+    },
+    "fecha_carnet_digital_enviado": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Fecha de env\u00edo del email independiente con el carnet digital"
+    },
     "codigo_referido": {
       "type": "string",
       "description": "Token aleatorio privado y persistente para atribuci\u00f3n de invitaciones"
