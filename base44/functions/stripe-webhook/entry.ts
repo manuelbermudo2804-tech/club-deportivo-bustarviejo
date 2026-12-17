@@ -1618,7 +1618,8 @@ Deno.serve(async (req) => {
                     nombre: prevMember?.nombre_completo || subMeta.nombre_completo || '',
                     numeroSocio: prevMember?.numero_socio || '',
                     temporada,
-                    amount
+                    amount,
+                    fechaVencimiento: renewalExpiry || existing?.[0]?.fecha_vencimiento || ''
                   })
                 });
                 // Marcar aviso enviado
