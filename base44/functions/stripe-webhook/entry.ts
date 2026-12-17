@@ -886,7 +886,7 @@ Deno.serve(async (req) => {
               if (pendingMember) {
                 await base44.asServiceRole.entities.ClubMember.update(pendingMember.id, plUpdateData);
                 console.log('[stripe-webhook] Socio marcado Pagado via Payment Link:', pendingMember.id, payerEmail);
-              } else {
+              } else if (pendingCandidates.length === 0) {
                 // AUTO-CREAR socio: pagó por Payment Link sin pre-registro
                 console.log('[stripe-webhook] Payment Link: no hay socio pendiente, auto-creando para', payerEmail);
                 const customerName = session.customer_details?.name || payerEmail.split('@')[0] || '';
