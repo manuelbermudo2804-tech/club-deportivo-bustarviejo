@@ -1560,6 +1560,7 @@ Deno.serve(async (req) => {
                 : new Date((event.created || Date.now() / 1000) * 1000);
               const renewalExpiry = externalMember ? externalMembershipExpiry(invoicePaidAt) : undefined;
 
+              let renewedMember = existing[0] || null;
               const renewalData = {
                 estado_pago: 'Pagado',
                 metodo_pago: 'Tarjeta',
@@ -1586,7 +1587,7 @@ Deno.serve(async (req) => {
                 const nextNumber = membersThisYear.length + 1;
                 const numeroSocio = `CDB-${year}-${String(nextNumber).padStart(4, '0')}`;
 
-                await base44.asServiceRole.entities.ClubMember.create({
+                renewedMember = await base44.asServiceRole.entities.ClubMember.create({
                   numero_socio: numeroSocio,
                   tipo_inscripcion: 'Renovación',
                   nombre_completo: prev?.nombre_completo || subMeta.nombre_completo || '',
@@ -1606,11 +1607,12 @@ Deno.serve(async (req) => {
               } else if (existing[0]) {
                 // Actualizar siempre la ficha vinculada a esta suscripción: estado, vigencia y próximo cobro.
                 await base44.asServiceRole.entities.ClubMember.update(existing[0].id, renewalData);
+                renewedMember = { ...existing[0], ...renewalData };
               }
 
               // No enviar emails de renovación de las suscripciones de prueba del Campus.
               if (email && !ambiguousEmailMatch && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
-                const prevMember = existing?.[0];
+                const prevMember = renewedMember;
                 await sendEmailResend({
                   to: email,
                   subject: `✅ Cuota de socio renovada automáticamente - Temporada ${temporada}`,
@@ -1619,14 +1621,13 @@ Deno.serve(async (req) => {
                     numeroSocio: prevMember?.numero_socio || '',
                     temporada,
                     amount,
-                    fechaVencimiento: renewalExpiry || existing?.[0]?.fecha_vencimiento || ''
+                    fechaVencimiento: renewalExpiry || renewedMember?.fecha_vencimiento || ''
                   })
                 });
                 // Marcar aviso enviado
                 try {
-                  const members = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
-                  if (members?.[0]) {
-                    await base44.asServiceRole.entities.ClubMember.update(members[0].id, { aviso_cobro_ok_enviado: true });
+                  if (renewedMember?.id) {
+                    await base44.asServiceRole.entities.ClubMember.update(renewedMember.id, { aviso_cobro_ok_enviado: true });
                   }
                 } catch {}
               }
