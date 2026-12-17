@@ -363,23 +363,23 @@ Deno.serve(async (req) => {
         const safeName = escapeHtml(member.nombre_completo || 'socio/a');
 
         const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-            <div style="text-align: center; background: linear-gradient(135deg, #16a34a, #15803d); padding: 30px; border-radius: 16px 16px 0 0;">
-              <h1 style="color: white; margin: 0; font-size: 24px;">🎫 Tu Carnet de Socio Digital</h1>
-              <p style="color: rgba(255,255,255,0.9); margin: 8px 0 0;">CD Bustarviejo</p>
+          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #ffffff; color: #1e293b;">
+            <div style="text-align: center; background: #166534; padding: 30px; border-radius: 16px 16px 0 0;">
+              <h1 style="color: #ffffff; margin: 0; font-size: 24px; line-height: 1.3;">🎫 Tu Carnet de Socio Digital</h1>
+              <p style="color: #ffffff; margin: 8px 0 0; font-size: 15px;">CD Bustarviejo</p>
             </div>
-            <div style="background: #f8fafc; padding: 30px; border: 1px solid #e2e8f0;">
-              <p style="font-size: 16px; color: #334155;">Hola <strong>${safeName}</strong>,</p>
-              <p style="color: #475569;">Tu cuota está confirmada y tu carnet digital individual ya está preparado.</p>
+            <div style="background: #ffffff; padding: 30px; border: 1px solid #e2e8f0;">
+              <p style="font-size: 16px; line-height: 1.5; color: #1e293b; margin: 0 0 16px;">Hola <strong style="color: #0f172a;">${safeName}</strong>,</p>
+              <p style="font-size: 15px; line-height: 1.6; color: #334155; margin: 0 0 16px;">Tu cuota está confirmada y tu carnet digital individual ya está preparado.</p>
               <div style="text-align: center; margin: 28px 0;">
-                <a href="${cardUrl}" style="display: inline-block; background: linear-gradient(135deg,#991b1b,#ea580c); color: white; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
-                  📱 Ver e instalar mi carnet
+                <a href="${cardUrl}" style="display: inline-block; background: #991b1b; color: #ffffff !important; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
+                  📱 Ver mi carnet
                 </a>
               </div>
-              <p style="color: #475569; font-size: 14px; line-height:1.6;">Guarda el acceso en la pantalla de inicio de tu móvil para tenerlo siempre disponible. El carnet acredita tu condición de socio en los torneos, campus, jornadas y actividades del club.</p>
+              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0;">Puedes guardar el acceso en la pantalla de inicio de tu móvil para tenerlo siempre disponible. El carnet acredita tu condición de socio en los torneos, campus, jornadas y actividades del club.</p>
             </div>
-            <div style="text-align: center; padding: 20px; color: #94a3b8; font-size: 12px; border-radius: 0 0 16px 16px; background: #f1f5f9;">
-              <p style="margin: 0;">CD Bustarviejo — Deporte y valores desde 1989</p>
+            <div style="text-align: center; padding: 20px; color: #475569; font-size: 13px; line-height: 1.5; border-radius: 0 0 16px 16px; background: #f1f5f9;">
+              <p style="margin: 0; color: #475569;">CD Bustarviejo — Deporte y valores desde 1989</p>
             </div>
           </div>
         `;
