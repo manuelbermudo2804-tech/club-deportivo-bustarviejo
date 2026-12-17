@@ -43,6 +43,16 @@ ${carnetBlock(nombre, numeroSocio, temporada, dni, '✅ SOCIO VERIFICADO', 'badg
 <p style="margin:12px 0;font-size:15px;color:#333333">Atentamente,<br/><strong style="color:#ea580c">CD Bustarviejo</strong><br/><span style="font-size:12px;color:#64748b">Tu club de siempre 💚</span></p>`);
 }
 
+function emailCarnetDigital({ nombre, cardUrl }) {
+  const safeName = String(nombre || 'socio/a').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  return baseLayout('#7f1d1d', 'TU CARNET DIGITAL', '🎫',
+    `<p style="margin:12px 0;font-size:16px;line-height:1.5;color:#1e293b">Hola <strong>${safeName}</strong>,</p>
+<p style="margin:12px 0;font-size:15px;line-height:1.6;color:#334155">Tu alta como socio del CD Bustarviejo está confirmada y ya tienes disponible tu carnet digital individual.</p>
+<div style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#991b1b;color:#ffffff !important;padding:16px 30px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:16px">📱 Ver mi carnet</a></div>
+<p style="margin:12px 0;font-size:14px;line-height:1.6;color:#334155">Puedes abrirlo desde tu móvil y añadirlo a la pantalla de inicio para tenerlo siempre a mano.</p>
+<p style="margin:12px 0;font-size:14px;line-height:1.6;color:#334155">¡Gracias por formar parte de nuestra familia!</p>`);
+}
+
 function emailRenovacion({ nombre, numeroSocio, temporada, amount, fechaVencimiento }) {
   const fv = fechaVencimiento || '';
   return baseLayout('#16a34a', 'Cuota renovada con éxito', '✅',
@@ -214,10 +224,24 @@ Deno.serve(async (req) => {
               const html=baseLayout('#ea580c','¡INSCRIPCIÓN CONFIRMADA!','✅','<p>Hola <strong>'+safe(reg.adulto_nombre)+'</strong>,</p><p>Hemos recibido correctamente el pago del Campus Deportivo 2027. ¡Tu inscripción está confirmada!</p>'+'<p><strong>Referencia:</strong> '+safe(metadata.reference||rid)+'</p><p><strong>Participantes y semanas:</strong></p><ul>'+participantHtml+'</ul><p><strong>Importe abonado:</strong> '+paid.toFixed(2).replace('.',',')+' €</p>'+membership+'<p>En los próximos días os enviaremos la información práctica para el inicio del campus.</p><p>¡Muchas gracias por confiar en el CD Bustarviejo!</p>');
               if(!isCampusTest) await sendEmailResend({to:reg.adulto_email,subject:'Campus Deportivo 2027 · Inscripción confirmada',body:html});
               if (metadata.new_member === 'true' && memberId && !isCampusTest) {
-                const memberForEmail=(await base44.asServiceRole.entities.ClubMember.filter({id:memberId}))?.[0];
+                let memberForEmail=(await base44.asServiceRole.entities.ClubMember.filter({id:memberId}))?.[0];
                 if (memberForEmail && memberForEmail.carnet_email_enviado !== true) {
                   await sendEmailResend({to:memberForEmail.email||reg.adulto_email,subject:'¡Bienvenida como nueva socia del CD Bustarviejo!',body:emailBienvenida({nombre:memberForEmail.nombre_completo||reg.adulto_nombre,numeroSocio:memberForEmail.numero_socio,temporada:memberForEmail.temporada,dni:memberForEmail.dni})});
                   await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_email_enviado:true,carnet_enviado:true,fecha_carnet_enviado:new Date().toISOString()});
+                  memberForEmail={...memberForEmail,carnet_email_enviado:true};
+                }
+                if (memberForEmail && memberForEmail.carnet_digital_email_enviado !== true) {
+                  const recipient=memberForEmail.email||reg.adulto_email;
+                  if (!recipient) throw new Error('El nuevo socio no tiene email para enviar el carnet digital.');
+                  let carnetToken=memberForEmail.carnet_token;
+                  if (!carnetToken || carnetToken.length < 48) {
+                    const bytes=crypto.getRandomValues(new Uint8Array(32));
+                    carnetToken=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+                    await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_token:carnetToken});
+                  }
+                  const cardUrl=`https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+                  await sendEmailResend({to:recipient,subject:'🎫 Tu carnet digital de socio — CD Bustarviejo',body:emailCarnetDigital({nombre:memberForEmail.nombre_completo||reg.adulto_nombre,cardUrl})});
+                  await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_digital_email_enviado:true,fecha_carnet_digital_enviado:new Date().toISOString()});
                 }
               }
               const stripeCustomer=typeof paidSubscription?.customer==='string'?paidSubscription.customer:paidSubscription?.customer?.id;
