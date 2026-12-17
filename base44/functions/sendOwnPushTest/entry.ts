@@ -55,8 +55,8 @@ Deno.serve(async (req) => {
         });
 
         const toBase64Url = (value) => (value || '')
-          .replace(/\\+/g, '-')
-          .replace(/\\//g, '_')
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
           .replace(/=+$/, '');
 
         await webpush.sendNotification({
