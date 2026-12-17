@@ -851,7 +851,14 @@ Deno.serve(async (req) => {
                   }
                   // Añadir metadata a la suscripción para que futuras renovaciones se identifiquen
                   await stripe.subscriptions.update(session.subscription, {
-                    metadata: { tipo: 'cuota_socio', email: payerEmail, temporada: tempActual }
+                    metadata: {
+                      ...plSub.metadata,
+                      tipo: 'cuota_socio',
+                      email: payerEmail,
+                      temporada: tempActual,
+                      ...(pendingMember?.id ? { membership_id: pendingMember.id } : {}),
+                      es_socio_externo: 'true'
+                    }
                   });
                 } catch (subErr) {
                   console.error('[stripe-webhook] Error obteniendo suscripción Payment Link:', subErr?.message);
@@ -1531,6 +1538,7 @@ Deno.serve(async (req) => {
 
             try {
               let existing = [];
+              let ambiguousEmailMatch = false;
               try { existing = await base44.asServiceRole.entities.ClubMember.filter({ stripe_subscription_id: subId }); } catch {}
               if (existing.length === 0 && subMeta.membership_id) {
                 try { existing = await base44.asServiceRole.entities.ClubMember.filter({ id: String(subMeta.membership_id) }); } catch {}
@@ -1539,7 +1547,10 @@ Deno.serve(async (req) => {
                 try {
                   const emailMatches = await base44.asServiceRole.entities.ClubMember.filter({ email, temporada });
                   if (emailMatches.length === 1) existing = emailMatches;
-                  else if (emailMatches.length > 1) console.error('[stripe-webhook] Renovación ambigua por email compartido; se exige subscription_id o membership_id.', { email, temporada, count: emailMatches.length });
+                  else if (emailMatches.length > 1) {
+                    ambiguousEmailMatch = true;
+                    console.error('[stripe-webhook] Renovación ambigua por email compartido; se exige subscription_id o membership_id.', { email, temporada, count: emailMatches.length });
+                  }
                 } catch {}
               }
 
@@ -1568,7 +1579,7 @@ Deno.serve(async (req) => {
                 recordatorio_renovacion_count: 0,
               };
 
-              if (existing.length === 0 && email) {
+              if (existing.length === 0 && email && !ambiguousEmailMatch) {
                 const allMembers = await base44.asServiceRole.entities.ClubMember.list();
                 const prev = allMembers.find(m => m.email === email && m.temporada !== temporada);
                 const membersThisYear = allMembers.filter(m => m.numero_socio?.includes(`CDB-${year}`));
@@ -1598,7 +1609,7 @@ Deno.serve(async (req) => {
               }
 
               // No enviar emails de renovación de las suscripciones de prueba del Campus.
-              if (email && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
+              if (email && !ambiguousEmailMatch && !(subMeta.campus_registration_id && subMeta.test_mode==='true')) {
                 const prevMember = existing?.[0];
                 await sendEmailResend({
                   to: email,
