@@ -225,7 +225,7 @@ export default function MemberCardDisplay() {
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
-          <div className={`relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 ${isActive ? "border-amber-200/90 bg-gradient-to-br from-red-950 via-red-700 to-orange-500" : "border-slate-400 bg-gradient-to-br from-slate-950 via-slate-800 to-slate-700"} p-3 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-5`}>
+          <div className={`relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-2xl border-2 ${isActive ? "border-emerald-200/90 bg-gradient-to-br from-emerald-950 via-emerald-800 to-green-600" : "border-red-300/90 bg-gradient-to-br from-slate-950 via-red-950 to-red-800"} p-3 text-white shadow-[0_22px_55px_rgba(0,0,0,0.5)] sm:p-5`}>
             <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[28px] border-white/10 shadow-[0_0_55px_rgba(255,255,255,0.24)]" />
             <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 z-20 w-1/2 skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/35 to-transparent" animate={{ x: ["0%", "360%"] }} transition={{ duration: 5, repeat: Infinity, ease: "linear", repeatDelay: 1 }} />
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_25%,rgba(255,255,255,0.20)_48%,transparent_62%)]" />
@@ -328,11 +328,11 @@ export default function MemberCardDisplay() {
             </div>
 
             <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
-              <h4 className="font-bold text-orange-900 text-sm mb-2">⚠️ Importante:</h4>
-              <ul className="text-sm text-orange-800 space-y-1">
-                <li>• Solo válido si aparece <strong>ACTIVO</strong> (verde)</li>
-                <li>• Asegúrate de tener cuotas al día para mantenerlo activo</li>
-                <li>• No válido si está <strong>EXPIRADO</strong> (rojo)</li>
+              <h4 className="font-bold text-slate-900 text-sm mb-2">🎫 Sobre tu carnet digital</h4>
+              <div className="text-sm text-slate-700 leading-relaxed">
+                Este es tu documento digital de socio del CD Bustarviejo. Muéstralo directamente desde la app cuando quieras acreditar tu condición de socio y acceder a las ventajas disponibles.
+                
+                Consulta siempre el estado y la vigencia que aparecen en el propio carnet.
               </ul>
             </div>
           </CardContent>
