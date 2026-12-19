@@ -59,18 +59,20 @@ export default function MemberCardAnnouncementBanner() {
   if (!ENABLED || isLoading || !data || !visible || dismissed) return null;
 
   return (
-    <div className="relative isolate overflow-hidden flex items-center gap-4 rounded-2xl border border-amber-300/80 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950 p-4 shadow-xl shadow-amber-900/15 sm:p-5"><div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-amber-400/20 blur-2xl" />
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-        <ContactRound className="h-5 w-5" />
+    <div className="relative isolate flex items-center gap-4 overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-r from-white via-orange-50 to-white p-4 shadow-md shadow-slate-900/5 sm:p-5">
+      <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-200/50 blur-2xl" />
+      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-orange-100 bg-white p-1.5 shadow-sm">
+        <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg" alt="Escudo CD Bustarviejo" className="h-full w-full object-contain" />
       </div>
       <div className="min-w-0 flex-1">
-        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-emerald-200"><ShieldCheck className="h-3 w-3" /> Exclusivo para socios</div><p className="text-base font-black leading-tight text-white sm:text-lg">¡Tu carnet digital ya está aquí!</p>
-        <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">Llévalo siempre contigo y presume de formar parte del CD Bustarviejo. Tus ventajas como socio, ahora en tu móvil.</p>
-        <Link to="/MemberCardDisplay" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-4 py-2 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:scale-[1.02]">
+        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-white px-2.5 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-orange-800"><ShieldCheck className="h-3 w-3" /> Exclusivo para socios</div>
+        <p className="text-base font-black leading-tight text-slate-900 sm:text-lg">¡Tu carnet digital ya está aquí!</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">Llévalo siempre contigo y presume de formar parte del CD Bustarviejo. Tus ventajas como socio, ahora en tu móvil.</p>
+        <Link to="/MemberCardDisplay" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-xs font-black text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700 hover:scale-[1.02]">
           Abrir mi carnet <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Cerrar aviso del carnet" className="absolute right-2 top-2 rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
+      <button type="button" onClick={dismiss} aria-label="Cerrar aviso del carnet" className="absolute right-2 top-2 rounded-full p-1 text-slate-400 transition hover:bg-orange-100 hover:text-slate-800">
         <X className="h-4 w-4" />
       </button>
     </div>
