@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowRight, ContactRound, X, Sparkles, ShieldCheck } from "lucide-react";
+import { ArrowRight, ContactRound, X, ShieldCheck } from "lucide-react";
 
 // Se activa expresamente cuando el club confirme que la campaña de lotería ha terminado.
 const ENABLED = true;
