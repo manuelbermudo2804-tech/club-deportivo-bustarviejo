@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
-import { ArrowRight, ContactRound, X } from "lucide-react";
+import { ArrowRight, ContactRound, X, Sparkles, ShieldCheck } from "lucide-react";
 
 // Se activa expresamente cuando el club confirme que la campaña de lotería ha terminado.
 const ENABLED = true;
@@ -59,18 +59,18 @@ export default function MemberCardAnnouncementBanner() {
   if (!ENABLED || isLoading || !data || !visible || dismissed) return null;
 
   return (
-    <div className="relative flex items-center gap-3 rounded-xl border border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-50 p-3 shadow-sm">
+    <div className="relative isolate overflow-hidden flex items-center gap-4 rounded-2xl border border-amber-300/80 bg-gradient-to-br from-slate-950 via-slate-900 to-amber-950 p-4 shadow-xl shadow-amber-900/15 sm:p-5"><div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-amber-400/20 blur-2xl" />
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
         <ContactRound className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold text-slate-900">Tu carnet de socio ya está disponible</p>
-        <p className="mt-0.5 text-xs text-slate-600">Llévalo contigo y disfruta de las ventajas para socios en eventos y actividades del club.</p>
-        <Link to="/MemberCardDisplay" className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-amber-800 hover:text-amber-950">
-          Ver mi carnet <ArrowRight className="h-3.5 w-3.5" />
+        <div className="mb-1 inline-flex items-center gap-1.5 rounded-full border border-emerald-300/30 bg-emerald-400/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.18em] text-emerald-200"><ShieldCheck className="h-3 w-3" /> Exclusivo para socios</div><p className="text-base font-black leading-tight text-white sm:text-lg">¡Tu carnet digital ya está aquí!</p>
+        <p className="mt-1 text-xs leading-relaxed text-slate-300 sm:text-sm">Llévalo siempre contigo y presume de formar parte del CD Bustarviejo. Tus ventajas como socio, ahora en tu móvil.</p>
+        <Link to="/MemberCardDisplay" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 px-4 py-2 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/20 transition hover:scale-[1.02]">
+          Abrir mi carnet <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      <button type="button" onClick={dismiss} aria-label="Cerrar aviso del carnet" className="absolute right-2 top-2 rounded-full p-1 text-slate-500 hover:bg-amber-100 hover:text-slate-800">
+      <button type="button" onClick={dismiss} aria-label="Cerrar aviso del carnet" className="absolute right-2 top-2 rounded-full p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
         <X className="h-4 w-4" />
       </button>
     </div>
