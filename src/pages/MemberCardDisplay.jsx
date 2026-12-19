@@ -217,14 +217,14 @@ export default function MemberCardDisplay() {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#101010] p-4 sm:p-6 transition-all duration-500"><div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-orange-600/20 blur-[100px]" /><div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-orange-500/10 blur-[110px]" />
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#fff4e8] via-[#ffe2c6] to-[#ffc58f] p-4 sm:p-6 transition-all duration-500"><div className="pointer-events-none absolute -left-32 top-10 h-80 w-80 rounded-full bg-orange-600/20 blur-[100px]" /><div className="pointer-events-none absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-orange-500/10 blur-[110px]" />
       <div className="max-w-md w-full space-y-6">
         {/* CARNET DIGITAL */}
         <div className="space-y-4">
-          <div className="relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-[1.4rem] border border-orange-300/70 bg-gradient-to-br from-[#ff7a00] via-[#f05a00] to-[#c94300] p-3 text-white shadow-[0_28px_75px_rgba(0,0,0,0.65)] ring-1 ring-white/10 sm:p-5">
+          <div className="relative mx-auto aspect-[1.52/1] w-full overflow-hidden rounded-[1.4rem] border border-orange-300/70 bg-gradient-to-br from-[#ff7a00] via-[#f05a00] to-[#c94300] p-3 text-white shadow-[0_24px_65px_rgba(194,65,12,0.28)] ring-1 ring-white/40 sm:p-5">
             <div className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full border-[34px] border-white/10" />
             <motion.div aria-hidden="true" className="pointer-events-none absolute inset-y-0 -left-1/2 z-20 w-1/2 skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/35 to-transparent" animate={{ x: ["0%", "360%"] }} transition={{ duration: 5, repeat: Infinity, ease: "linear", repeatDelay: 1 }} />
-            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_20%,rgba(255,255,255,0.18)_46%,transparent_60%)]" /><div className="pointer-events-none absolute -bottom-24 -right-12 h-[82%] w-[72%] -skew-x-[24deg] rounded-tl-[5rem] bg-[#111111] shadow-[-18px_-8px_45px_rgba(0,0,0,0.18)]" />
+            <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(125deg,transparent_20%,rgba(255,255,255,0.18)_46%,transparent_60%)]" /><div className="pointer-events-none absolute -bottom-24 -right-12 h-[82%] w-[72%] -skew-x-[24deg] rounded-tl-[5rem] bg-gradient-to-br from-[#ff9a3d] via-[#ed6500] to-[#c94a0a] shadow-[-18px_-8px_45px_rgba(154,52,18,0.16)]" />
             <div className="pointer-events-none absolute bottom-[-62%] left-[-12%] h-[90%] w-[95%] rotate-[-13deg] rounded-[50%] border-t border-white/30 bg-gradient-to-r from-white/10 to-transparent" />
             <div className="relative z-10 flex h-full flex-col justify-between">
               <div className="flex items-start justify-between gap-2">
