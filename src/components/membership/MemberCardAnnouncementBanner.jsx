@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { ArrowRight, ContactRound, X } from "lucide-react";
 
 // Se activa expresamente cuando el club confirme que la campaña de lotería ha terminado.
-const ENABLED = false;
+const ENABLED = true;
 const CAMPAIGN_DAYS = 10;
 
 export default function MemberCardAnnouncementBanner() {
