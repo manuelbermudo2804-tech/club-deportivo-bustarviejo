@@ -327,13 +327,13 @@ export default function MemberCardDisplay() {
               </div>
             </div>
 
-            <div className="bg-orange-50 border-2 border-orange-300 rounded-lg p-4">
+            <div className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4">
               <h4 className="font-bold text-slate-900 text-sm mb-2">🎫 Sobre tu carnet digital</h4>
               <div className="text-sm text-slate-700 leading-relaxed">
                 Este es tu documento digital de socio del CD Bustarviejo. Muéstralo directamente desde la app cuando quieras acreditar tu condición de socio y acceder a las ventajas disponibles.
                 
                 Consulta siempre el estado y la vigencia que aparecen en el propio carnet.
-              </ul>
+              </div>
             </div>
           </CardContent>
         </Card>
