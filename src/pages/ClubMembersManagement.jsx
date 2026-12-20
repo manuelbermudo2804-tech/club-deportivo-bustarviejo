@@ -1212,7 +1212,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             onClick={() => { setManualCreatedMemberId(null); setManualPaymentAwaitingWebhook(false); setManualPaymentType("unico"); setShowManualImportForm(true); }}
             className="w-full rounded-xl bg-orange-600 hover:bg-orange-700 xl:w-auto"
           >
-            <UserPlus className="w-4 h-4 mr-2" /> Importar Manual
+            <UserPlus className="w-4 h-4 mr-2" /> Crear socio y cobrar
           </Button>
           <Button
             onClick={() => setShowReminderDialog(true)}
