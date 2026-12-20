@@ -2102,7 +2102,7 @@ Deno.serve(async (req) => {
           session_id: null,
           payment_intent_id: pi.id,
           email,
-          related_entity: metadata.tipo || 'Unknown',
+          related_entity: metadata.tipo === 'cuota_socio_terminal' ? 'ClubMember' : (metadata.tipo || 'Unknown'),
           related_id: metadata.payment_id || metadata.jugador_id || metadata.order_id || metadata.membership_id || null,
           metadata: { ...metadata, error: failMessage },
           created_at: new Date().toISOString()
@@ -2111,13 +2111,21 @@ Deno.serve(async (req) => {
         console.error('[stripe-webhook] Error log payment_intent failed:', logErr?.message);
       }
 
+      if (metadata.tipo === 'cuota_socio_terminal' && metadata.membership_id) {
+        try {
+          await base44.asServiceRole.entities.ClubMember.update(String(metadata.membership_id), { estado_pago: 'Fallido', activo: false });
+        } catch (memberError) {
+          console.error('[stripe-webhook] No se pudo marcar el intento presencial como fallido:', memberError?.message || memberError);
+        }
+      }
+
       // Notificar al usuario y al admin
       try {
         const jugadorNombre = metadata.jugador_nombre || metadata.jugador_id || '';
         const tipoDesc = metadata.tipo === 'pago_cuota' ? 'cuota' 
           : metadata.tipo === 'plan_mensual_inscripcion' ? 'pago inicial Plan Mensual'
           : metadata.tipo === 'loteria' ? 'lotería'
-          : metadata.tipo === 'cuota_socio' ? 'cuota de socio'
+          : (metadata.tipo === 'cuota_socio' || metadata.tipo === 'cuota_socio_terminal') ? 'cuota de socio'
           : metadata.tipo === 'pago_cuota_batch' ? 'pago por lote'
           : metadata.tipo === 'extra_charge' ? 'cobro extra'
           : 'pago';
