@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CD Bustarviejo</string>
+    <string name="title_activity_main">CD Bustarviejo</string>
+    <string name="package_name">com.cdbustarviejo.club</string>
+    <string name="custom_url_scheme">com.cdbustarviejo.club</string>
+</resources>

@@ -154,6 +154,10 @@
       "type": "string",
       "description": "ID del customer de Stripe"
     },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "description": "Último PaymentIntent de Stripe usado para el cobro presencial de la cuota"
+    },
     "stripe_subscription_status": {
       "type": "string",
       "enum": [
@@ -161,7 +165,8 @@
         "past_due",
         "canceled",
         "unpaid",
-        "incomplete"
+        "incomplete",
+        "trialing"
       ],
       "description": "Estado de la suscripci\u00f3n en Stripe"
     },
