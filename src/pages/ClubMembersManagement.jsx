@@ -737,6 +737,10 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       if (error || !data?.client_secret || !data?.location_id) {
         throw new Error(data?.error || error?.message || "No se pudo preparar el cobro con Stripe.");
       }
+      if (data.is_test !== true && !window.confirm(`ATENCIÓN: Stripe está en modo REAL. Se cargarán ${data.amount} € en la tarjeta del socio. ¿Confirmas que quieres continuar?`)) {
+        toast.info("Cobro cancelado. No se ha acercado ni cargado ninguna tarjeta.");
+        return;
+      }
 
       await collectTerminalMemberPayment({
         clientSecret: data.client_secret,
