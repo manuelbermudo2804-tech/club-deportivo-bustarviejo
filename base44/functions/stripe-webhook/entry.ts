@@ -193,8 +193,7 @@ Deno.serve(async (req) => {
           } else {
             const isSubscription = metadata.tipo_pago === 'suscripcion';
             const payDate = new Date(Number(intent.created || event.created || Date.now() / 1000) * 1000);
-            const expiryDate = new Date(payDate.getTime());
-            expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+            const expiryDate = externalMembershipExpiry(payDate);
             const today = payDate.toISOString().slice(0, 10);
             const customerId = typeof intent.customer === 'string' ? intent.customer : intent.customer?.id || null;
             let charge = null;
@@ -249,7 +248,7 @@ Deno.serve(async (req) => {
               renovacion_automatica: isSubscription,
               fecha_alta: today,
               fecha_pago: today,
-              fecha_vencimiento: expiryDate.toISOString().slice(0, 10),
+              fecha_vencimiento: expiryDate,
               fecha_ultimo_cobro: payDate.toISOString(),
               stripe_customer_id: customerId || undefined,
               stripe_payment_intent_id: intent.id,
