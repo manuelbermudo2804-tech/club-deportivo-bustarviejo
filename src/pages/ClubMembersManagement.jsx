@@ -1624,7 +1624,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                       </Button>
                     )}
                     
-                    {/* Estado y cambio rápido */}
+                    {member.estado_pago !== "Pagado" && member.es_socio_externo === true && (\n                      <Button\n                        size="sm"\n                        variant="outline"\n                        className="border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100"\n                        onClick={() => {\n                          setManualCreatedMemberId(member.id);\n                          setManualPaymentType(member.origen_pago === "stripe_suscripcion" ? "suscripcion" : "unico");\n                          setManualPaymentAwaitingWebhook(false);\n                          setShowManualImportForm(true);\n                        }}\n                      >\n                        <CreditCard className="mr-1 h-3 w-3" /> Tap to Pay\n                      </Button>\n                    )}\n\n                    {/* Estado y cambio rápido */}
                     <div className="flex flex-wrap items-center gap-2">
                       {member.estado_pago !== "Pagado" && (
                         <Button
