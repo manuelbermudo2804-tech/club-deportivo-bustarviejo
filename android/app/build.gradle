@@ -1,7 +1,7 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace = "com.cdbustarviejo.club"
+    namespace = "com.cdbustarviejo.tpv"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.cdbustarviejo.club"
