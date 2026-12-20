@@ -992,7 +992,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-blue-600" />
-              Importar Socio Manualmente
+              Alta y cobro presencial de socio
             </DialogTitle>
             <DialogDescription>
               Da de alta al socio y cobra su cuota directamente con Tap to Pay en este móvil Android.
@@ -1000,7 +1000,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
           </DialogHeader>
 
           <form onSubmit={handleManualImport} className="space-y-4">
-            {/* Obligatorios */}
+            {!manualCreatedMemberId && (<>\n            {/* Obligatorios */}
             <div className="space-y-3 pb-4 border-b">
               <div className="space-y-2">
                 <Label htmlFor="nombre">Nombre y Apellidos *</Label>
