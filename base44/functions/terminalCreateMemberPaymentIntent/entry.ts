@@ -80,6 +80,22 @@ Deno.serve(async (req) => {
       }
     }
 
+    if (member.stripe_payment_intent_id) {
+      try {
+        const previousIntent = await stripe.paymentIntents.retrieve(member.stripe_payment_intent_id);
+        if (['succeeded', 'processing', 'requires_confirmation'].includes(previousIntent.status)) {
+          throw new Error('Stripe ya tiene un cobro iniciado o confirmado para esta ficha. Comprueba su estado antes de volver a intentarlo.');
+        }
+        if (previousIntent.status === 'requires_payment_method' && previousIntent.metadata?.tipo_pago === tipoPago) {
+          return Response.json({ success: true, membership_id: member.id, client_secret: previousIntent.client_secret, location_id: locationId, amount, currency: 'eur', is_test: isTest, tipo_pago: tipoPago, reused: true });
+        }
+        if (previousIntent.status === 'requires_payment_method') await stripe.paymentIntents.cancel(previousIntent.id);
+      } catch (previousError) {
+        if (String(previousError?.message || '').includes('ya tiene un cobro iniciado')) throw previousError;
+        if (previousError?.code !== 'resource_missing') throw previousError;
+      }
+    }
+
     const intent = await stripe.paymentIntents.create({
       amount: Math.round(amount * 100),
       currency: 'eur',
@@ -98,6 +114,7 @@ Deno.serve(async (req) => {
         es_socio_externo: String(member.es_socio_externo === true),
       },
     }, { idempotencyKey: `terminal-member-${member.id}-${attemptId}` });
+    await sr.entities.ClubMember.update(member.id, { stripe_payment_intent_id: intent.id });
 
     return Response.json({
       success: true,
