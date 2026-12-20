@@ -755,6 +755,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         setManualCreatedMemberId(null);
         setShowManualImportForm(false);
       } else {
+        setManualPaymentAwaitingWebhook(true);
         toast.info("Stripe ha confirmado la operación. La ficha se actualizará al recibir el webhook; no repitas el cobro.");
       }
     } catch (error) {
