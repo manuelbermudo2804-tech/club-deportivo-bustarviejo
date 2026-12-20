@@ -4,7 +4,7 @@ android {
     namespace = "com.cdbustarviejo.tpv"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.cdbustarviejo.club"
+        applicationId "com.cdbustarviejo.tpv"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
