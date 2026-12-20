@@ -168,9 +168,153 @@ Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   let referralProcessingFailed = false;
   let campusProcessingFailed = false;
+  let terminalProcessingFailed = false;
 
   try {
     console.log('[stripe-webhook] Recibido', { id: event.id, type: event.type, livemode: event.livemode });
+
+    if (event.type === 'payment_intent.succeeded') {
+      const intent = event.data?.object || {};
+      const metadata = intent.metadata || {};
+      if (metadata.tipo === 'cuota_socio_terminal') {
+        try {
+          const membershipId = String(metadata.membership_id || '');
+          if (!membershipId || intent.status !== 'succeeded') throw new Error('PaymentIntent de socio incompleto o sin ficha asociada.');
+          if (intent.currency !== 'eur') throw new Error('La moneda del cobro presencial no es EUR.');
+          const members = await base44.asServiceRole.entities.ClubMember.filter({ id: membershipId });
+          const member = members?.[0];
+          if (!member) throw new Error('No se encuentra la ficha de socio asociada al cobro presencial.');
+          const amountCents = Number(intent.amount_received || intent.amount || 0);
+          const expectedCents = Math.round(Number(member.cuota_socio || 0) * 100);
+          if (!expectedCents || amountCents !== expectedCents) throw new Error('El importe confirmado por Stripe no coincide con la cuota guardada en la ficha.');
+          const priorLogs = await base44.asServiceRole.entities.StripePaymentLog.filter({ payment_intent_id: intent.id });
+          if (priorLogs?.length) {
+            console.log('[stripe-webhook] Cobro presencial ya procesado; se omite duplicado.', { payment_intent_id: intent.id });
+          } else {
+            const isSubscription = metadata.tipo_pago === 'suscripcion';
+            const payDate = new Date(Number(intent.created || event.created || Date.now() / 1000) * 1000);
+            const expiryDate = new Date(payDate.getTime());
+            expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+            const today = payDate.toISOString().slice(0, 10);
+            const customerId = typeof intent.customer === 'string' ? intent.customer : intent.customer?.id || null;
+            let charge = null;
+            const chargeId = typeof intent.latest_charge === 'string' ? intent.latest_charge : intent.latest_charge?.id;
+            if (chargeId) charge = await stripe.charges.retrieve(chargeId);
+
+            let subscription = null;
+            let generatedCardId = null;
+            if (isSubscription) {
+              if (!customerId || intent.setup_future_usage !== 'off_session') {
+                throw new Error('Stripe no ha preparado la tarjeta para la renovación anual automática.');
+              }
+              generatedCardId = charge?.payment_method_details?.card_present?.generated_card || null;
+              if (!generatedCardId) throw new Error('Stripe no ha devuelto la tarjeta tokenizada para futuras renovaciones. El cobro se ha recibido, pero no se activará una suscripción sin un método de pago válido.');
+              await stripe.customers.update(customerId, {
+                invoice_settings: { default_payment_method: generatedCardId },
+              });
+              const trialEnd = new Date(payDate.getTime());
+              trialEnd.setFullYear(trialEnd.getFullYear() + 1);
+              subscription = await stripe.subscriptions.create({
+                customer: customerId,
+                items: [{
+                  price_data: {
+                    currency: 'eur',
+                    unit_amount: expectedCents,
+                    product_data: { name: 'Cuota anual socio CD Bustarviejo' },
+                    recurring: { interval: 'year' },
+                  },
+                  quantity: 1,
+                }],
+                default_payment_method: generatedCardId,
+                trial_end: Math.floor(trialEnd.getTime() / 1000),
+                proration_behavior: 'none',
+                metadata: {
+                  tipo: 'cuota_socio',
+                  membership_id: membershipId,
+                  temporada: String(metadata.temporada || member.temporada || ''),
+                  email: String(member.email || metadata.email || ''),
+                  user_email: String(member.email || metadata.email || ''),
+                  es_socio_externo: String(member.es_socio_externo === true),
+                  origen_pago: 'stripe_suscripcion',
+                },
+              }, { idempotencyKey: `terminal-member-subscription-${intent.id}` });
+            }
+
+            const nextCharge = subscription?.trial_end || subscription?.current_period_end || null;
+            const updateData = {
+              estado_pago: 'Pagado',
+              metodo_pago: 'Tarjeta',
+              activo: true,
+              origen_pago: isSubscription ? 'stripe_suscripcion' : 'stripe_unico',
+              renovacion_automatica: isSubscription,
+              fecha_alta: today,
+              fecha_pago: today,
+              fecha_vencimiento: expiryDate.toISOString().slice(0, 10),
+              fecha_ultimo_cobro: payDate.toISOString(),
+              stripe_customer_id: customerId || undefined,
+              stripe_subscription_id: subscription?.id || undefined,
+              stripe_subscription_status: subscription?.status || undefined,
+              fecha_proximo_cobro: nextCharge ? new Date(nextCharge * 1000).toISOString() : undefined,
+              justificante_url: charge?.receipt_url || undefined,
+              stripe_test_mode: event.livemode === false,
+            };
+            Object.keys(updateData).forEach(key => updateData[key] === undefined && delete updateData[key]);
+            await base44.asServiceRole.entities.ClubMember.update(membershipId, updateData);
+            await base44.asServiceRole.entities.StripePaymentLog.create({
+              section: 'socios',
+              amount: amountCents / 100,
+              currency: 'eur',
+              status: 'succeeded',
+              payment_intent_id: intent.id,
+              email: member.email || metadata.email || '',
+              related_entity: 'ClubMember',
+              related_id: membershipId,
+              metadata: { ...metadata, stripe_subscription_id: subscription?.id || '' },
+              notes: 'Cobro presencial confirmado mediante Stripe Terminal / Tap to Pay.',
+              created_at: payDate.toISOString(),
+            });
+
+            if (member.es_socio_externo === true && member.carnet_email_enviado !== true && member.email) {
+              try {
+                let carnetToken = member.carnet_token;
+                if (!carnetToken || carnetToken.length < 48) {
+                  const bytes = crypto.getRandomValues(new Uint8Array(32));
+                  carnetToken = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
+                }
+                const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+                await sendEmailResend({
+                  to: member.email,
+                  subject: '🎫 Tu carnet digital de socio — CD Bustarviejo',
+                  body: emailCarnetDigital({ nombre: member.nombre_completo, cardUrl }),
+                });
+                await base44.asServiceRole.entities.ClubMember.update(membershipId, {
+                  carnet_token: carnetToken,
+                  carnet_email_enviado: true,
+                  carnet_enviado: true,
+                  fecha_carnet_enviado: new Date().toISOString(),
+                });
+              } catch (emailError) {
+                console.error('[stripe-webhook] No se pudo enviar el carnet digital del cobro presencial:', emailError?.message || emailError);
+              }
+            }
+            try {
+              await sendEmailResend({
+                to: 'info@cdbustarviejo.com',
+                subject: `✅ Nuevo socio pagado (Tap to Pay) - ${member.nombre_completo}`,
+                body: `Socio: ${member.nombre_completo}\nEmail: ${member.email}\nNúmero: ${member.numero_socio || 'pendiente'}\nImporte: ${amountCents / 100}€\nModalidad: ${isSubscription ? 'Renovación anual automática' : 'Pago único'}\nPaymentIntent: ${intent.id}`,
+              });
+            } catch (emailError) {
+              console.error('[stripe-webhook] No se pudo enviar el aviso interno del cobro presencial:', emailError?.message || emailError);
+            }
+            console.log('[stripe-webhook] Alta presencial confirmada.', { membership_id: membershipId, payment_intent_id: intent.id, subscription_id: subscription?.id || null });
+          }
+        } catch (terminalError) {
+          terminalProcessingFailed = true;
+          console.error('[stripe-webhook] Error procesando el cobro presencial de socio:', terminalError?.message || terminalError);
+          throw terminalError;
+        }
+      }
+    }
 
     if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') {
       const session = event.data?.object || {};
@@ -2005,6 +2149,9 @@ Deno.serve(async (req) => {
     console.error('[stripe-webhook] Error general manejando evento:', e?.message || e);
     // Stripe solo debe reintentar los fallos de asignación de papeleta; mantenemos el comportamiento
     // histórico para el resto de eventos para no provocar reintentos masivos ajenos a referidos.
+    if (terminalProcessingFailed) {
+      return Response.json({ received: false, retry: true, error: 'No se pudo completar la confirmación del cobro presencial de socio.' }, { status: 500 });
+    }
     if (campusProcessingFailed) {
       return Response.json({ received: false, retry: true, error: 'No se pudo completar la confirmación del Campus 2027' }, { status: 500 });
     }
