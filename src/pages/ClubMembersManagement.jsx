@@ -53,6 +53,7 @@ export default function ClubMembersManagement() {
   const [isManualImporting, setIsManualImporting] = useState(false);
   const [manualPaymentType, setManualPaymentType] = useState("unico");
   const [manualCreatedMemberId, setManualCreatedMemberId] = useState(null);
+  const [manualPaymentAwaitingWebhook, setManualPaymentAwaitingWebhook] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -994,7 +995,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               Importar Socio Manualmente
             </DialogTitle>
             <DialogDescription>
-              Introduce los datos del socio que recibiste por email del formulario
+              Da de alta al socio y cobra su cuota directamente con Tap to Pay en este móvil Android.
             </DialogDescription>
           </DialogHeader>
 
@@ -1090,11 +1091,11 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               <Button type="button" variant="outline" onClick={() => setShowManualImportForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isManualImporting} className="bg-blue-600 hover:bg-blue-700">
+              <Button type="submit" disabled={isManualImporting || manualPaymentAwaitingWebhook} className="bg-orange-600 hover:bg-orange-700">
                 {isManualImporting ? (
-                  <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Importando...</>
+                  <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Procesando cobro...</>
                 ) : (
-                  <>✅ Importar Socio</>
+                  <>{manualCreatedMemberId ? "💳 Reintentar Tap to Pay" : "💳 Crear socio y cobrar"}</>
                 )}
               </Button>
             </DialogFooter>
@@ -1195,7 +1196,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             </Button>
           </label>
           <Button
-            onClick={() => setShowManualImportForm(true)}
+            onClick={() => { setManualCreatedMemberId(null); setManualPaymentAwaitingWebhook(false); setManualPaymentType("unico"); setShowManualImportForm(true); }}
             className="w-full rounded-xl bg-orange-600 hover:bg-orange-700 xl:w-auto"
           >
             <UserPlus className="w-4 h-4 mr-2" /> Importar Manual
