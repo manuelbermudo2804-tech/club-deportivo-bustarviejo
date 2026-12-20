@@ -161,7 +161,8 @@
         "past_due",
         "canceled",
         "unpaid",
-        "incomplete"
+        "incomplete",
+        "trialing"
       ],
       "description": "Estado de la suscripci\u00f3n en Stripe"
     },
