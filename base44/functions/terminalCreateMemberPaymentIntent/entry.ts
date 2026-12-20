@@ -86,6 +86,9 @@ Deno.serve(async (req) => {
         if (['succeeded', 'processing', 'requires_confirmation'].includes(previousIntent.status)) {
           throw new Error('Stripe ya tiene un cobro iniciado o confirmado para esta ficha. Comprueba su estado antes de volver a intentarlo.');
         }
+        if (previousIntent.status !== 'canceled' && previousIntent.status !== 'requires_payment_method') {
+          throw new Error('Existe un intento de pago anterior que todavía no está cerrado. Comprueba Stripe antes de iniciar otro cobro.');
+        }
         if (previousIntent.status === 'requires_payment_method' && previousIntent.metadata?.tipo_pago === tipoPago) {
           return Response.json({ success: true, membership_id: member.id, client_secret: previousIntent.client_secret, location_id: locationId, amount, currency: 'eur', is_test: isTest, tipo_pago: tipoPago, reused: true });
         }
@@ -103,6 +106,7 @@ Deno.serve(async (req) => {
       capture_method: 'automatic',
       ...(tipoPago === 'suscripcion' ? { customer: customerId, setup_future_usage: 'off_session' } : {}),
       description: `Cuota socio CD Bustarviejo - ${member.nombre_completo}`,
+      receipt_email: email,
       metadata: {
         tipo: 'cuota_socio_terminal',
         membership_id: member.id,

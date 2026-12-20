@@ -252,6 +252,7 @@ Deno.serve(async (req) => {
               fecha_vencimiento: expiryDate.toISOString().slice(0, 10),
               fecha_ultimo_cobro: payDate.toISOString(),
               stripe_customer_id: customerId || undefined,
+              stripe_payment_intent_id: intent.id,
               stripe_subscription_id: subscription?.id || undefined,
               stripe_subscription_status: subscription?.status || undefined,
               fecha_proximo_cobro: nextCharge ? new Date(nextCharge * 1000).toISOString() : undefined,
