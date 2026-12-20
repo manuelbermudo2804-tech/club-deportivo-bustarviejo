@@ -165,12 +165,12 @@ export default function MemberDetailDialog({ member, open, onClose, onEdit, refe
                       <div>
                         <p className="text-xs text-slate-500">Estado suscripción</p>
                         <Badge className={
-                          member.stripe_subscription_status === 'active' ? 'bg-green-100 text-green-700' :
+                          ['active', 'trialing'].includes(member.stripe_subscription_status) ? 'bg-green-100 text-green-700' :
                           member.stripe_subscription_status === 'past_due' ? 'bg-yellow-100 text-yellow-700' :
                           member.stripe_subscription_status === 'canceled' ? 'bg-red-100 text-red-700' :
                           'bg-slate-100 text-slate-600'
                         }>
-                          {member.stripe_subscription_status === 'active' ? '🟢 Activa' :
+                          {member.stripe_subscription_status === 'trialing' ? '🟢 Activa · renovación programada' :\n                           member.stripe_subscription_status === 'active' ? '🟢 Activa' :
                            member.stripe_subscription_status === 'past_due' ? '🟡 Cobro pendiente' :
                            member.stripe_subscription_status === 'canceled' ? '🔴 Cancelada' :
                            member.stripe_subscription_status}
