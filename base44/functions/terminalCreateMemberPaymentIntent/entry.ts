@@ -65,8 +65,13 @@ Deno.serve(async (req) => {
 
     if (tipoPago === 'suscripcion') {
       if (customerId) {
-        const customer = await stripe.customers.retrieve(customerId);
-        if (customer.deleted) customerId = null;
+        try {
+          const customer = await stripe.customers.retrieve(customerId);
+          if (customer.deleted) customerId = null;
+        } catch (customerError) {
+          if (customerError?.code === 'resource_missing') customerId = null;
+          else throw customerError;
+        }
       }
       if (!customerId) {
         const customer = await stripe.customers.create({
@@ -89,7 +94,7 @@ Deno.serve(async (req) => {
         if (previousIntent.status !== 'canceled' && previousIntent.status !== 'requires_payment_method') {
           throw new Error('Existe un intento de pago anterior que todavía no está cerrado. Comprueba Stripe antes de iniciar otro cobro.');
         }
-        if (previousIntent.status === 'requires_payment_method' && previousIntent.metadata?.tipo_pago === tipoPago) {
+        if (previousIntent.status === 'requires_payment_method' && previousIntent.metadata?.tipo_pago === tipoPago && previousIntent.amount === Math.round(amount * 100) && previousIntent.currency === 'eur') {
           return Response.json({ success: true, membership_id: member.id, client_secret: previousIntent.client_secret, location_id: locationId, amount, currency: 'eur', is_test: isTest, tipo_pago: tipoPago, reused: true });
         }
         if (previousIntent.status === 'requires_payment_method') await stripe.paymentIntents.cancel(previousIntent.id);
