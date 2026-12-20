@@ -21,6 +21,7 @@ import MemberDetailDialog from "../components/members/MemberDetailDialog";
 import MemberAdvancedFilters from "../components/members/MemberAdvancedFilters";
 import MembershipStatsPanel from "../components/members/MembershipStatsPanel";
 import CotejarArchivoPanel from "../components/members/CotejarArchivoPanel";
+import { collectTerminalMemberPayment } from "../components/members/terminalMemberPayment";
 
 export default function ClubMembersManagement() {
   const [user, setUser] = useState(null);
@@ -50,6 +51,8 @@ export default function ClubMembersManagement() {
     municipio: "",
   });
   const [isManualImporting, setIsManualImporting] = useState(false);
+  const [manualPaymentType, setManualPaymentType] = useState("unico");
+  const [manualCreatedMemberId, setManualCreatedMemberId] = useState(null);
   const queryClient = useQueryClient();
 
   useEffect(() => {
