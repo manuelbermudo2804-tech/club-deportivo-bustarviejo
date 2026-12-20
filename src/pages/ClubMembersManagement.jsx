@@ -1088,8 +1088,8 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3">
               <Label>Modalidad de pago</Label>
               <div className="grid grid-cols-2 gap-2">
-                <Button type="button" variant={manualPaymentType === "unico" ? "default" : "outline"} onClick={() => setManualPaymentType("unico")} className={manualPaymentType === "unico" ? "bg-orange-600 hover:bg-orange-700" : ""}>Pago único</Button>
-                <Button type="button" variant={manualPaymentType === "suscripcion" ? "default" : "outline"} onClick={() => setManualPaymentType("suscripcion")} className={manualPaymentType === "suscripcion" ? "bg-orange-600 hover:bg-orange-700" : ""}>Renovación anual</Button>
+                <Button type="button" aria-pressed={manualPaymentType === "unico"} variant={manualPaymentType === "unico" ? "default" : "outline"} onClick={() => setManualPaymentType("unico")} className={manualPaymentType === "unico" ? "bg-orange-600 text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "border-orange-300 bg-white text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "unico" ? "✓ Pago único · Seleccionado" : "Pago único"}</Button>
+                <Button type="button" aria-pressed={manualPaymentType === "suscripcion"} variant={manualPaymentType === "suscripcion" ? "default" : "outline"} onClick={() => setManualPaymentType("suscripcion")} className={manualPaymentType === "suscripcion" ? "bg-orange-600 text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "border-orange-300 bg-white text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "suscripcion" ? "✓ Renovación anual · Seleccionado" : "Renovación anual"}</Button>
               </div>
               <p className="text-xs text-orange-900">{manualPaymentType === "suscripcion" ? "La tarjeta quedará guardada para renovar automáticamente cada año." : "Se cobrará una sola vez, sin renovación automática."}</p>
             </div>
