@@ -996,7 +996,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               Alta y cobro presencial de socio
             </DialogTitle>
             <DialogDescription>
-              Da de alta al socio y cobra su cuota directamente con Tap to Pay en este móvil Android.
+              Formulario de alta presencial. El cobro Tap to Pay está temporalmente deshabilitado en esta versión de la app.
             </DialogDescription>
           </DialogHeader>
 
