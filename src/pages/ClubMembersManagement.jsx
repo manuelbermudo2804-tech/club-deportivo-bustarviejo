@@ -1096,7 +1096,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
             <Alert className="bg-blue-50 border-blue-200">
               <AlertDescription className="text-blue-800 text-sm">
-                El socio solo quedará activo cuando Stripe confirme el cobro mediante su webhook.
+                Tap to Pay no está disponible en esta versión de la app. No se creará ninguna ficha ni se intentará cobrar desde aquí. Para cobrar presencialmente con el móvil será necesaria una app Android nativa compatible con Stripe Terminal.
               </AlertDescription>
             </Alert>
 
@@ -1104,11 +1104,11 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               <Button type="button" variant="outline" onClick={() => setShowManualImportForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={isManualImporting || manualPaymentAwaitingWebhook} className="bg-orange-600 hover:bg-orange-700">
+              <Button type="button" disabled className="bg-slate-400 text-white opacity-100">
                 {isManualImporting ? (
                   <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Procesando cobro...</>
                 ) : (
-                  <>{manualCreatedMemberId ? "💳 Reintentar Tap to Pay" : "💳 Crear socio y cobrar"}</>
+                  <>💳 Tap to Pay no disponible</>
                 )}
               </Button>
             </DialogFooter>
