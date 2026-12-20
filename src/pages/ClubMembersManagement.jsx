@@ -21,7 +21,7 @@ import MemberDetailDialog from "../components/members/MemberDetailDialog";
 import MemberAdvancedFilters from "../components/members/MemberAdvancedFilters";
 import MembershipStatsPanel from "../components/members/MembershipStatsPanel";
 import CotejarArchivoPanel from "../components/members/CotejarArchivoPanel";
-import { collectTerminalMemberPayment } from "../components/members/terminalMemberPayment";
+import { collectTerminalMemberPayment, isTerminalNativePlatform } from "../components/members/terminalMemberPayment";
 
 export default function ClubMembersManagement() {
   const [user, setUser] = useState(null);
@@ -723,6 +723,10 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
   };
 
   const startTerminalPayment = async (membershipId, paymentType = manualPaymentType) => {
+    if (!isTerminalNativePlatform()) {
+      toast.error("El cobro presencial solo está disponible en la app privada Android de tesorería.");
+      return;
+    }
     setIsManualImporting(true);
     try {
       const { data, error } = await base44.functions.invoke("terminalCreateMemberPaymentIntent", {
@@ -768,6 +772,10 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
   const handleManualImport = async (e) => {
     e.preventDefault();
+    if (!isTerminalNativePlatform()) {
+      toast.error("Para cobrar presencialmente debes usar la app privada Android de tesorería.");
+      return;
+    }
     if (manualCreatedMemberId) {
       await startTerminalPayment(manualCreatedMemberId, manualPaymentType);
       return;
@@ -996,7 +1004,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               Alta y cobro presencial de socio
             </DialogTitle>
             <DialogDescription>
-              Formulario de alta presencial. El cobro Tap to Pay está temporalmente deshabilitado en esta versión de la app.
+              {isTerminalNativePlatform() ? "Alta de socio y cobro presencial seguro con Stripe Terminal." : "El cobro presencial está reservado para la app privada Android de tesorería."}
             </DialogDescription>
           </DialogHeader>
 
@@ -1096,7 +1104,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
             <Alert className="bg-blue-50 border-blue-200">
               <AlertDescription className="text-blue-800 text-sm">
-                Tap to Pay no está disponible en esta versión de la app. No se creará ninguna ficha ni se intentará cobrar desde aquí. Para cobrar presencialmente con el móvil será necesaria una app Android nativa compatible con Stripe Terminal.
+                {isTerminalNativePlatform() ? "Elige la modalidad y pulsa Cobrar. La ficha solo pasará a Pagado cuando Stripe confirme el cobro." : "Tap to Pay no está disponible en esta versión web. No se creará ninguna ficha ni se intentará cobrar. Utiliza la app privada Android de tesorería."}
               </AlertDescription>
             </Alert>
 
@@ -1104,11 +1112,11 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               <Button type="button" variant="outline" onClick={() => setShowManualImportForm(false)}>
                 Cancelar
               </Button>
-              <Button type="button" disabled className="bg-slate-400 text-white opacity-100">
+              <Button type="submit" disabled={!isTerminalNativePlatform() || isManualImporting} className="bg-orange-600 text-white hover:bg-orange-700 disabled:bg-slate-400 disabled:opacity-100">
                 {isManualImporting ? (
                   <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Procesando cobro...</>
                 ) : (
-                  <>💳 Tap to Pay no disponible</>
+                  <>💳 {isTerminalNativePlatform() ? "Crear socio y cobrar" : "Disponible en app Android TPV"}</>
                 )}
               </Button>
             </DialogFooter>
