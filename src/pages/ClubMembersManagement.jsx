@@ -721,9 +721,56 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
     toast.success("CSV exportado");
   };
 
+  const startTerminalPayment = async (membershipId, paymentType = manualPaymentType) => {
+    setIsManualImporting(true);
+    try {
+      const { data, error } = await base44.functions.invoke("terminalCreateMemberPaymentIntent", {
+        membership_id: membershipId,
+        tipo_pago: paymentType,
+        attempt_id: crypto.randomUUID(),
+      });
+      if (error || !data?.client_secret || !data?.location_id) {
+        throw new Error(data?.error || error?.message || "No se pudo preparar el cobro con Stripe.");
+      }
+
+      await collectTerminalMemberPayment({
+        clientSecret: data.client_secret,
+        locationId: data.location_id,
+        isTest: data.is_test === true,
+        onStatus: (message) => toast.info(message, { id: "tap-to-pay-progress", duration: 2500 }),
+      });
+
+      // El webhook de Stripe es la única fuente de verdad para marcar la ficha como pagada.
+      let confirmedMember = null;
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        const matches = await base44.entities.ClubMember.filter({ id: membershipId });
+        confirmedMember = matches?.[0] || null;
+        if (confirmedMember?.estado_pago === "Pagado") break;
+      }
+      queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+      if (confirmedMember?.estado_pago === "Pagado") {
+        toast.success("Pago confirmado. El socio ya está activo.");
+        setManualCreatedMemberId(null);
+        setShowManualImportForm(false);
+      } else {
+        toast.info("Stripe ha confirmado la operación. La ficha se actualizará al recibir el webhook; no repitas el cobro.");
+      }
+    } catch (error) {
+      toast.error(error?.message || "No se pudo completar el cobro con Tap to Pay.");
+      queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+    } finally {
+      setIsManualImporting(false);
+    }
+  };
+
   const handleManualImport = async (e) => {
     e.preventDefault();
-    
+    if (manualCreatedMemberId) {
+      await startTerminalPayment(manualCreatedMemberId, manualPaymentType);
+      return;
+    }
+
     if (!manualImportForm.nombre_completo || !manualImportForm.dni || !manualImportForm.email) {
       toast.error("Por favor, rellena al menos: nombre, DNI y email");
       return;
@@ -731,16 +778,17 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
     setIsManualImporting(true);
     try {
-      // Generar número de socio
       const currentYear = new Date().getFullYear();
       const allCurrentMembers = await base44.entities.ClubMember.list();
       const normalizedDni = String(manualImportForm.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
       const previousMember = allCurrentMembers.find(member => normalizedDni && String(member.dni || "").replace(/[.\\s-]/g, "").toUpperCase() === normalizedDni && member.numero_socio);
+      if (previousMember) throw new Error("Ya existe una ficha con ese DNI. Abre esa ficha para evitar duplicar al socio.");
+
       const usedNumbers = new Set(allCurrentMembers.map(member => member.numero_socio).filter(Boolean));
       const highestNumber = allCurrentMembers.reduce((highest, member) => {
         const parts = String(member.numero_socio || "").split("-");
         const serial = parts.length === 3 && parts[0] === "CDB" && parts[1] === String(currentYear) ? Number(parts[2]) : 0;
-        return Number.isInteger(serial) ? Math.max(highest, serial) : highest;
+        return Number.isInteger(serial) ? Math.max(serial, highest) : highest;
       }, 0);
       let nextNumber = highestNumber + 1;
       let candidate = `CDB-${currentYear}-${String(nextNumber).padStart(4, "0")}`;
@@ -748,27 +796,27 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         nextNumber += 1;
         candidate = `CDB-${currentYear}-${String(nextNumber).padStart(4, "0")}`;
       }
-      const numeroSocio = previousMember?.numero_socio || candidate;
-
-      // Crear socio
-      await base44.entities.ClubMember.create({
+      const numeroSocio = candidate;
+      const createdMember = await base44.entities.ClubMember.create({
         numero_socio: numeroSocio,
-        nombre_completo: manualImportForm.nombre_completo,
-        dni: manualImportForm.dni,
-        email: manualImportForm.email,
+        nombre_completo: manualImportForm.nombre_completo.trim(),
+        dni: manualImportForm.dni.trim(),
+        email: manualImportForm.email.trim().toLowerCase(),
         telefono: manualImportForm.telefono || "",
         direccion: manualImportForm.direccion || "",
         municipio: manualImportForm.municipio || "Bustarviejo",
-        cuota_socio: 25,
+        cuota_socio: Number(seasonConfig?.precio_socio) > 0 ? Number(seasonConfig.precio_socio) : 25,
         tipo_inscripcion: "Nueva Inscripción",
         estado_pago: "Pendiente",
         temporada: seasonConfig?.temporada || `${currentYear}/${currentYear + 1}`,
-        activo: true,
+        activo: false,
         es_socio_externo: true,
-        metodo_pago: "Formulario Externo"
+        metodo_pago: "Tarjeta",
+        origen_pago: manualPaymentType === "suscripcion" ? "stripe_suscripcion" : "stripe_unico",
       });
-
-      // Limpiar formulario
+      const createdMemberId = createdMember?.id;
+      if (!createdMemberId) throw new Error("No se pudo recuperar el identificador de la ficha creada.");
+      setManualCreatedMemberId(createdMemberId);
       setManualImportForm({
         nombre_completo: "",
         dni: "",
@@ -777,12 +825,11 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         direccion: "",
         municipio: "",
       });
-      
-      setShowManualImportForm(false);
-      queryClient.invalidateQueries({ queryKey: ['allMembers'] });
-      toast.success(`✅ ${manualImportForm.nombre_completo} importado correctamente`);
+      queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+      await startTerminalPayment(createdMemberId, manualPaymentType);
     } catch (error) {
-      toast.error("Error al importar: " + error.message);
+      toast.error("Error al preparar el alta: " + (error?.message || error));
+      queryClient.invalidateQueries({ queryKey: ["allMembers"] });
     } finally {
       setIsManualImporting(false);
     }
