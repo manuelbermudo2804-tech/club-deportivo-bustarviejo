@@ -39,6 +39,8 @@ async function ensureTerminalInitialized(isTest) {
     );
   }
 
+  await tokenListenerPromise;
+
   if (!initializePromise) {
     initializePromise = StripeTerminal.initialize({ isTest })
       .then(() => {
