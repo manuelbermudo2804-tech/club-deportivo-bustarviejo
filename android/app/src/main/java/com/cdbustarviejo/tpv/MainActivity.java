@@ -1,4 +1,4 @@
-package com.cdbustarviejo.club;
+package com.cdbustarviejo.tpv;
 
 import com.getcapacitor.BridgeActivity;
 
