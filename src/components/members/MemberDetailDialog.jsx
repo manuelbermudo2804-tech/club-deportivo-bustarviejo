@@ -170,7 +170,8 @@ export default function MemberDetailDialog({ member, open, onClose, onEdit, refe
                           member.stripe_subscription_status === 'canceled' ? 'bg-red-100 text-red-700' :
                           'bg-slate-100 text-slate-600'
                         }>
-                          {member.stripe_subscription_status === 'trialing' ? '🟢 Activa · renovación programada' :\n                           member.stripe_subscription_status === 'active' ? '🟢 Activa' :
+                          {member.stripe_subscription_status === 'trialing' ? '🟢 Activa · renovación programada' :
+                           member.stripe_subscription_status === 'active' ? '🟢 Activa' :
                            member.stripe_subscription_status === 'past_due' ? '🟡 Cobro pendiente' :
                            member.stripe_subscription_status === 'canceled' ? '🔴 Cancelada' :
                            member.stripe_subscription_status}
