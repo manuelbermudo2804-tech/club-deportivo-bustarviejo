@@ -1,4 +1,5 @@
 import { base44 } from '@/api/base44Client';
+import { withPushSyncLock } from './pushSyncLock';
 
 const toBase64Url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
   .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -10,59 +11,52 @@ const vapidToKey = (vapidKey) => {
 };
 
 /**
- * Reinicio completo: borra la suscripción del navegador y desactiva todas las
- * del usuario en la BD; después crea una nueva y la guarda como única activa.
+ * Sincroniza la suscripción del navegador con una cuenta sin invalidar
+ * el endpoint compartido por otras cuentas del mismo dispositivo.
  */
 export async function resetPushSubscription(email) {
-  let step = 'inicio';
-  try {
-    await doReset(email, (s) => { step = s; });
-  } catch (e) {
-    const err = new Error(`[${step}] ${e?.message || e}`);
-    err.name = e?.name || 'Error';
-    throw err;
-  }
-}
+  if (!email) throw new Error('No se ha identificado la cuenta');
+  await withPushSyncLock(async () => {
+    let reg;
+    try {
+      reg = await navigator.serviceWorker.register('/functions/sw', { scope: '/' });
+      const ready = await navigator.serviceWorker.ready;
+      if (ready?.pushManager && ready.scope === reg.scope) reg = ready;
+    } catch (error) {
+      throw new Error(`No se pudo iniciar el servicio de notificaciones: ${error?.message || error}`);
+    }
+    if (!reg?.pushManager) throw new Error('No se pudo iniciar el servicio de notificaciones');
 
-async function doReset(email, setStep) {
-  setStep('servicio');
-  let reg = await navigator.serviceWorker.getRegistration('/');
-  if (!reg || reg.scope.includes('/functions')) {
-    reg = await navigator.serviceWorker.register('/functions/sw', { scope: '/' });
-  }
-  reg = await Promise.race([
-    navigator.serviceWorker.ready,
-    new Promise((resolve) => setTimeout(() => resolve(reg), 8000)),
-  ]);
-  if (!reg?.pushManager) throw new Error('No se pudo iniciar el servicio de notificaciones');
+    // Reutilizar la suscripción existente: nunca hacer unsubscribe aquí.
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const res = await base44.functions.invoke('getVapidPublicKey', {});
+      const vapidKey = res.data?.publicKey;
+      if (!vapidKey) throw new Error('Falta la clave pública de notificaciones');
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidToKey(vapidKey)
+      });
+    }
 
-  setStep('limpieza móvil');
-  const old = await reg.pushManager.getSubscription();
-  if (old) await old.unsubscribe().catch(() => {});
+    const data = {
+      usuario_email: email,
+      endpoint: sub.endpoint,
+      p256dh_key: toBase64Url(sub.getKey('p256dh')),
+      auth_key: toBase64Url(sub.getKey('auth')),
+      activa: true,
+      user_agent: navigator.userAgent.slice(0, 200),
+    };
 
-  setStep('limpieza registros');
-  const mine = await base44.entities.PushSubscription.filter({ usuario_email: email, activa: true });
-  for (const s of mine) {
-    await base44.entities.PushSubscription.update(s.id, { activa: false });
-  }
-
-  setStep('clave');
-  const res = await base44.functions.invoke('getVapidPublicKey', {});
-  const vapidKey = res.data?.publicKey;
-  if (!vapidKey) throw new Error('Falta la clave de notificaciones');
-
-  setStep('suscripción móvil');
-  const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: vapidToKey(vapidKey) });
-  const data = {
-    usuario_email: email,
-    endpoint: sub.endpoint,
-    p256dh_key: toBase64Url(sub.getKey('p256dh')),
-    auth_key: toBase64Url(sub.getKey('auth')),
-    activa: true,
-    user_agent: navigator.userAgent.slice(0, 200),
-  };
-  setStep('guardar');
-  const existing = await base44.entities.PushSubscription.filter({ usuario_email: email, endpoint: sub.endpoint });
-  if (existing.length > 0) await base44.entities.PushSubscription.update(existing[0].id, data);
-  else await base44.entities.PushSubscription.create(data);
+    // Activar o crear solo el registro de esta cuenta y este dispositivo.
+    const existing = await base44.entities.PushSubscription.filter({
+      usuario_email: email,
+      endpoint: sub.endpoint
+    });
+    if (existing.length > 0) {
+      await base44.entities.PushSubscription.update(existing[0].id, data);
+    } else {
+      await base44.entities.PushSubscription.create(data);
+    }
+  });
 }
