@@ -12,7 +12,7 @@
     "postinstall": "node scripts/patch-stripe-terminal.cjs"
   },
   "dependencies": {
-    "@base44/sdk": "^0.8.68",
+    "@base44/sdk": "^0.8.69",
     "@base44/vite-plugin": "^1.0.56",
     "@capacitor-community/stripe-terminal": "^8.3.0",
     "@capacitor/android": "^8.7.1",
