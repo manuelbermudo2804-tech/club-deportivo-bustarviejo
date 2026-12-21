@@ -1,4 +1,6 @@
 import React, { useRef } from 'react'
+import { Capacitor } from '@capacitor/core'
+import NativeTpvLogin from '@/components/NativeTpvLogin'
 import './App.css'
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -225,6 +227,12 @@ const AuthenticatedApp = () => {
         <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
       </div>
     );
+  }
+
+  // En el TPV nativo el inicio de sesión se realiza dentro de la app.
+  // Evita redirecciones web relativas que provocan un bucle en el WebView.
+  if (authError?.type === 'auth_required' && Capacitor.isNativePlatform()) {
+    return <NativeTpvLogin />;
   }
 
   // Handle authentication errors
