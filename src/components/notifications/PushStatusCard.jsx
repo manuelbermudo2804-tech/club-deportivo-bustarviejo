@@ -75,26 +75,23 @@ export default function PushStatusCard({ user }) {
         const perm = await Notification.requestPermission();
         if (perm !== 'granted') {
           setStatus(perm === 'denied' ? 'denied' : 'not_subscribed');
+          if (perm === 'denied') {
+            toast.error('El móvil tiene bloqueadas las notificaciones de esta web. Desbloquéalas siguiendo los pasos de la tarjeta y vuelve a pulsar.', { duration: 8000 });
+          }
           setActivating(false);
           return;
         }
       }
 
-      // Registrar SW y suscribir
-      let reg = (await navigator.serviceWorker.getRegistrations())
-        .find(r => r.active && r.scope.endsWith('/') && !r.scope.includes('/functions'));
-
-      if (!reg) {
+      // Registrar SW (si se desinstaló la app puede quedar a medias) y esperar a que esté activo
+      let reg = await navigator.serviceWorker.getRegistration('/');
+      if (!reg || reg.scope.includes('/functions')) {
         reg = await navigator.serviceWorker.register('/functions/sw', { scope: '/' });
-        await new Promise(resolve => {
-          const sw = reg.installing || reg.waiting;
-          if (!sw || reg.active) return resolve();
-          sw.addEventListener('statechange', function h() {
-            if (this.state === 'activated') { this.removeEventListener('statechange', h); resolve(); }
-          });
-          setTimeout(resolve, 5000);
-        });
       }
+      reg = await Promise.race([
+        navigator.serviceWorker.ready,
+        new Promise(resolve => setTimeout(() => resolve(reg), 8000)),
+      ]);
 
       if (!reg?.pushManager) {
         toast.error('No se pudo inicializar el servicio de notificaciones');
@@ -113,7 +110,14 @@ export default function PushStatusCard({ user }) {
         const raw = atob(b64);
         const key = new Uint8Array(raw.length);
         for (let i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        try {
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        } catch {
+          // Suscripción antigua corrupta tras desinstalar: se limpia y se reintenta una vez
+          const old = await reg.pushManager.getSubscription();
+          if (old) await old.unsubscribe();
+          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+        }
       }
 
       // Guardar en BD
@@ -140,7 +144,7 @@ export default function PushStatusCard({ user }) {
       await checkStatus();
     } catch (e) {
       console.error('Error activating push:', e);
-      toast.error('Error al activar notificaciones');
+      toast.error(`No se pudieron activar: ${e?.message || e?.name || 'error desconocido'}`, { duration: 8000 });
     }
     setActivating(false);
   };
@@ -156,7 +160,7 @@ export default function PushStatusCard({ user }) {
     },
     denied: {
       icon: XCircle, color: 'text-red-600', bg: 'bg-red-50 border-red-200',
-      title: '🔴 Notificaciones bloqueadas', desc: 'Has bloqueado las notificaciones en tu navegador. Para reactivarlas, ve a Ajustes de tu móvil → Apps → Chrome → Notificaciones → Activar'
+      title: '🔴 Notificaciones bloqueadas', desc: 'El móvil tiene bloqueadas las notificaciones de esta web (pasa a menudo al desinstalar la app). En Chrome: toca el candado o el icono junto a la dirección → Permisos → Notificaciones → Permitir. Comprueba también Ajustes del móvil → Apps → Chrome → Notificaciones activadas. Si tienes la app instalada: mantén pulsado su icono → Información de la app → Notificaciones. Después recarga la página y pulsa el botón.'
     },
     not_subscribed: {
       icon: BellOff, color: 'text-amber-600', bg: 'bg-amber-50 border-amber-200',
