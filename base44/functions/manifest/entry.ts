@@ -13,18 +13,21 @@ Deno.serve(async (req) => {
 
   const requestUrl = new URL(req.url);
   const requestedStartUrl = requestUrl.searchParams.get("start_url") || "/";
-  const cardMatch = requestedStartUrl.match(/^\/PublicMemberCard\?token=([a-f0-9]{48,128})$/i);
+  const cardMatch = requestedStartUrl.match(/^\/PublicMemberCard\?token=([a-f0-9]{48,128})(?:&app=carnet)?$/i);
   const isMemberCard = Boolean(cardMatch);
   // Solo permitimos fijar como inicio el carnet público con un token aleatorio válido.
-  const startUrl = isMemberCard ? requestedStartUrl : "/";
+  // "app=carnet" permite a la página saber que se ha abierto desde la mini app del carnet.
+  const startUrl = isMemberCard ? `/PublicMemberCard?token=${cardMatch[1]}&app=carnet` : "/";
+  const appId = isMemberCard ? `/PublicMemberCard?token=${cardMatch[1]}` : "/";
   // Nombre de pila del socio (solo letras) para distinguir varios carnets en el mismo móvil.
   const firstName = (requestUrl.searchParams.get("n") || "").replace(/[^\p{L}]/gu, "").slice(0, 14);
   const manifest = {
     name: isMemberCard ? (firstName ? `Carnet ${firstName} · CD Bustarviejo` : "Carnet CD Bustarviejo") : "CD Bustarviejo",
     short_name: isMemberCard ? (firstName ? `Carnet ${firstName}` : "Mi Carnet") : "CD Bustarviejo",
-    id: startUrl,
+    id: appId,
     start_url: startUrl,
-    scope: "/",
+    // La mini app del carnet solo abarca su propia página: es una app aparte de la del club.
+    scope: isMemberCard ? "/PublicMemberCard" : "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",

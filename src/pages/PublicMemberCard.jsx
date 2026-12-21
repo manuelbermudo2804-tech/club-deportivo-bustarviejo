@@ -6,6 +6,7 @@ import usePublicPageTracker from "../components/public/usePublicPageTracker";
 import MemberCardVisual from "@/components/membership/MemberCardVisual";
 import ComerciosDescuento from "@/components/membership/ComerciosDescuento";
 import CarnetInstallHelp from "@/components/membership/CarnetInstallHelp";
+import CarnetComoUsar from "@/components/membership/CarnetComoUsar";
 import { loadCarnet, saveCarnet, clearCarnet, setCarnetInstallMeta } from "@/components/membership/carnetCache";
 
 export default function PublicMemberCard() {
@@ -131,6 +132,10 @@ export default function PublicMemberCard() {
   }
 
   const isActive = data.estado === "activo";
+  // Abierto desde la mini app del carnet (en iPhone, cualquier acceso desde la pantalla de inicio lo es).
+  const isCarnetApp = isStandalone && (isIOSDevice || new URLSearchParams(window.location.search).get("app") === "carnet");
+  // Abierto dentro de la app del club: el carnet aún no está instalado como app propia.
+  const insideClubApp = isStandalone && !isCarnetApp;
 
   return (
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#fff4e8] via-[#ffe2c6] to-[#ffc58f] p-4 sm:p-6">
@@ -154,6 +159,16 @@ export default function PublicMemberCard() {
 
         <ComerciosDescuento comercios={data.comercios} isActive={isActive} />
 
+        <CarnetComoUsar defaultOpen={!isCarnetApp} />
+
+        {insideClubApp && (
+          <div className="rounded-2xl bg-white/95 p-4 text-sm text-slate-700 shadow">
+            <p className="font-bold text-slate-900">Estás viendo el carnet dentro de la app del club</p>
+            <p className="mt-1">Para tenerlo como app independiente con su propio icono, copia el enlace, pégalo en la barra de direcciones de Chrome y elige «Instalar aplicación».</p>
+            <CarnetInstallHelp isIOS={false} />
+          </div>
+        )}
+
         {!isStandalone && (
           <div className="mx-auto w-full max-w-sm text-center">
             <button
@@ -166,8 +181,8 @@ export default function PublicMemberCard() {
             {showInstallHelp && <CarnetInstallHelp isIOS={isIOSDevice} />}
           </div>
         )}
-        {isStandalone && (
-          <p className="text-center text-sm font-semibold text-orange-900">✓ Mi Carnet está instalado en este dispositivo.</p>
+        {isCarnetApp && (
+          <p className="text-center text-sm font-semibold text-orange-900">✓ Carnet instalado en este móvil</p>
         )}
       </div>
     </div>

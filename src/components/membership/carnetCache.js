@@ -34,7 +34,7 @@ export function setCarnetInstallMeta(token, nombre) {
     link.rel = "manifest";
     document.head.appendChild(link);
   }
-  const start = encodeURIComponent(`/PublicMemberCard?token=${token}`);
+  const start = encodeURIComponent(`/PublicMemberCard?token=${token}&app=carnet`);
   link.href = `/functions/manifest?start_url=${start}&v=${token.slice(0, 12)}${firstName ? `&n=${encodeURIComponent(firstName)}` : ""}`;
 
   const title = firstName ? `Carnet ${firstName}` : "Mi Carnet";
