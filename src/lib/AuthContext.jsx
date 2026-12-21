@@ -87,6 +87,14 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const loginWithPassword = async (email, password) => {
+    const result = await base44.auth.loginViaEmailPassword(email, password);
+    if (!result?.access_token) throw new Error('Base44 no ha devuelto un token de acceso.');
+    appParams.token = result.access_token;
+    await checkAppState();
+    return result;
+  };
+
   const checkUserAuth = async () => {
     try {
       // Now check if the user is authenticated
@@ -138,7 +146,8 @@ export const AuthProvider = ({ children }) => {
       appPublicSettings,
       logout,
       navigateToLogin,
-      checkAppState
+      checkAppState,
+      loginWithPassword
     }}>
       {children}
     </AuthContext.Provider>
