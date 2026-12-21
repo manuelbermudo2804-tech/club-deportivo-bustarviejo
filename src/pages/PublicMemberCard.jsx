@@ -7,6 +7,7 @@ import MemberCardVisual from "@/components/membership/MemberCardVisual";
 import ComerciosDescuento from "@/components/membership/ComerciosDescuento";
 import CarnetInstallHelp from "@/components/membership/CarnetInstallHelp";
 import CarnetComoUsar from "@/components/membership/CarnetComoUsar";
+import CarnetDentroAppClub from "@/components/membership/CarnetDentroAppClub";
 import { loadCarnet, saveCarnet, clearCarnet, setCarnetInstallMeta } from "@/components/membership/carnetCache";
 
 export default function PublicMemberCard() {
@@ -88,15 +89,9 @@ export default function PublicMemberCard() {
   }, []);
 
   const handleInstall = async () => {
-    // Si el carnet se abre dentro de la app del club, salir al navegador compatible.
-    if (insideClubApp) {
-      const target = `${window.location.host}${window.location.pathname}${window.location.search}`;
-      if (isIOSDevice) {
-        window.location.href = `x-safari-https://${target}`;
-      } else {
-        const fallback = encodeURIComponent(`https://${target}`);
-        window.location.href = `intent://${target}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
-      }
+    // iPhone dentro de la app del club: salir a Safari para añadirlo a la pantalla de inicio.
+    if (insideClubApp && isIOSDevice) {
+      window.location.href = `x-safari-https://${window.location.host}${window.location.pathname}${window.location.search}`;
       return;
     }
     if (!installPrompt) {
@@ -170,7 +165,9 @@ export default function PublicMemberCard() {
 
         <CarnetComoUsar defaultOpen={!isCarnetApp} />
 
-        {!isCarnetApp && (
+        {insideClubApp && !isIOSDevice && <CarnetDentroAppClub />}
+
+        {!isCarnetApp && !(insideClubApp && !isIOSDevice) && (
           <div className="mx-auto w-full max-w-sm text-center">
             <button
               onClick={handleInstall}
