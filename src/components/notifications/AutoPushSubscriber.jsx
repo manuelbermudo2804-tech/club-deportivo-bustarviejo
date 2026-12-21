@@ -90,11 +90,14 @@ async function autoSubscribe(email, lastEndpointRef) {
     // La clave debe incluir el email para sincronizar cada cuenta al cambiar de sesión.
     const syncKey = `${email}::${sub.endpoint}`;
     if (lastEndpointRef.current === syncKey) return;
-    lastEndpointRef.current = syncKey;
 
-    // Sincronizar con BD (ya estamos dentro del lock global)
-    await syncSubscriptionToDB(email, sub);
-    console.log('✅ Auto-push subscription synced');
+    // Sincronizar con BD (ya estamos dentro del lock global).
+    // Guardar la marca solo si la escritura terminó correctamente, para poder reintentar.
+    const synced = await syncSubscriptionToDB(email, sub);
+    if (synced) {
+      lastEndpointRef.current = syncKey;
+      console.log('✅ Auto-push subscription synced');
+    }
     }); // cierre withPushSyncLock
   } catch (e) {
     console.warn('Auto-push subscription failed (non-blocking):', e.message);
@@ -153,7 +156,9 @@ async function syncSubscriptionToDB(email, sub) {
 
     // ⚠️ NO borrar otras suscripciones del mismo email — son OTROS dispositivos del usuario
     // (móvil + tablet + escritorio). El borrado real lo hace el backend cuando recibe 410/404.
+    return true;
   } catch (e) {
     console.warn('Error syncing push subscription to DB:', e.message);
+    return false;
   }
 }
