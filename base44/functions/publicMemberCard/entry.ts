@@ -19,6 +19,45 @@ function escapeHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+const LOGO_URL = 'https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg';
+
+// Correo único del carnet digital (mismo diseño que el que envía el cobro con Stripe).
+function carnetEmailHtml(nombre, cardUrl) {
+  const safeName = escapeHtml(nombre || 'socio/a');
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,sans-serif"><div style="max-width:600px;margin:0 auto;background:#ffffff"><div style="background:#ea580c;padding:30px 24px;text-align:center"><img src="${LOGO_URL}" alt="CD Bustarviejo" width="70" height="70" style="border-radius:14px;border:3px solid rgba(255,255,255,0.5);display:block;margin:0 auto 12px"/><h1 style="color:#ffffff;margin:0;font-size:24px;font-weight:800">Tu carnet digital de socio</h1><p style="color:#ffffff;margin:6px 0 0;font-size:14px">CD Bustarviejo</p></div><div style="padding:28px 24px;color:#1e293b"><p style="margin:0 0 14px;font-size:16px">Hola <strong>${safeName}</strong>,</p><p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#334155">Tu cuota de socio está confirmada y tu carnet digital individual ya está listo. Con él acreditas tu condición de socio en torneos, campus, jornadas y actividades del club.</p><div style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#ea580c;color:#ffffff;padding:16px 30px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px">Ver mi carnet</a></div><p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155">Ábrelo desde el móvil y añádelo a la pantalla de inicio para tenerlo siempre a mano. Este enlace es personal: no lo compartas.</p><p style="margin:0;font-size:14px;color:#334155">¡Gracias por formar parte del club!</p></div><div style="background:#f1f5f9;padding:18px;text-align:center;font-size:12px;color:#737373">CD Bustarviejo · <a href="mailto:info@cdbustarviejo.com" style="color:#ea580c">info@cdbustarviejo.com</a></div></div></body></html>`;
+}
+
+// Genera (si falta) el enlace personal del socio y le envía el correo del carnet.
+async function sendCarnet(sr, member) {
+  let carnetToken = member.carnet_token;
+  if (!carnetToken || carnetToken.length < 48) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+  }
+  const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+  const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+  if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY no configurada');
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: 'CD Bustarviejo <noreply@cdbustarviejo.com>',
+      to: member.email,
+      subject: `🎫 Carnet digital de socio: ${member.nombre_completo || 'socio/a'} — CD Bustarviejo`,
+      html: carnetEmailHtml(member.nombre_completo, cardUrl),
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend error ${res.status}: ${await res.text()}`);
+  await sr.entities.ClubMember.update(member.id, {
+    carnet_token: carnetToken,
+    activo: true,
+    carnet_email_enviado: true,
+    carnet_enviado: true,
+    fecha_carnet_enviado: new Date().toISOString(),
+  });
+  return cardUrl;
+}
+
 function renderCardHTML(member, seasonConfig) {
   const now = new Date();
   const vencimiento = member.fecha_vencimiento ? new Date(`${String(member.fecha_vencimiento).slice(0, 10)}T12:00:00`) : null;
@@ -305,7 +344,7 @@ Deno.serve(async (req) => {
           fecha_alta: member.fecha_alta || null,
           fecha_vencimiento: member.fecha_vencimiento || null,
           estado: member.estado_pago === 'Pagado' && !expired && member.activo !== false ? 'activo' : 'expirado',
-          comercios: []
+          comercios: member.estado_pago === 'Pagado' && !expired && member.activo !== false ? (season.comercios_descuento || []) : []
         }, { headers: jsonHeaders });
       }
 
@@ -323,21 +362,37 @@ Deno.serve(async (req) => {
         return Response.json({ token: newToken }, { headers: jsonHeaders });
       }
 
-      if (action === 'sendCarnetEmail') {
-        const user = await base44.auth.me();
-        if (!user || user.role !== 'admin') {
+      if (action === 'sendCarnetEmail' || action === 'sendPendingCarnets') {
+        const user = await base44.auth.me().catch(() => null);
+        if (!user || (user.role !== 'admin' && user.es_tesorero !== true)) {
           return Response.json({ error: 'Forbidden' }, { status: 403, headers: jsonHeaders });
         }
+        const sr = base44.asServiceRole;
+
+        if (action === 'sendPendingCarnets') {
+          const externos = await sr.entities.ClubMember.filter({ es_socio_externo: true, estado_pago: 'Pagado' }, '-created_date', 1000);
+          const pendientes = externos.filter(m => m.activo !== false && m.email && m.carnet_email_enviado !== true && !isDateExpired(m.fecha_vencimiento));
+          if (body.dryRun) {
+            return Response.json({ pendientes: pendientes.map(m => ({ id: m.id, nombre: m.nombre_completo, email: m.email })) }, { headers: jsonHeaders });
+          }
+          const enviados = [];
+          const fallidos = [];
+          for (const m of pendientes) {
+            try {
+              await sendCarnet(sr, m);
+              enviados.push(m.nombre_completo);
+            } catch (e) {
+              fallidos.push({ nombre: m.nombre_completo, error: e?.message || String(e) });
+            }
+          }
+          return Response.json({ success: true, enviados: enviados.length, fallidos }, { headers: jsonHeaders });
+        }
+
         if (!memberId) {
           return Response.json({ error: 'memberId requerido' }, { status: 400, headers: jsonHeaders });
         }
-
-        const membersList = await base44.asServiceRole.entities.ClubMember.filter({ id: memberId });
-        const member = membersList[0];
-        if (!member) {
-          return Response.json({ error: 'Socio no encontrado' }, { status: 404, headers: jsonHeaders });
-        }
-
+        const member = (await sr.entities.ClubMember.filter({ id: memberId }))[0];
+        if (!member) return Response.json({ error: 'Socio no encontrado' }, { status: 404, headers: jsonHeaders });
         if (member.estado_pago !== 'Pagado') {
           return Response.json({ error: 'Solo se puede enviar el carnet a un socio con el pago confirmado.' }, { status: 409, headers: jsonHeaders });
         }
@@ -350,69 +405,8 @@ Deno.serve(async (req) => {
         if (member.carnet_email_enviado === true && !forceResend) {
           return Response.json({ success: true, alreadySent: true, message: 'El carnet ya fue enviado.' }, { headers: jsonHeaders });
         }
-
-        if (member.activo !== true) {
-          await base44.asServiceRole.entities.ClubMember.update(memberId, { activo: true });
-        }
-
-        let carnetToken = member.carnet_token;
-        if (!carnetToken || carnetToken.length < 48) {
-          const bytes = crypto.getRandomValues(new Uint8Array(32));
-          carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
-          await base44.asServiceRole.entities.ClubMember.update(memberId, { carnet_token: carnetToken, carnet_email_enviado: false });
-        }
-
-        // URL a la página React pública de la app
-        const appBaseUrl = 'https://app.cdbustarviejo.com';
-        const cardUrl = `${appBaseUrl}/PublicMemberCard?token=${carnetToken}`;
-
-        const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
-        if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY no configurada');
-        const safeName = escapeHtml(member.nombre_completo || 'socio/a');
-
-        const emailHtml = `
-          <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #ffffff; color: #1e293b;">
-            <div style="text-align: center; background: #166534; padding: 30px; border-radius: 16px 16px 0 0;">
-              <h1 style="color: #ffffff; margin: 0; font-size: 24px; line-height: 1.3;">🎫 Tu Carnet de Socio Digital</h1>
-              <p style="color: #ffffff; margin: 8px 0 0; font-size: 15px;">CD Bustarviejo</p>
-            </div>
-            <div style="background: #ffffff; padding: 30px; border: 1px solid #e2e8f0;">
-              <p style="font-size: 16px; line-height: 1.5; color: #1e293b; margin: 0 0 16px;">Hola <strong style="color: #0f172a;">${safeName}</strong>,</p>
-              <p style="font-size: 15px; line-height: 1.6; color: #334155; margin: 0 0 16px;">Tu cuota está confirmada y tu carnet digital individual ya está preparado.</p>
-              <div style="text-align: center; margin: 28px 0;">
-                <a href="${cardUrl}" style="display: inline-block; background: #991b1b; color: #ffffff !important; padding: 16px 30px; border-radius: 12px; text-decoration: none; font-weight: bold; font-size: 16px;">
-                  📱 Ver mi carnet
-                </a>
-              </div>
-              <p style="font-size: 14px; line-height: 1.6; color: #334155; margin: 0;">Puedes guardar el acceso en la pantalla de inicio de tu móvil para tenerlo siempre disponible. El carnet acredita tu condición de socio en los torneos, campus, jornadas y actividades del club.</p>
-            </div>
-            <div style="text-align: center; padding: 20px; color: #475569; font-size: 13px; line-height: 1.5; border-radius: 0 0 16px 16px; background: #f1f5f9;">
-              <p style="margin: 0; color: #475569;">CD Bustarviejo — Deporte y valores desde 1989</p>
-            </div>
-          </div>
-        `;
-
-        const emailRes = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: { 'Authorization': `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            from: 'CD Bustarviejo <noreply@cdbustarviejo.com>',
-            to: member.email,
-            subject: '🎫 Tu Carnet de Socio Digital — CD Bustarviejo',
-            html: emailHtml,
-          }),
-        });
-
-        const emailResult = await emailRes.json();
-        if (!emailRes.ok) throw new Error(`Resend error ${emailRes.status}: ${JSON.stringify(emailResult)}`);
-        await base44.asServiceRole.entities.ClubMember.update(memberId, {
-          carnet_token: carnetToken,
-          carnet_email_enviado: true,
-          carnet_enviado: true,
-          fecha_carnet_enviado: new Date().toISOString()
-        });
-
-        return Response.json({ success: true, emailResult, cardUrl }, { headers: jsonHeaders });
+        const cardUrl = await sendCarnet(sr, member);
+        return Response.json({ success: true, cardUrl }, { headers: jsonHeaders });
       }
 
       return Response.json({ error: 'Acción no válida' }, { status: 400, headers: jsonHeaders });

@@ -69,13 +69,11 @@ ${carnetBlock(nombre, numeroSocio, temporada, dni, '✅ SOCIO VERIFICADO', 'badg
 
 function emailCarnetDigital({ nombre, cardUrl }) {
   const safeName = String(nombre || 'socio/a').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-  return baseLayout('#7f1d1d', 'TU CARNET DIGITAL', '🎫',
-    `<p style="margin:12px 0;font-size:16px;line-height:1.5;color:#1e293b">Hola <strong>${safeName}</strong>,</p>
-<p style="margin:12px 0;font-size:15px;line-height:1.6;color:#334155">Tu alta como socio del CD Bustarviejo está confirmada y ya tienes disponible tu carnet digital individual.</p>
-<div style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#991b1b;color:#ffffff !important;padding:16px 30px;border-radius:12px;text-decoration:none;font-weight:bold;font-size:16px">📱 Ver mi carnet</a></div>
-<p style="margin:12px 0;font-size:14px;line-height:1.6;color:#334155">Puedes abrirlo desde tu móvil y añadirlo a la pantalla de inicio para tenerlo siempre a mano.</p>
-<p style="margin:12px 0;font-size:14px;line-height:1.6;color:#334155">¡Gracias por formar parte de nuestra familia!</p>`);
+  // Mismo correo que el envío manual/masivo desde Gestión de socios.
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#f1f5f9;font-family:Arial,sans-serif"><div style="max-width:600px;margin:0 auto;background:#ffffff"><div style="background:#ea580c;padding:30px 24px;text-align:center"><img src="${LOGO_URL}" alt="CD Bustarviejo" width="70" height="70" style="border-radius:14px;border:3px solid rgba(255,255,255,0.5);display:block;margin:0 auto 12px"/><h1 style="color:#ffffff;margin:0;font-size:24px;font-weight:800">Tu carnet digital de socio</h1><p style="color:#ffffff;margin:6px 0 0;font-size:14px">CD Bustarviejo</p></div><div style="padding:28px 24px;color:#1e293b"><p style="margin:0 0 14px;font-size:16px">Hola <strong>${safeName}</strong>,</p><p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:#334155">Tu cuota de socio está confirmada y tu carnet digital individual ya está listo. Con él acreditas tu condición de socio en torneos, campus, jornadas y actividades del club.</p><div style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#ea580c;color:#ffffff;padding:16px 30px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:16px">Ver mi carnet</a></div><p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155">Ábrelo desde el móvil y añádelo a la pantalla de inicio para tenerlo siempre a mano. Este enlace es personal: no lo compartas.</p><p style="margin:0;font-size:14px;color:#334155">¡Gracias por formar parte del club!</p></div><div style="background:#f1f5f9;padding:18px;text-align:center;font-size:12px;color:#737373">CD Bustarviejo · <a href="mailto:info@cdbustarviejo.com" style="color:#ea580c">info@cdbustarviejo.com</a></div></div></body></html>`;
 }
+
+const carnetSubject = (nombre) => `🎫 Carnet digital de socio: ${nombre || 'socio/a'} — CD Bustarviejo`;
 
 function emailRenovacion({ nombre, numeroSocio, temporada, amount, fechaVencimiento }) {
   const fv = fechaVencimiento || '';
@@ -308,7 +306,7 @@ Deno.serve(async (req) => {
                 const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
                 await sendEmailResend({
                   to: member.email,
-                  subject: '🎫 Tu carnet digital de socio — CD Bustarviejo',
+                  subject: carnetSubject(member.nombre_completo),
                   body: emailCarnetDigital({ nombre: member.nombre_completo, cardUrl }),
                 });
                 await base44.asServiceRole.entities.ClubMember.update(membershipId, {
@@ -432,7 +430,7 @@ Deno.serve(async (req) => {
                     await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_token:carnetToken});
                   }
                   const cardUrl=`https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
-                  await sendEmailResend({to:recipient,subject:'🎫 Tu carnet digital de socio — CD Bustarviejo',body:emailCarnetDigital({nombre:memberForEmail.nombre_completo||reg.adulto_nombre,cardUrl})});
+                  await sendEmailResend({to:recipient,subject:carnetSubject(memberForEmail.nombre_completo||reg.adulto_nombre),body:emailCarnetDigital({nombre:memberForEmail.nombre_completo||reg.adulto_nombre,cardUrl})});
                   await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_digital_email_enviado:true,fecha_carnet_digital_enviado:new Date().toISOString()});
                 }
               }
@@ -1556,9 +1554,8 @@ Deno.serve(async (req) => {
                 await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken });
               }
               const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
-              const safeName = String(member.nombre_completo || metadata.nombre_completo || 'socio/a').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-              const emailHtml = `<div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;background:#ffffff;color:#1e293b;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden"><div style="background:#7f1d1d;padding:30px;text-align:center;color:#ffffff"><h1 style="margin:0;color:#ffffff;font-size:24px;line-height:1.3">🎫 Tu carnet digital de socio</h1><p style="margin:10px 0 0;color:#ffffff;font-size:15px">CD Bustarviejo</p></div><div style="padding:28px;background:#ffffff;color:#1e293b"><p style="margin:0 0 16px;font-size:16px;line-height:1.5;color:#1e293b">Hola <strong style="color:#0f172a">${safeName}</strong>,</p><p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:#334155">Hemos confirmado tu cuota. Tu carnet digital individual ya está listo.</p><p style="text-align:center;margin:28px 0"><a href="${cardUrl}" style="display:inline-block;background:#991b1b;color:#ffffff !important;padding:16px 28px;border-radius:10px;text-decoration:none;font-weight:bold">📱 Ver mi carnet</a></p><p style="margin:0;font-size:14px;line-height:1.6;color:#334155">Puedes guardar el acceso en la pantalla de inicio de tu móvil. Podrás acreditar tu condición de socio en los torneos, campus, jornadas y actividades del club.</p></div><div style="background:#f1f5f9;padding:18px;text-align:center;color:#475569;font-size:13px;line-height:1.5"><p style="margin:0;color:#475569">CD Bustarviejo · <a href="mailto:info@cdbustarviejo.com" style="color:#7f1d1d;text-decoration:underline">info@cdbustarviejo.com</a></p></div></div>`;
-              await sendEmailResend({ to, subject: '🎫 Tu carnet digital de socio — CD Bustarviejo', body: emailHtml });
+              const nombreCarnet = member.nombre_completo || metadata.nombre_completo || 'socio/a';
+              await sendEmailResend({ to, subject: carnetSubject(nombreCarnet), body: emailCarnetDigital({ nombre: nombreCarnet, cardUrl }) });
               await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken, carnet_email_enviado: true, carnet_enviado: true, fecha_carnet_enviado: new Date().toISOString() });
             } else if (to && member?.es_socio_externo !== true) {
               await sendEmailResend({

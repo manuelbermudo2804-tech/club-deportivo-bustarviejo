@@ -21,6 +21,7 @@ import MemberDetailDialog from "../components/members/MemberDetailDialog";
 import MemberAdvancedFilters from "../components/members/MemberAdvancedFilters";
 import MembershipStatsPanel from "../components/members/MembershipStatsPanel";
 import CotejarArchivoPanel from "../components/members/CotejarArchivoPanel";
+import CarnetEnvioPanel from "../components/members/CarnetEnvioPanel";
 import { collectTerminalMemberPayment, isTerminalNativePlatform } from "../components/members/terminalMemberPayment";
 
 export default function ClubMembersManagement() {
@@ -1294,6 +1295,12 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         </TabsContent>
 
         <TabsContent value="lista" className="space-y-6">
+          {isAdmin && (
+            <CarnetEnvioPanel
+              carnetPublicoActivo={seasonConfig?.carnet_publico_activo === true}
+              onSent={() => queryClient.invalidateQueries({ queryKey: ["allMembers"] })}
+            />
+          )}
 
       {/* Alertas de nuevos socios y pendientes de revisión */}
       {(recentMembers.length > 0 || pendingReviewMembers.length > 0) && (
@@ -1663,6 +1670,22 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                       </Button>
                     )}
                     
+                    {member.estado_pago === "Pagado" && member.es_socio_externo === true && member.email && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          if (!window.confirm(`¿${member.carnet_email_enviado ? "Reenviar" : "Enviar"} el carnet digital a ${member.email}?`)) return;
+                          const { data } = await base44.functions.invoke("publicMemberCard", { action: "sendCarnetEmail", memberId: member.id, forceResend: true });
+                          if (data?.error) { toast.error(data.error); return; }
+                          toast.success("Carnet enviado");
+                          queryClient.invalidateQueries({ queryKey: ["allMembers"] });
+                        }}
+                      >
+                        <Send className="mr-1 h-3 w-3" /> {member.carnet_email_enviado ? "Reenviar carnet" : "Enviar carnet"}
+                      </Button>
+                    )}
+
                     {member.estado_pago !== "Pagado" && member.es_socio_externo === true && (
                       <Button
                         size="sm"
