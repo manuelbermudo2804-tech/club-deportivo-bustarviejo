@@ -34,7 +34,7 @@ async function sendCarnet(sr, member) {
     const bytes = crypto.getRandomValues(new Uint8Array(32));
     carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
   }
-  const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+  const cardUrl = `https://club-deportivo-bustarviejo-copy-92897991.base44.app/PublicMemberCard?token=${carnetToken}`;
   const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
   if (!RESEND_API_KEY) throw new Error('RESEND_API_KEY no configurada');
   const res = await fetch('https://api.resend.com/emails', {

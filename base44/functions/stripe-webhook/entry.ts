@@ -303,7 +303,7 @@ Deno.serve(async (req) => {
                   const bytes = crypto.getRandomValues(new Uint8Array(32));
                   carnetToken = Array.from(bytes, value => value.toString(16).padStart(2, '0')).join('');
                 }
-                const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+                const cardUrl = `https://club-deportivo-bustarviejo-copy-92897991.base44.app/PublicMemberCard?token=${carnetToken}`;
                 await sendEmailResend({
                   to: member.email,
                   subject: carnetSubject(member.nombre_completo),
@@ -429,7 +429,7 @@ Deno.serve(async (req) => {
                     carnetToken=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
                     await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_token:carnetToken});
                   }
-                  const cardUrl=`https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+                  const cardUrl=`https://club-deportivo-bustarviejo-copy-92897991.base44.app/PublicMemberCard?token=${carnetToken}`;
                   await sendEmailResend({to:recipient,subject:carnetSubject(memberForEmail.nombre_completo||reg.adulto_nombre),body:emailCarnetDigital({nombre:memberForEmail.nombre_completo||reg.adulto_nombre,cardUrl})});
                   await base44.asServiceRole.entities.ClubMember.update(memberId,{carnet_digital_email_enviado:true,fecha_carnet_digital_enviado:new Date().toISOString()});
                 }
@@ -1553,7 +1553,7 @@ Deno.serve(async (req) => {
                 carnetToken = Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
                 await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken });
               }
-              const cardUrl = `https://app.cdbustarviejo.com/PublicMemberCard?token=${carnetToken}`;
+              const cardUrl = `https://club-deportivo-bustarviejo-copy-92897991.base44.app/PublicMemberCard?token=${carnetToken}`;
               const nombreCarnet = member.nombre_completo || metadata.nombre_completo || 'socio/a';
               await sendEmailResend({ to, subject: carnetSubject(nombreCarnet), body: emailCarnetDigital({ nombre: nombreCarnet, cardUrl }) });
               await base44.asServiceRole.entities.ClubMember.update(member.id, { carnet_token: carnetToken, carnet_email_enviado: true, carnet_enviado: true, fecha_carnet_enviado: new Date().toISOString() });

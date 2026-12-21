@@ -165,7 +165,7 @@ export default function PublicMemberCard() {
             <p className="mt-1">Para tenerlo como app independiente con su propio icono, ábrelo en Chrome y pulsa «Instalar mi carnet».</p>
             {!isIOSDevice && (
               <a
-                href={`intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`}
+                href={`intent://club-deportivo-bustarviejo-copy-92897991.base44.app${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`https://club-deportivo-bustarviejo-copy-92897991.base44.app${window.location.pathname}${window.location.search}`)};end`}
                 className="mt-3 w-full rounded-xl bg-orange-600 px-5 py-3.5 font-bold text-white shadow-lg flex items-center justify-center gap-2"
               >
                 <Smartphone className="h-5 w-5" />
