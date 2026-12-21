@@ -194,7 +194,8 @@ Deno.serve(async (req) => {
           if (priorLogs?.length) {
             console.log('[stripe-webhook] Cobro presencial ya procesado; se omite duplicado.', { payment_intent_id: intent.id });
           } else {
-            let isSubscription = metadata.tipo_pago === 'suscripcion';
+            const subscriptionRequested = metadata.tipo_pago === 'suscripcion';
+            let isSubscription = subscriptionRequested;
             const payDate = new Date(Number(intent.created || event.created || Date.now() / 1000) * 1000);
             const expiryDate = externalMembershipExpiry(payDate);
             const today = payDate.toISOString().slice(0, 10);
@@ -208,9 +209,9 @@ Deno.serve(async (req) => {
             if (isSubscription) {
               generatedCardId = charge?.payment_method_details?.card_present?.generated_card || null;
               if (!customerId || intent.setup_future_usage !== 'off_session' || !generatedCardId) {
-                // Cobro recibido, pero sin tarjeta guardada: se registra como pago único y se avisa.
+                // El cobro está confirmado, pero no se pudo guardar la tarjeta. No falseamos la modalidad como pago único.
                 isSubscription = false;
-                avisosRevision.push('No se pudo activar la renovación anual automática (Stripe no guardó la tarjeta). Se ha registrado como pago único.');
+                avisosRevision.push('El pago está confirmado, pero la renovación anual no se ha podido activar porque Stripe no devolvió una tarjeta guardada. Requiere revisión; no se ha convertido en pago único.');
               }
             }
             if (isSubscription) {
@@ -257,7 +258,7 @@ Deno.serve(async (req) => {
                 // El cobro ya está confirmado en Stripe: no bloqueamos el alta pagada por un fallo
                 // secundario al crear la renovación. Dejamos la incidencia identificada para corregirla.
                 isSubscription = false;
-                avisosRevision.push(`El pago está cobrado, pero no se pudo crear la renovación anual: ${subscriptionError?.message || subscriptionError}`);
+                avisosRevision.push(`El pago está cobrado, pero no se pudo crear la renovación anual: ${subscriptionError?.message || subscriptionError}. Requiere revisión; no se ha convertido en pago único.`);
                 console.error('[stripe-webhook] No se pudo crear la suscripción tras el cobro confirmado:', subscriptionError?.message || subscriptionError);
               }
             }
@@ -267,8 +268,8 @@ Deno.serve(async (req) => {
               estado_pago: 'Pagado',
               metodo_pago: 'Tarjeta',
               activo: true,
-              origen_pago: isSubscription ? 'stripe_suscripcion' : 'stripe_unico',
-              renovacion_automatica: isSubscription,
+              origen_pago: subscriptionRequested ? (subscription ? 'stripe_suscripcion' : 'stripe_suscripcion_pendiente') : 'stripe_unico',
+              renovacion_automatica: Boolean(subscription),
               fecha_alta: today,
               fecha_pago: today,
               fecha_vencimiento: expiryDate,
