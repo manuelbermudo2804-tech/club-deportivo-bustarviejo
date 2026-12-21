@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Bell, BellOff, CheckCircle2, XCircle, AlertTriangle, RefreshCw, Send } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { toast } from 'sonner';
+import { resetPushSubscription } from './resetPushSubscription';
 
 /**
  * Tarjeta que muestra el estado de las notificaciones push
@@ -57,7 +58,7 @@ export default function PushStatusCard({ user }) {
       if (!browserSub) {
         // Permiso granted pero sin suscripción en el navegador
         setStatus('not_subscribed');
-      } else if (subs.length > 0) {
+      } else if (subs.some(s => s.endpoint === browserSub.endpoint)) {
         setStatus('active');
       } else {
         setStatus('not_subscribed');
@@ -83,62 +84,8 @@ export default function PushStatusCard({ user }) {
         }
       }
 
-      // Registrar SW (si se desinstaló la app puede quedar a medias) y esperar a que esté activo
-      let reg = await navigator.serviceWorker.getRegistration('/');
-      if (!reg || reg.scope.includes('/functions')) {
-        reg = await navigator.serviceWorker.register('/functions/sw', { scope: '/' });
-      }
-      reg = await Promise.race([
-        navigator.serviceWorker.ready,
-        new Promise(resolve => setTimeout(() => resolve(reg), 8000)),
-      ]);
-
-      if (!reg?.pushManager) {
-        toast.error('No se pudo inicializar el servicio de notificaciones');
-        setActivating(false);
-        return;
-      }
-
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) {
-        const res = await base44.functions.invoke('getVapidPublicKey', {});
-        const vapidKey = res.data?.publicKey;
-        if (!vapidKey) { toast.error('Error de configuración'); setActivating(false); return; }
-
-        const padding = '='.repeat((4 - vapidKey.length % 4) % 4);
-        const b64 = (vapidKey + padding).replace(/-/g, '+').replace(/_/g, '/');
-        const raw = atob(b64);
-        const key = new Uint8Array(raw.length);
-        for (let i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
-        try {
-          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-        } catch {
-          // Suscripción antigua corrupta tras desinstalar: se limpia y se reintenta una vez
-          const old = await reg.pushManager.getSubscription();
-          if (old) await old.unsubscribe();
-          sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-        }
-      }
-
-      // Guardar en BD
-      const p256dh = btoa(String.fromCharCode(...new Uint8Array(sub.getKey('p256dh'))));
-      const auth = btoa(String.fromCharCode(...new Uint8Array(sub.getKey('auth'))));
-
-      const existing = await base44.entities.PushSubscription.filter({
-        usuario_email: user.email,
-        endpoint: sub.endpoint
-      });
-
-      if (existing.length > 0) {
-        await base44.entities.PushSubscription.update(existing[0].id, {
-          p256dh_key: p256dh, auth_key: auth, activa: true, user_agent: navigator.userAgent.slice(0, 200)
-        });
-      } else {
-        await base44.entities.PushSubscription.create({
-          usuario_email: user.email, endpoint: sub.endpoint,
-          p256dh_key: p256dh, auth_key: auth, activa: true, user_agent: navigator.userAgent.slice(0, 200)
-        });
-      }
+      // Reinicio completo: quita las suscripciones viejas y crea una nueva
+      await resetPushSubscription(user.email);
 
       toast.success('🔔 ¡Notificaciones activadas!');
       await checkStatus();
@@ -233,6 +180,10 @@ export default function PushStatusCard({ user }) {
                 >
                   <RefreshCw className="w-3 h-3 mr-1" />
                   Verificar
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleActivate} disabled={activating}>
+                  <Bell className="w-3 h-3 mr-1" />
+                  {activating ? 'Reiniciando...' : 'Reiniciar notificaciones'}
                 </Button>
               </div>
             )}
