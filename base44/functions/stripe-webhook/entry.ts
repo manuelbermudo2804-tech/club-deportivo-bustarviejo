@@ -214,35 +214,52 @@ Deno.serve(async (req) => {
               }
             }
             if (isSubscription) {
-              await stripe.customers.update(customerId, {
-                invoice_settings: { default_payment_method: generatedCardId },
-              });
-              const trialEnd = new Date(payDate.getTime());
-              trialEnd.setFullYear(trialEnd.getFullYear() + 1);
-              subscription = await stripe.subscriptions.create({
-                customer: customerId,
-                items: [{
-                  price_data: {
-                    currency: 'eur',
-                    unit_amount: expectedCents || amountCents,
-                    product_data: { name: 'Cuota anual socio CD Bustarviejo' },
-                    recurring: { interval: 'year' },
+              try {
+                await stripe.customers.update(customerId, {
+                  invoice_settings: { default_payment_method: generatedCardId },
+                });
+                // Stripe Subscription Item PriceData requiere product (ID), no product_data.
+                // Creamos el producto con clave idempotente para que los reintentos del webhook no dupliquen productos.
+                const subscriptionProduct = await stripe.products.create({
+                  name: 'Cuota anual socio CD Bustarviejo',
+                  metadata: {
+                    tipo: 'cuota_socio_terminal',
+                    membership_id: membershipId,
                   },
-                  quantity: 1,
-                }],
-                default_payment_method: generatedCardId,
-                trial_end: Math.floor(trialEnd.getTime() / 1000),
-                proration_behavior: 'none',
-                metadata: {
-                  tipo: 'cuota_socio',
-                  membership_id: membershipId,
-                  temporada: String(metadata.temporada || member.temporada || ''),
-                  email: String(member.email || metadata.email || ''),
-                  user_email: String(member.email || metadata.email || ''),
-                  es_socio_externo: String(member.es_socio_externo === true),
-                  origen_pago: 'stripe_suscripcion',
-                },
-              }, { idempotencyKey: `terminal-member-subscription-${intent.id}` });
+                }, { idempotencyKey: `terminal-member-product-${intent.id}` });
+                const trialEnd = new Date(payDate.getTime());
+                trialEnd.setFullYear(trialEnd.getFullYear() + 1);
+                subscription = await stripe.subscriptions.create({
+                  customer: customerId,
+                  items: [{
+                    price_data: {
+                      currency: 'eur',
+                      unit_amount: expectedCents || amountCents,
+                      product: subscriptionProduct.id,
+                      recurring: { interval: 'year' },
+                    },
+                    quantity: 1,
+                  }],
+                  default_payment_method: generatedCardId,
+                  trial_end: Math.floor(trialEnd.getTime() / 1000),
+                  proration_behavior: 'none',
+                  metadata: {
+                    tipo: 'cuota_socio',
+                    membership_id: membershipId,
+                    temporada: String(metadata.temporada || member.temporada || ''),
+                    email: String(member.email || metadata.email || ''),
+                    user_email: String(member.email || metadata.email || ''),
+                    es_socio_externo: String(member.es_socio_externo === true),
+                    origen_pago: 'stripe_suscripcion',
+                  },
+                }, { idempotencyKey: `terminal-member-subscription-${intent.id}` });
+              } catch (subscriptionError) {
+                // El cobro ya está confirmado en Stripe: no bloqueamos el alta pagada por un fallo
+                // secundario al crear la renovación. Dejamos la incidencia identificada para corregirla.
+                isSubscription = false;
+                avisosRevision.push(`El pago está cobrado, pero no se pudo crear la renovación anual: ${subscriptionError?.message || subscriptionError}`);
+                console.error('[stripe-webhook] No se pudo crear la suscripción tras el cobro confirmado:', subscriptionError?.message || subscriptionError);
+              }
             }
 
             const nextCharge = subscription?.trial_end || subscription?.current_period_end || null;
