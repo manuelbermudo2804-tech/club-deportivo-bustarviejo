@@ -186,12 +186,15 @@ Deno.serve(async (req) => {
           if (!member) throw new Error('No se encuentra la ficha de socio asociada al cobro presencial.');
           const amountCents = Number(intent.amount_received || intent.amount || 0);
           const expectedCents = Math.round(Number(member.cuota_socio || 0) * 100);
-          if (!expectedCents || amountCents !== expectedCents) throw new Error('El importe confirmado por Stripe no coincide con la cuota guardada en la ficha.');
+          if (!amountCents) throw new Error('Stripe no ha confirmado ningún importe cobrado.');
+          // El dinero ya está cobrado: nunca dejamos la ficha sin marcar; avisamos para revisar el descuadre.
+          const avisosRevision = [];
+          if (amountCents !== expectedCents) avisosRevision.push(`El importe cobrado (${amountCents / 100}€) no coincide con la cuota de la ficha (${expectedCents / 100}€). Revisar.`);
           const priorLogs = await base44.asServiceRole.entities.StripePaymentLog.filter({ payment_intent_id: intent.id });
           if (priorLogs?.length) {
             console.log('[stripe-webhook] Cobro presencial ya procesado; se omite duplicado.', { payment_intent_id: intent.id });
           } else {
-            const isSubscription = metadata.tipo_pago === 'suscripcion';
+            let isSubscription = metadata.tipo_pago === 'suscripcion';
             const payDate = new Date(Number(intent.created || event.created || Date.now() / 1000) * 1000);
             const expiryDate = externalMembershipExpiry(payDate);
             const today = payDate.toISOString().slice(0, 10);
@@ -203,11 +206,14 @@ Deno.serve(async (req) => {
             let subscription = null;
             let generatedCardId = null;
             if (isSubscription) {
-              if (!customerId || intent.setup_future_usage !== 'off_session') {
-                throw new Error('Stripe no ha preparado la tarjeta para la renovación anual automática.');
-              }
               generatedCardId = charge?.payment_method_details?.card_present?.generated_card || null;
-              if (!generatedCardId) throw new Error('Stripe no ha devuelto la tarjeta tokenizada para futuras renovaciones. El cobro se ha recibido, pero no se activará una suscripción sin un método de pago válido.');
+              if (!customerId || intent.setup_future_usage !== 'off_session' || !generatedCardId) {
+                // Cobro recibido, pero sin tarjeta guardada: se registra como pago único y se avisa.
+                isSubscription = false;
+                avisosRevision.push('No se pudo activar la renovación anual automática (Stripe no guardó la tarjeta). Se ha registrado como pago único.');
+              }
+            }
+            if (isSubscription) {
               await stripe.customers.update(customerId, {
                 invoice_settings: { default_payment_method: generatedCardId },
               });
@@ -218,7 +224,7 @@ Deno.serve(async (req) => {
                 items: [{
                   price_data: {
                     currency: 'eur',
-                    unit_amount: expectedCents,
+                    unit_amount: expectedCents || amountCents,
                     product_data: { name: 'Cuota anual socio CD Bustarviejo' },
                     recurring: { interval: 'year' },
                   },
@@ -300,8 +306,8 @@ Deno.serve(async (req) => {
             try {
               await sendEmailResend({
                 to: 'info@cdbustarviejo.com',
-                subject: `✅ Nuevo socio pagado (Tap to Pay) - ${member.nombre_completo}`,
-                body: `Socio: ${member.nombre_completo}\nEmail: ${member.email}\nNúmero: ${member.numero_socio || 'pendiente'}\nImporte: ${amountCents / 100}€\nModalidad: ${isSubscription ? 'Renovación anual automática' : 'Pago único'}\nPaymentIntent: ${intent.id}`,
+                subject: `${avisosRevision.length ? '⚠️ Revisar' : '✅'} Nuevo socio pagado (Tap to Pay) - ${member.nombre_completo}`,
+                body: `Socio: ${member.nombre_completo}\nEmail: ${member.email}\nNúmero: ${member.numero_socio || 'pendiente'}\nImporte: ${amountCents / 100}€\nModalidad: ${isSubscription ? 'Renovación anual automática' : 'Pago único'}\nPaymentIntent: ${intent.id}${avisosRevision.length ? `\n\nATENCIÓN:\n- ${avisosRevision.join('\n- ')}` : ''}`,
               });
             } catch (emailError) {
               console.error('[stripe-webhook] No se pudo enviar el aviso interno del cobro presencial:', emailError?.message || emailError);
