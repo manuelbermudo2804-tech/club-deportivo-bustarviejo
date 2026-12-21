@@ -7,6 +7,7 @@ const { appId, serverUrl, token, functionsVersion } = appParams;
 const rawClient = createClient({
   appId,
   serverUrl,
+  appBaseUrl: serverUrl,
   token,
   functionsVersion,
   requiresAuth: false

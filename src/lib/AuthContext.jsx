@@ -2,6 +2,9 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
+import { App } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 
 const AuthContext = createContext();
 
@@ -15,6 +18,42 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     checkAppState();
+    if (!Capacitor.isNativePlatform()) return undefined;
+
+    let listener;
+    let active = true;
+    const handleAuthUrl = async (url) => {
+      try {
+        const callback = new URL(url);
+        if (callback.protocol !== 'cdbustarviejo:' || callback.hostname !== 'auth') return;
+        const accessToken = callback.searchParams.get('access_token');
+        if (!accessToken) {
+          setAuthError({ type: 'auth_required', message: 'Google no ha devuelto un token de acceso.' });
+          return;
+        }
+        base44.auth.setToken(accessToken);
+        appParams.token = accessToken;
+        try { await Browser.close(); } catch { /* The browser may already be closed. */ }
+        await checkAppState();
+      } catch (error) {
+        console.error('Native OAuth callback failed:', error);
+        setAuthError({ type: 'auth_required', message: 'No se ha podido completar el acceso con Google.' });
+      }
+    };
+
+    const registerListener = async () => {
+      listener = await App.addListener('appUrlOpen', ({ url }) => handleAuthUrl(url));
+      const launch = await App.getLaunchUrl();
+      if (active && launch?.url) await handleAuthUrl(launch.url);
+    };
+    registerListener().catch((error) => {
+      console.error('Unable to register native auth callback:', error);
+      setAuthError({ type: 'auth_required', message: 'No se ha podido preparar el acceso con Google.' });
+    });
+    return () => {
+      active = false;
+      listener?.remove();
+    };
   }, []);
 
   const checkAppState = async () => {
@@ -90,9 +129,18 @@ export const AuthProvider = ({ children }) => {
   const loginWithPassword = async (email, password) => {
     const result = await base44.auth.loginViaEmailPassword(email, password);
     if (!result?.access_token) throw new Error('Base44 no ha devuelto un token de acceso.');
+    base44.auth.setToken(result.access_token);
     appParams.token = result.access_token;
     await checkAppState();
     return result;
+  };
+
+  const loginWithGoogle = async () => {
+    if (!Capacitor.isNativePlatform()) throw new Error('El acceso Google nativo solo está disponible en la aplicación TPV.');
+    const redirectUrl = 'cdbustarviejo://auth';
+    const query = new URLSearchParams({ app_id: appParams.appId, from_url: redirectUrl });
+    const loginUrl = `${appParams.serverUrl}/api/apps/auth/login?${query.toString()}`;
+    await Browser.open({ url: loginUrl, presentationStyle: 'popover' });
   };
 
   const checkUserAuth = async () => {
@@ -147,7 +195,8 @@ export const AuthProvider = ({ children }) => {
       logout,
       navigateToLogin,
       checkAppState,
-      loginWithPassword
+      loginWithPassword,
+      loginWithGoogle
     }}>
       {children}
     </AuthContext.Provider>
