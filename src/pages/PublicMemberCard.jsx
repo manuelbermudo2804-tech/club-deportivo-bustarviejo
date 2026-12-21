@@ -88,6 +88,17 @@ export default function PublicMemberCard() {
   }, []);
 
   const handleInstall = async () => {
+    // Si el carnet se abre dentro de la app del club, salir al navegador compatible.
+    if (insideClubApp) {
+      const target = `${window.location.host}${window.location.pathname}${window.location.search}`;
+      if (isIOSDevice) {
+        window.location.href = `x-safari-https://${target}`;
+      } else {
+        const fallback = encodeURIComponent(`https://${target}`);
+        window.location.href = `intent://${target}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
+      }
+      return;
+    }
     if (!installPrompt) {
       setShowInstallHelp(true);
       return;
@@ -159,32 +170,20 @@ export default function PublicMemberCard() {
 
         <CarnetComoUsar defaultOpen={!isCarnetApp} />
 
-        {insideClubApp && (
-          <div className="rounded-2xl bg-white/95 p-4 text-sm text-slate-700 shadow">
-            <p className="font-bold text-slate-900">Estás viendo el carnet dentro de la app del club</p>
-            <p className="mt-1">Para tenerlo como app independiente con su propio icono, ábrelo en Chrome y pulsa «Instalar mi carnet».</p>
-            {!isIOSDevice && (
-              <a
-                href={`intent://club-deportivo-bustarviejo-copy-92897991.base44.app${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(`https://club-deportivo-bustarviejo-copy-92897991.base44.app${window.location.pathname}${window.location.search}`)};end`}
-                className="mt-3 w-full rounded-xl bg-orange-600 px-5 py-3.5 font-bold text-white shadow-lg flex items-center justify-center gap-2"
-              >
-                <Smartphone className="h-5 w-5" />
-                Abrir en Chrome para instalar
-              </a>
-            )}
-            <CarnetInstallHelp isIOS={isIOSDevice} />
-          </div>
-        )}
-
-        {!isStandalone && (
+        {!isCarnetApp && (
           <div className="mx-auto w-full max-w-sm text-center">
             <button
               onClick={handleInstall}
               className="w-full rounded-xl bg-orange-600 px-5 py-3.5 font-bold text-white shadow-lg transition hover:bg-orange-700 flex items-center justify-center gap-2"
             >
               <Smartphone className="h-5 w-5" />
-              {installPrompt ? "Instalar mi carnet" : "Añadir mi carnet al móvil"}
+              Añadir carnet a mi móvil
             </button>
+            {insideClubApp && (
+              <p className="mt-2 text-xs text-orange-950/80">
+                Se abrirá el navegador para terminar de añadir tu carnet.
+              </p>
+            )}
             {showInstallHelp && <CarnetInstallHelp isIOS={isIOSDevice} />}
           </div>
         )}
