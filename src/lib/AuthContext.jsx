@@ -135,6 +135,11 @@ export const AuthProvider = ({ children }) => {
     return result;
   };
 
+  const requestPasswordReset = async (email) => {
+    if (!email?.trim()) throw new Error('Introduce primero tu correo electrónico.');
+    return base44.auth.resetPasswordRequest(email.trim());
+  };
+
   const loginWithGoogle = async () => {
     if (!Capacitor.isNativePlatform()) throw new Error('El acceso Google nativo solo está disponible en la aplicación TPV.');
     const redirectUrl = 'cdbustarviejo://auth';
@@ -196,6 +201,7 @@ export const AuthProvider = ({ children }) => {
       navigateToLogin,
       checkAppState,
       loginWithPassword,
+      requestPasswordReset,
       loginWithGoogle
     }}>
       {children}
