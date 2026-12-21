@@ -8,7 +8,9 @@ export const base44AppUrl = import.meta.env.VITE_BASE44_APP_BASE_URL || 'https:/
 const rawClient = createClient({
   appId,
   serverUrl,
-  appBaseUrl: base44AppUrl,
+  // Solo la app TPV nativa necesita la dirección general de Base44; en la web
+  // el acceso debe seguir siendo la pantalla propia del club.
+  ...(typeof window !== 'undefined' && window.Capacitor?.isNativePlatform?.() ? { appBaseUrl: base44AppUrl } : {}),
   token,
   functionsVersion,
   requiresAuth: false
