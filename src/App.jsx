@@ -17,7 +17,7 @@ installGlobalErrorHandlers();
 setTimeout(() => { trackAppOpen(); }, 3000);
 
 import { pagesConfig } from './pages.config'
-import { BrowserRouter as Router, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, useLocation, Navigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
@@ -266,9 +266,12 @@ const AuthenticatedApp = () => {
     <SponsorSplash />
     <Routes>
       <Route path="/" element={
-        <LayoutWrapper currentPageName={mainPageKey}>
-          <MainPage />
-        </LayoutWrapper>
+        // APK Android del TPV: entra directamente en Gestión de socios. La web no cambia.
+        Capacitor.isNativePlatform()
+          ? <Navigate to="/ClubMembersManagement" replace />
+          : <LayoutWrapper currentPageName={mainPageKey}>
+              <MainPage />
+            </LayoutWrapper>
       } />
       {Object.entries(Pages).map(([path, Page]) => (
         <Route
