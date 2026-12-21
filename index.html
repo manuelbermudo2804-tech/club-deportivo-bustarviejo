@@ -27,6 +27,27 @@
 
     <!-- PWA: Manifest e iconos Apple -->
     <link rel="manifest" href="/functions/manifest" />
+    <script>
+      // Carnet de socio: desde el primer instante se presenta como app propia ("Carnet Nombre")
+      // y se guarda el aviso de instalación de Android aunque llegue antes de que cargue la página.
+      (function () {
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          window.__installPrompt = e;
+          window.dispatchEvent(new Event('installpromptready'));
+        });
+        if (location.pathname.toLowerCase() !== '/publicmembercard') return;
+        var token = new URLSearchParams(location.search).get('token') || '';
+        if (!/^[a-f0-9]{48,128}$/i.test(token)) return;
+        var name = '';
+        try {
+          var c = JSON.parse(localStorage.getItem('carnet_cache_' + token.slice(0, 24)) || 'null');
+          name = String((c && c.data && c.data.nombre) || '').trim().split(/\s+/)[0] || '';
+        } catch (e) {}
+        var start = encodeURIComponent('/PublicMemberCard?token=' + token + '&app=carnet');
+        document.querySelector('link[rel="manifest"]').href = '/functions/manifest?start_url=' + start + '&v=' + token.slice(0, 12) + (name ? '&n=' + encodeURIComponent(name) : '');
+      })();
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="CD Bustarviejo" />

@@ -15,7 +15,7 @@ export default function PublicMemberCard() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentTime, setCurrentTime] = useState(new Date());
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(() => window.__installPrompt || null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isIOSDevice] = useState(() => /iPhone|iPad|iPod/i.test(navigator.userAgent));
   const [savedAt, setSavedAt] = useState(null);
@@ -82,12 +82,9 @@ export default function PublicMemberCard() {
   }, []);
 
   useEffect(() => {
-    const onInstallAvailable = (event) => {
-      event.preventDefault();
-      setInstallPrompt(event);
-    };
-    window.addEventListener("beforeinstallprompt", onInstallAvailable);
-    return () => window.removeEventListener("beforeinstallprompt", onInstallAvailable);
+    const onReady = () => setInstallPrompt(window.__installPrompt || null);
+    window.addEventListener("installpromptready", onReady);
+    return () => window.removeEventListener("installpromptready", onReady);
   }, []);
 
   const handleInstall = async () => {
@@ -97,6 +94,7 @@ export default function PublicMemberCard() {
     }
     installPrompt.prompt();
     await installPrompt.userChoice;
+    window.__installPrompt = null;
     setInstallPrompt(null);
   };
 

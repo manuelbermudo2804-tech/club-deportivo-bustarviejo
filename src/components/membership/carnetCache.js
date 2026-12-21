@@ -35,7 +35,9 @@ export function setCarnetInstallMeta(token, nombre) {
     document.head.appendChild(link);
   }
   const start = encodeURIComponent(`/PublicMemberCard?token=${token}&app=carnet`);
-  link.href = `/functions/manifest?start_url=${start}&v=${token.slice(0, 12)}${firstName ? `&n=${encodeURIComponent(firstName)}` : ""}`;
+  const href = `/functions/manifest?start_url=${start}&v=${token.slice(0, 12)}${firstName ? `&n=${encodeURIComponent(firstName)}` : ""}`;
+  // Solo se cambia si es distinto: cambiarlo sin motivo hace que Android retire el botón de instalar.
+  if (link.getAttribute("href") !== href) link.href = href;
 
   const title = firstName ? `Carnet ${firstName}` : "Mi Carnet";
   document.title = title;
