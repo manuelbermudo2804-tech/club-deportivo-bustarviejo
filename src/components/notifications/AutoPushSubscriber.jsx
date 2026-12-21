@@ -86,9 +86,11 @@ async function autoSubscribe(email, lastEndpointRef) {
       sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey });
     }
 
-    // Si el endpoint no cambió desde la última comprobación, no hacer nada
-    if (lastEndpointRef.current === sub.endpoint) return;
-    lastEndpointRef.current = sub.endpoint;
+    // La misma suscripción física puede pertenecer a varias cuentas del dispositivo.
+    // La clave debe incluir el email para sincronizar cada cuenta al cambiar de sesión.
+    const syncKey = `${email}::${sub.endpoint}`;
+    if (lastEndpointRef.current === syncKey) return;
+    lastEndpointRef.current = syncKey;
 
     // Sincronizar con BD (ya estamos dentro del lock global)
     await syncSubscriptionToDB(email, sub);
