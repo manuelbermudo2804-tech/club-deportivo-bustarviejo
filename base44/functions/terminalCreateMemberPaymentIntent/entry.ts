@@ -16,7 +16,8 @@ async function resolveTerminalLocation(stripe) {
   if (available.length === 0) throw new Error('No hay ninguna ubicación de Stripe Terminal configurada. Crea una ubicación en Stripe o configura STRIPE_TERMINAL_LOCATION_ID.');
   const clubLocations = available.filter(location => /cd bustarviejo/i.test(location.display_name || ''));
   if (clubLocations.length === 1) return clubLocations[0].id;
-  throw new Error('Hay varias ubicaciones de Stripe Terminal y no se puede elegir una con seguridad. Configura STRIPE_TERMINAL_LOCATION_ID.');
+  // Varias ubicaciones del club: se usa siempre la más antigua para que la elección sea estable.
+  return [...available].sort((a, b) => Number(a.created || 0) - Number(b.created || 0))[0].id;
 }
 
 Deno.serve(async (req) => {
