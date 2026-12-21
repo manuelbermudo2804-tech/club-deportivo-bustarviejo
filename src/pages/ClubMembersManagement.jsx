@@ -54,6 +54,8 @@ export default function ClubMembersManagement() {
   const [manualPaymentType, setManualPaymentType] = useState("unico");
   const [manualCreatedMemberId, setManualCreatedMemberId] = useState(null);
   const [manualPaymentAwaitingWebhook, setManualPaymentAwaitingWebhook] = useState(false);
+  const [manualPaymentStatus, setManualPaymentStatus] = useState("");
+  const [manualPaymentError, setManualPaymentError] = useState("");
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -728,11 +730,14 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       return;
     }
     setIsManualImporting(true);
+    setManualPaymentError("");
+    setManualPaymentStatus("Preparando el cobro con Stripe…");
     try {
+      const attemptId = globalThis.crypto?.randomUUID?.() || `attempt-${Date.now()}-${Math.random().toString(16).slice(2)}-${Math.random().toString(16).slice(2)}`;
       const { data, error } = await base44.functions.invoke("terminalCreateMemberPaymentIntent", {
         membership_id: membershipId,
         tipo_pago: paymentType,
-        attempt_id: crypto.randomUUID(),
+        attempt_id: attemptId,
       });
       if (error || !data?.client_secret || !data?.location_id) {
         throw new Error(data?.error || error?.message || "No se pudo preparar el cobro con Stripe.");
@@ -742,11 +747,15 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         return;
       }
 
+      setManualPaymentStatus("Stripe está preparado. Iniciando Tap to Pay…");
       await collectTerminalMemberPayment({
         clientSecret: data.client_secret,
         locationId: data.location_id,
         isTest: data.is_test === true,
-        onStatus: (message) => toast.info(message, { id: "tap-to-pay-progress", duration: 2500 }),
+        onStatus: (message) => {
+          setManualPaymentStatus(message);
+          toast.info(message, { id: "tap-to-pay-progress", duration: 2500 });
+        },
       });
 
       // El webhook de Stripe es la única fuente de verdad para marcar la ficha como pagada.
@@ -764,10 +773,14 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
         setShowManualImportForm(false);
       } else {
         setManualPaymentAwaitingWebhook(true);
+        setManualPaymentStatus("Cobro recibido por Stripe. Esperando confirmación de la ficha; no repitas el cobro.");
         toast.info("Stripe ha confirmado la operación. La ficha se actualizará al recibir el webhook; no repitas el cobro.");
       }
     } catch (error) {
-      toast.error(error?.message || "No se pudo completar el cobro con Tap to Pay.");
+      const message = error?.message || "No se pudo completar el cobro con Tap to Pay.";
+      setManualPaymentError(message);
+      setManualPaymentStatus("No se ha completado el cobro. La ficha sigue pendiente.");
+      toast.error(message);
       queryClient.invalidateQueries({ queryKey: ["allMembers"] });
     } finally {
       setIsManualImporting(false);
@@ -791,6 +804,8 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
     }
 
     setIsManualImporting(true);
+    setManualPaymentError("");
+    setManualPaymentStatus("Creando la ficha de socio…");
     try {
       const currentYear = new Date().getFullYear();
       const allCurrentMembers = await base44.entities.ClubMember.list();
@@ -1001,7 +1016,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
       {/* Dialog de importación manual */}
       <Dialog open={showManualImportForm} onOpenChange={setShowManualImportForm}>
-        <DialogContent className="flex max-w-md max-h-[calc(100dvh-2rem)] flex-col overflow-hidden overscroll-none">
+        <DialogContent className="flex w-[calc(100vw-1rem)] max-w-md max-h-[calc(100dvh-1rem)] flex-col gap-3 overflow-hidden rounded-2xl p-4 sm:p-6 overscroll-none">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-blue-600" />
@@ -1012,7 +1027,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleManualImport} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
+          <form onSubmit={handleManualImport} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-0.5 pb-2 overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
             {!manualCreatedMemberId && (<>
             {/* Obligatorios */}
             <div className="space-y-3 pb-4 border-b">
@@ -1025,7 +1040,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   onChange={(e) => setManualImportForm({...manualImportForm, nombre_completo: e.target.value})}
                   placeholder="Juan García López"
                   required
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
 
@@ -1038,7 +1053,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   onChange={(e) => setManualImportForm({...manualImportForm, dni: e.target.value})}
                   placeholder="12345678A"
                   required
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
 
@@ -1051,7 +1066,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   onChange={(e) => setManualImportForm({...manualImportForm, email: e.target.value})}
                   placeholder="correo@ejemplo.com"
                   required
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
             </div>
@@ -1066,7 +1081,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   value={manualImportForm.telefono}
                   onChange={(e) => setManualImportForm({...manualImportForm, telefono: e.target.value})}
                   placeholder="600123456"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
 
@@ -1078,7 +1093,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   value={manualImportForm.direccion}
                   onChange={(e) => setManualImportForm({...manualImportForm, direccion: e.target.value})}
                   placeholder="Calle, número, piso..."
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
 
@@ -1090,7 +1105,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   value={manualImportForm.municipio}
                   onChange={(e) => setManualImportForm({...manualImportForm, municipio: e.target.value})}
                   placeholder="Bustarviejo"
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
             </div>
@@ -1099,13 +1114,15 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
             <div className="space-y-2 rounded-xl border border-orange-200 bg-orange-50 p-3">
               <Label>Modalidad de pago</Label>
-              <div className="grid grid-cols-2 gap-2">
-                <Button type="button" aria-pressed={manualPaymentType === "unico"} variant={manualPaymentType === "unico" ? "default" : "outline"} onClick={() => setManualPaymentType("unico")} className={manualPaymentType === "unico" ? "bg-orange-600 text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "border-orange-300 bg-white text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "unico" ? "✓ Pago único · Seleccionado" : "Pago único"}</Button>
-                <Button type="button" aria-pressed={manualPaymentType === "suscripcion"} variant={manualPaymentType === "suscripcion" ? "default" : "outline"} onClick={() => setManualPaymentType("suscripcion")} className={manualPaymentType === "suscripcion" ? "bg-orange-600 text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "border-orange-300 bg-white text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "suscripcion" ? "✓ Renovación anual · Seleccionado" : "Renovación anual"}</Button>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <Button type="button" aria-pressed={manualPaymentType === "unico"} variant={manualPaymentType === "unico" ? "default" : "outline"} onClick={() => setManualPaymentType("unico")} className={manualPaymentType === "unico" ? "min-h-[58px] w-full whitespace-normal rounded-xl bg-orange-600 px-3 py-3 text-sm leading-snug text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "min-h-[58px] w-full whitespace-normal rounded-xl border-orange-300 bg-white px-3 py-3 text-sm leading-snug text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "unico" ? "✓ Pago único · Seleccionado" : "Pago único"}</Button>
+                <Button type="button" aria-pressed={manualPaymentType === "suscripcion"} variant={manualPaymentType === "suscripcion" ? "default" : "outline"} onClick={() => setManualPaymentType("suscripcion")} className={manualPaymentType === "suscripcion" ? "min-h-[58px] w-full whitespace-normal rounded-xl bg-orange-600 px-3 py-3 text-sm leading-snug text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "min-h-[58px] w-full whitespace-normal rounded-xl border-orange-300 bg-white px-3 py-3 text-sm leading-snug text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "suscripcion" ? "✓ Renovación anual · Seleccionado" : "Renovación anual"}</Button>
               </div>
               <p className="text-xs text-orange-900">{manualPaymentType === "suscripcion" ? "La tarjeta quedará guardada para renovar automáticamente cada año." : "Se cobrará una sola vez, sin renovación automática."}</p>
             </div>
 
+            {manualPaymentStatus && <div aria-live="polite" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700">{manualPaymentStatus}</div>}
+            {manualPaymentError && <Alert variant="destructive" className="border-red-300 bg-red-50"><AlertDescription className="text-sm leading-relaxed">{manualPaymentError}</AlertDescription></Alert>}
             <Alert className="bg-blue-50 border-blue-200">
               <AlertDescription className="text-blue-800 text-sm">
                 {isTerminalNativePlatform() ? "Elige la modalidad y pulsa Cobrar. La ficha solo pasará a Pagado cuando Stripe confirme el cobro." : "Tap to Pay no está disponible en esta versión web. No se creará ninguna ficha ni se intentará cobrar. Utiliza la app privada Android de tesorería."}
@@ -1113,10 +1130,10 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             </Alert>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setShowManualImportForm(false)}>
+              <Button type="button" variant="outline" className="min-h-12 rounded-xl" onClick={() => setShowManualImportForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={!isTerminalNativePlatform() || isManualImporting} className="bg-orange-600 text-white hover:bg-orange-700 disabled:bg-slate-400 disabled:opacity-100">
+              <Button type="submit" disabled={!isTerminalNativePlatform() || isManualImporting} className="min-h-12 rounded-xl bg-orange-600 px-4 text-white hover:bg-orange-700 disabled:bg-slate-400 disabled:opacity-100">
                 {isManualImporting ? (
                   <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Procesando cobro...</>
                 ) : (
