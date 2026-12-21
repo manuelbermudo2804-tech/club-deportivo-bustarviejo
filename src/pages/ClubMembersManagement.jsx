@@ -1001,7 +1001,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
       {/* Dialog de importación manual */}
       <Dialog open={showManualImportForm} onOpenChange={setShowManualImportForm}>
-        <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain">
+        <DialogContent className="flex max-w-md max-h-[calc(100dvh-2rem)] flex-col overflow-hidden overscroll-none">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-blue-600" />
@@ -1012,7 +1012,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleManualImport} className="space-y-4">
+          <form onSubmit={handleManualImport} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-y-contain touch-pan-y [-webkit-overflow-scrolling:touch]">
             {!manualCreatedMemberId && (<>
             {/* Obligatorios */}
             <div className="space-y-3 pb-4 border-b">
