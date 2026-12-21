@@ -56,6 +56,7 @@ export default function ClubMembersManagement() {
   const [manualPaymentAwaitingWebhook, setManualPaymentAwaitingWebhook] = useState(false);
   const [manualPaymentStatus, setManualPaymentStatus] = useState("");
   const [manualPaymentError, setManualPaymentError] = useState("");
+  const [manualSubscriptionConsent, setManualSubscriptionConsent] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -794,7 +795,15 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       return;
     }
     if (manualCreatedMemberId) {
+      if (manualPaymentType === "suscripcion" && !manualSubscriptionConsent) {
+        setManualPaymentError("Debes aceptar expresamente la renovación automática anual para continuar.");
+        return;
+      }
       await startTerminalPayment(manualCreatedMemberId, manualPaymentType);
+      return;
+    }
+    if (manualPaymentType === "suscripcion" && !manualSubscriptionConsent) {
+      setManualPaymentError("Debes aceptar expresamente la renovación automática anual para continuar.");
       return;
     }
 
@@ -1118,7 +1127,8 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                 <Button type="button" aria-pressed={manualPaymentType === "unico"} variant={manualPaymentType === "unico" ? "default" : "outline"} onClick={() => setManualPaymentType("unico")} className={manualPaymentType === "unico" ? "min-h-[58px] w-full whitespace-normal rounded-xl bg-orange-600 px-3 py-3 text-sm leading-snug text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "min-h-[58px] w-full whitespace-normal rounded-xl border-orange-300 bg-white px-3 py-3 text-sm leading-snug text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "unico" ? "✓ Pago único · Seleccionado" : "Pago único"}</Button>
                 <Button type="button" aria-pressed={manualPaymentType === "suscripcion"} variant={manualPaymentType === "suscripcion" ? "default" : "outline"} onClick={() => setManualPaymentType("suscripcion")} className={manualPaymentType === "suscripcion" ? "min-h-[58px] w-full whitespace-normal rounded-xl bg-orange-600 px-3 py-3 text-sm leading-snug text-white ring-2 ring-orange-300 ring-offset-1 hover:bg-orange-700" : "min-h-[58px] w-full whitespace-normal rounded-xl border-orange-300 bg-white px-3 py-3 text-sm leading-snug text-slate-800 hover:bg-orange-100"}>{manualPaymentType === "suscripcion" ? "✓ Renovación anual · Seleccionado" : "Renovación anual"}</Button>
               </div>
-              <p className="text-xs text-orange-900">{manualPaymentType === "suscripcion" ? "La tarjeta quedará guardada para renovar automáticamente cada año." : "Se cobrará una sola vez, sin renovación automática."}</p>
+              <p className="text-xs leading-relaxed text-orange-900">{manualPaymentType === "suscripcion" ? "La tarjeta se guardará para cobrar automáticamente la cuota anual en cada renovación." : "Se cobrará una sola vez, sin renovación automática."}</p>
+              {manualPaymentType === "suscripcion" && <label className="flex items-start gap-3 rounded-lg border border-orange-200 bg-white p-3 text-sm leading-relaxed text-slate-800"><input type="checkbox" checked={manualSubscriptionConsent} onChange={(e) => setManualSubscriptionConsent(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-orange-600" /><span>Acepto guardar la tarjeta y la renovación automática anual de la cuota de socio.</span></label>}
             </div>
 
             {manualPaymentStatus && <div aria-live="polite" className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700">{manualPaymentStatus}</div>}
@@ -1133,7 +1143,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
               <Button type="button" variant="outline" className="min-h-12 rounded-xl" onClick={() => setShowManualImportForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" disabled={!isTerminalNativePlatform() || isManualImporting} className="min-h-12 rounded-xl bg-orange-600 px-4 text-white hover:bg-orange-700 disabled:bg-slate-400 disabled:opacity-100">
+              <Button type="submit" disabled={!isTerminalNativePlatform() || isManualImporting || (manualPaymentType === "suscripcion" && !manualSubscriptionConsent)} className="min-h-12 rounded-xl bg-orange-600 px-4 text-white hover:bg-orange-700 disabled:bg-slate-400 disabled:opacity-100">
                 {isManualImporting ? (
                   <><Loader2 className="w-4 h-4 animate-spin mr-2" /> Procesando cobro...</>
                 ) : (
