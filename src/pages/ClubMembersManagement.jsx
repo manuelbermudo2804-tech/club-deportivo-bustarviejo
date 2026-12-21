@@ -24,6 +24,18 @@ import CotejarArchivoPanel from "../components/members/CotejarArchivoPanel";
 import CarnetEnvioPanel from "../components/members/CarnetEnvioPanel";
 import { collectTerminalMemberPayment, isTerminalNativePlatform } from "../components/members/terminalMemberPayment";
 
+const DNI_LETTERS = "TRWAGMYFPDXBNJZSQVHLCKE";
+
+const normalizeSpanishDni = (value) => String(value || "").replace(/[.\s-]/g, "").toUpperCase();
+
+const isValidSpanishDni = (value) => {
+  const dni = normalizeSpanishDni(value);
+  if (!/^\d{8}[A-Z]$/.test(dni)) return false;
+  return DNI_LETTERS[Number(dni.slice(0, 8)) % 23] === dni[8];
+};
+
+const normalizeSpanishPhone = (value) => String(value || "").replace(/[\s().-]/g, "");
+
 export default function ClubMembersManagement() {
   const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -808,8 +820,21 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       return;
     }
 
-    if (!manualImportForm.nombre_completo || !manualImportForm.dni || !manualImportForm.email) {
-      toast.error("Por favor, rellena al menos: nombre, DNI y email");
+    if (!manualImportForm.nombre_completo.trim() || !manualImportForm.dni.trim() || !manualImportForm.email.trim()) {
+      setManualPaymentError("Rellena nombre, DNI y correo electrónico.");
+      return;
+    }
+    if (!isValidSpanishDni(manualImportForm.dni)) {
+      setManualPaymentError("El DNI no es válido. Comprueba los 8 números y la letra.");
+      return;
+    }
+    const normalizedPhone = normalizeSpanishPhone(manualImportForm.telefono);
+    if (normalizedPhone && !/^[0-9]{9}$/.test(normalizedPhone)) {
+      setManualPaymentError("El teléfono debe tener 9 cifras. No incluyas el prefijo +34.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(manualImportForm.email.trim())) {
+      setManualPaymentError("Introduce un correo electrónico válido.");
       return;
     }
 
@@ -839,9 +864,9 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
       const createdMember = await base44.entities.ClubMember.create({
         numero_socio: numeroSocio,
         nombre_completo: manualImportForm.nombre_completo.trim(),
-        dni: manualImportForm.dni.trim(),
+        dni: normalizeSpanishDni(manualImportForm.dni),
         email: manualImportForm.email.trim().toLowerCase(),
-        telefono: manualImportForm.telefono || "",
+        telefono: normalizedPhone,
         direccion: manualImportForm.direccion || "",
         municipio: manualImportForm.municipio || "Bustarviejo",
         cuota_socio: Number(seasonConfig?.precio_socio) > 0 ? Number(seasonConfig.precio_socio) : 25,
@@ -1060,8 +1085,12 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                   id="dni"
                   type="text"
                   value={manualImportForm.dni}
-                  onChange={(e) => setManualImportForm({...manualImportForm, dni: e.target.value})}
+                  onChange={(e) => setManualImportForm({...manualImportForm, dni: e.target.value.toUpperCase()})}
                   placeholder="12345678A"
+                  autoCapitalize="characters"
+                  maxLength={10}
+                  pattern="[0-9]{8}[A-Za-z]"
+                  title="Introduce 8 números y la letra correcta del DNI"
                   required
                   className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
@@ -1087,10 +1116,13 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
                 <Label htmlFor="telefono">Teléfono</Label>
                 <input
                   id="telefono"
-                  type="text"
+                  type="tel"
+                  inputMode="numeric"
+                  maxLength={12}
                   value={manualImportForm.telefono}
                   onChange={(e) => setManualImportForm({...manualImportForm, telefono: e.target.value})}
                   placeholder="600123456"
+                  title="Si lo facilitas, introduce un teléfono español de 9 cifras"
                   className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base shadow-sm focus:outline-none focus:ring-2 focus:ring-orange-500" 
                 />
               </div>
