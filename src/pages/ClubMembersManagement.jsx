@@ -844,8 +844,8 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
     try {
       const currentYear = new Date().getFullYear();
       const allCurrentMembers = await base44.entities.ClubMember.list();
-      const normalizedDni = String(manualImportForm.dni || "").replace(/[.\\s-]/g, "").toUpperCase();
-      const previousMember = allCurrentMembers.find(member => normalizedDni && String(member.dni || "").replace(/[.\\s-]/g, "").toUpperCase() === normalizedDni && member.numero_socio);
+      const normalizedDni = normalizeSpanishDni(manualImportForm.dni);
+      const previousMember = allCurrentMembers.find(member => normalizedDni && normalizeSpanishDni(member.dni) === normalizedDni && member.numero_socio);
       if (previousMember) throw new Error("Ya existe una ficha con ese DNI. Abre esa ficha para evitar duplicar al socio.");
 
       const usedNumbers = new Set(allCurrentMembers.map(member => member.numero_socio).filter(Boolean));
