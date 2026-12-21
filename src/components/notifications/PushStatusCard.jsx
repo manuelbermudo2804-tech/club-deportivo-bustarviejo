@@ -16,6 +16,7 @@ export default function PushStatusCard({ user }) {
   const [dbCount, setDbCount] = useState(0);
   const [sendingTest, setSendingTest] = useState(false);
   const [testResult, setTestResult] = useState(null); // 'sent', 'failed'
+  const [lastError, setLastError] = useState(null);
 
   useEffect(() => {
     if (!user?.email) return;
@@ -70,6 +71,7 @@ export default function PushStatusCard({ user }) {
 
   const handleActivate = async () => {
     setActivating(true);
+    setLastError(null);
     try {
       // Pedir permiso si no lo tiene
       if (Notification.permission !== 'granted') {
@@ -91,7 +93,10 @@ export default function PushStatusCard({ user }) {
       await checkStatus();
     } catch (e) {
       console.error('Error activating push:', e);
-      toast.error(`No se pudieron activar: ${e?.message || e?.name || 'error desconocido'}`, { duration: 8000 });
+      const msg = `${e?.name || 'Error'}: ${e?.message || 'desconocido'}`;
+      setLastError(msg);
+      toast.error(`No se pudieron activar: ${msg}`, { duration: 8000 });
+      base44.auth.updateMe({ push_last_error: `${new Date().toISOString()} ${msg}`.slice(0, 500) }).catch(() => {});
     }
     setActivating(false);
   };
@@ -185,6 +190,12 @@ export default function PushStatusCard({ user }) {
                   <Bell className="w-3 h-3 mr-1" />
                   {activating ? 'Reiniciando...' : 'Reiniciar notificaciones'}
                 </Button>
+              </div>
+            )}
+
+            {lastError && (
+              <div className="mt-3 p-2 rounded-lg bg-red-50 border border-red-200">
+                <p className="text-xs text-red-800 break-words">No se pudieron activar. Motivo: {lastError}</p>
               </div>
             )}
 
