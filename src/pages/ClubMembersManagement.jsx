@@ -1001,7 +1001,7 @@ Por solo *25€/año* seguirás apoyando a nuestros jóvenes deportistas.
 
       {/* Dialog de importación manual */}
       <Dialog open={showManualImportForm} onOpenChange={setShowManualImportForm}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <UserPlus className="w-5 h-5 text-blue-600" />
