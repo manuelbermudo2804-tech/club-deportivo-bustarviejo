@@ -12,7 +12,8 @@ export default function NativeTpvLogin() {
     setLoading(true);
     setError('');
     try { await loginWithGoogle(); }
-    catch (err) { setError(err?.message || 'No se ha podido abrir el acceso con Google.'); setLoading(false); }
+    catch (err) { setError(err?.message || 'No se ha podido abrir el acceso con Google.'); }
+    finally { setLoading(false); }
   };
 
   const submit = async (event) => {

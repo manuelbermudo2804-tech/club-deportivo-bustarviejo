@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, base44AppUrl } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
 import { App } from '@capacitor/app';
@@ -139,7 +139,7 @@ export const AuthProvider = ({ children }) => {
     if (!Capacitor.isNativePlatform()) throw new Error('El acceso Google nativo solo está disponible en la aplicación TPV.');
     const redirectUrl = 'cdbustarviejo://auth';
     const query = new URLSearchParams({ app_id: appParams.appId, from_url: redirectUrl });
-    const loginUrl = `${appParams.serverUrl}/api/apps/auth/login?${query.toString()}`;
+    const loginUrl = `${base44AppUrl}/api/apps/auth/login?${query.toString()}`;
     await Browser.open({ url: loginUrl, presentationStyle: 'popover' });
   };
 

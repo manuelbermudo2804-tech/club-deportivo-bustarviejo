@@ -2,12 +2,13 @@ import { createClient } from '@base44/sdk';
 import { appParams } from '@/lib/app-params';
 
 const { appId, serverUrl, token, functionsVersion } = appParams;
+export const base44AppUrl = import.meta.env.VITE_BASE44_APP_BASE_URL || 'https://app.base44.com';
 
 //Create a client with authentication required
 const rawClient = createClient({
   appId,
   serverUrl,
-  appBaseUrl: serverUrl,
+  appBaseUrl: base44AppUrl,
   token,
   functionsVersion,
   requiresAuth: false
