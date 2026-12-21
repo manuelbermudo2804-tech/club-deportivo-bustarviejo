@@ -1,0 +1,14 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const file = path.join(process.cwd(), 'node_modules/@capacitor-community/stripe-terminal/android/src/main/java/com/getcapacitor/community/stripe/terminal/StripeTerminal.kt');
+if (!fs.existsSync(file)) process.exit(0);
+let source = fs.readFileSync(file, 'utf8');
+const importLine = 'import com.stripe.stripeterminal.external.models.AllowRedisplay\n';
+const anchor = 'import com.stripe.stripeterminal.external.models.BatteryStatus\n';
+if (!source.includes(importLine)) source = source.replace(anchor, importLine + anchor);
+const original = 'CollectPaymentIntentConfiguration.Builder().updatePaymentIntent(true).build()';
+const patched = 'CollectPaymentIntentConfiguration.Builder().updatePaymentIntent(true).setAllowRedisplay(AllowRedisplay.ALWAYS).build()';
+if (source.includes(original)) source = source.replace(original, patched);
+if (!source.includes(patched)) throw new Error('No se pudo aplicar el ajuste allowRedisplay al plugin Stripe Terminal.');
+fs.writeFileSync(file, source);
+console.log('[postinstall] Stripe Terminal Android: allowRedisplay configurado.');
