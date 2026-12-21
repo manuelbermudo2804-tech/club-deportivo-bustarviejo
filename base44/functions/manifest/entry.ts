@@ -17,16 +17,18 @@ Deno.serve(async (req) => {
   const isMemberCard = Boolean(cardMatch);
   // Solo permitimos fijar como inicio el carnet público con un token aleatorio válido.
   const startUrl = isMemberCard ? requestedStartUrl : "/";
+  // Nombre de pila del socio (solo letras) para distinguir varios carnets en el mismo móvil.
+  const firstName = (requestUrl.searchParams.get("n") || "").replace(/[^\p{L}]/gu, "").slice(0, 14);
   const manifest = {
-    name: isMemberCard ? "Carnet CD Bustarviejo" : "CD Bustarviejo",
-    short_name: isMemberCard ? "Mi Carnet" : "CD Bustarviejo",
+    name: isMemberCard ? (firstName ? `Carnet ${firstName} · CD Bustarviejo` : "Carnet CD Bustarviejo") : "CD Bustarviejo",
+    short_name: isMemberCard ? (firstName ? `Carnet ${firstName}` : "Mi Carnet") : "CD Bustarviejo",
     id: startUrl,
     start_url: startUrl,
     scope: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#ffffff",
-    theme_color: "#15803d",
+    theme_color: isMemberCard ? "#ea580c" : "#15803d",
     icons: [
       { src: ICON_ANY_192, sizes: "192x192", type: "image/png", purpose: "any" },
       { src: ICON_ANY_512, sizes: "512x512", type: "image/png", purpose: "any" },

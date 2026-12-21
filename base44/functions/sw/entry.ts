@@ -139,6 +139,32 @@ self.addEventListener('fetch', (event) => {
   const isShareTarget = event.request.method === 'POST' &&
     (url.pathname === '/ShareReceiver' || url.pathname.toLowerCase() === '/sharereceiver');
 
+  // Carnet de socio sin cobertura: solo la página del carnet y sus archivos.
+  // Siempre intenta la red primero; si no hay conexión, usa la última copia guardada.
+  if (!isShareTarget && event.request.method === 'GET' && url.origin === self.location.origin && !url.pathname.startsWith('/functions/')) {
+    const isCardPage = event.request.mode === 'navigate' && url.pathname.toLowerCase() === '/publicmembercard';
+    const isAsset = ['script', 'style', 'font', 'image'].includes(event.request.destination);
+    if (isCardPage || isAsset) {
+      event.respondWith((async () => {
+        if (!isCardPage) {
+          const client = event.clientId ? await self.clients.get(event.clientId) : null;
+          if (!client || !client.url.toLowerCase().includes('/publicmembercard')) return fetch(event.request);
+        }
+        const cache = await caches.open('carnet-socio-v1');
+        try {
+          const res = await fetch(event.request);
+          if (res.ok) cache.put(event.request, res.clone());
+          return res;
+        } catch (e) {
+          const cached = await cache.match(event.request);
+          if (cached) return cached;
+          throw e;
+        }
+      })());
+      return;
+    }
+  }
+
   if (!isShareTarget) return;
 
   event.respondWith((async () => {

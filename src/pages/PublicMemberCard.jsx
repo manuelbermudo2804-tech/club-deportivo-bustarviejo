@@ -5,6 +5,8 @@ import { AlertTriangle, Smartphone } from "lucide-react";
 import usePublicPageTracker from "../components/public/usePublicPageTracker";
 import MemberCardVisual from "@/components/membership/MemberCardVisual";
 import ComerciosDescuento from "@/components/membership/ComerciosDescuento";
+import CarnetInstallHelp from "@/components/membership/CarnetInstallHelp";
+import { loadCarnet, saveCarnet, clearCarnet, setCarnetInstallMeta } from "@/components/membership/carnetCache";
 
 export default function PublicMemberCard() {
   usePublicPageTracker("PublicMemberCard");
@@ -15,26 +17,30 @@ export default function PublicMemberCard() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [isIOSDevice] = useState(() => /iPhone|iPad|iPod/i.test(navigator.userAgent));
+  const [savedAt, setSavedAt] = useState(null);
+  const [offline, setOffline] = useState(false);
   const [isStandalone] = useState(() => window.matchMedia?.("(display-mode: standalone)").matches || navigator.standalone === true);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
 
-    if (token && /^[a-f0-9]{48,128}$/i.test(token)) {
-      let manifestLink = document.querySelector('link[rel="manifest"]');
-      if (!manifestLink) {
-        manifestLink = document.createElement("link");
-        manifestLink.rel = "manifest";
-        document.head.appendChild(manifestLink);
-      }
-      manifestLink.href = `/functions/manifest?start_url=${encodeURIComponent(`/PublicMemberCard?token=${token}`)}&v=${token.slice(0, 12)}`;
-    }
-
-    if (!token) {
+    if (!token || !/^[a-f0-9]{48,128}$/i.test(token)) {
       setError("Enlace no válido");
       setLoading(false);
       return;
+    }
+
+    // Permite abrir la página del carnet sin cobertura (guarda una copia en el móvil).
+    navigator.serviceWorker?.register('/functions/sw', { scope: '/' }).catch(() => {});
+
+    // Primero se enseña la copia guardada (funciona sin cobertura) y luego se actualiza.
+    const cached = loadCarnet(token);
+    setCarnetInstallMeta(token, cached?.data?.nombre);
+    if (cached) {
+      setData(cached.data);
+      setSavedAt(cached.savedAt);
+      setLoading(false);
     }
 
     // El servidor valida el token y devuelve únicamente los datos públicos del carnet.
@@ -42,8 +48,8 @@ export default function PublicMemberCard() {
       try {
         const response = await base44.functions.invoke('publicMemberCard', { action: 'getCard', token });
         const card = response?.data || response;
-        if (!card || card.error) throw new Error(card?.error || 'No se pudo cargar el carnet');
-        setData({
+        if (!card || card.error) throw Object.assign(new Error(card?.error || 'No se pudo cargar el carnet'), { fromServer: true });
+        const fresh = {
           nombre: card.nombre,
           numero_socio: card.numero_socio || "Pendiente de asignación",
           temporada: card.temporada || '',
@@ -51,10 +57,23 @@ export default function PublicMemberCard() {
           fecha_alta: card.fecha_alta || null,
           fecha_vencimiento: card.fecha_vencimiento || null,
           comercios: card.comercios || [],
-        });
+        };
+        saveCarnet(token, fresh);
+        setCarnetInstallMeta(token, fresh.nombre);
+        setData(fresh);
+        setSavedAt(null);
       } catch (err) {
-        console.error('Error loading public card:', err);
-        setError(err.message || 'Error al cargar el carnet');
+        const serverRejected = err.fromServer || (err.response && err.response.status < 500);
+        if (serverRejected) {
+          // El club ha anulado o desactivado el carnet: no se sigue enseñando la copia.
+          clearCarnet(token);
+          setData(null);
+          setError(err.response?.data?.error || err.message || 'Error al cargar el carnet');
+        } else if (!cached) {
+          setError('Sin conexión. Abre el carnet una vez con internet para poder verlo después sin cobertura.');
+        } else {
+          setOffline(true);
+        }
       } finally {
         setLoading(false);
       }
@@ -127,6 +146,12 @@ export default function PublicMemberCard() {
           currentTime={currentTime}
         />
 
+        {offline && savedAt && (
+          <p className="text-center text-xs font-semibold text-orange-900 bg-white/70 rounded-lg py-2 px-3">
+            Sin conexión · carnet guardado el {new Date(savedAt).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+          </p>
+        )}
+
         <ComerciosDescuento comercios={data.comercios} isActive={isActive} />
 
         {!isStandalone && (
@@ -138,21 +163,7 @@ export default function PublicMemberCard() {
               <Smartphone className="h-5 w-5" />
               {installPrompt ? "Instalar mi carnet" : "Añadir mi carnet al móvil"}
             </button>
-            {showInstallHelp && (
-              <div className="mt-3 rounded-xl bg-white/95 p-4 text-left text-sm text-slate-700 shadow">
-                {isIOSDevice ? (
-                  <>
-                    <p className="font-bold text-slate-900">En iPhone</p>
-                    <p className="mt-1">Abre este enlace en Safari, pulsa Compartir y selecciona «Añadir a pantalla de inicio».</p>
-                  </>
-                ) : (
-                  <>
-                    <p className="font-bold text-slate-900">Instalación</p>
-                    <p className="mt-1">Abre el menú de Chrome y selecciona «Instalar aplicación» o «Añadir a pantalla de inicio».</p>
-                  </>
-                )}
-              </div>
-            )}
+            {showInstallHelp && <CarnetInstallHelp isIOS={isIOSDevice} />}
           </div>
         )}
         {isStandalone && (
