@@ -162,8 +162,17 @@ export default function PublicMemberCard() {
         {insideClubApp && (
           <div className="rounded-2xl bg-white/95 p-4 text-sm text-slate-700 shadow">
             <p className="font-bold text-slate-900">Estás viendo el carnet dentro de la app del club</p>
-            <p className="mt-1">Para tenerlo como app independiente con su propio icono, copia el enlace, pégalo en la barra de direcciones de Chrome y elige «Instalar aplicación».</p>
-            <CarnetInstallHelp isIOS={false} />
+            <p className="mt-1">Para tenerlo como app independiente con su propio icono, ábrelo en Chrome y pulsa «Instalar mi carnet».</p>
+            {!isIOSDevice && (
+              <a
+                href={`intent://${window.location.host}${window.location.pathname}${window.location.search}#Intent;scheme=https;package=com.android.chrome;end`}
+                className="mt-3 w-full rounded-xl bg-orange-600 px-5 py-3.5 font-bold text-white shadow-lg flex items-center justify-center gap-2"
+              >
+                <Smartphone className="h-5 w-5" />
+                Abrir en Chrome para instalar
+              </a>
+            )}
+            <CarnetInstallHelp isIOS={isIOSDevice} />
           </div>
         )}
 
