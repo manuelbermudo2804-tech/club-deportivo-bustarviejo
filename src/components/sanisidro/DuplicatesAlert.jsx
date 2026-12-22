@@ -17,8 +17,9 @@ export default function DuplicatesAlert({ registrations = [], voluntarios = [] }
     });
     Object.entries(byMod).forEach(([modalidad, list]) => {
       const seen = new Map(); // normName -> [{registro, nombreOriginal}]
+      const esEquipo = list.some(r => r.nombre_equipo);
       list.forEach(r => {
-        const players = modalidad.startsWith("Fútbol Chapa")
+        const players = !esEquipo
           ? [r.jugador_nombre]
           : [r.jugador_1, r.jugador_2, r.jugador_3];
         players.forEach(p => {
@@ -31,10 +32,10 @@ export default function DuplicatesAlert({ registrations = [], voluntarios = [] }
       seen.forEach((occurrences, key) => {
         if (occurrences.length > 1) {
           items.push({
-            level: modalidad.startsWith("3 para 3") ? "error" : "warn",
+            level: esEquipo ? "error" : "warn",
             title: `Duplicado en ${modalidad}`,
             text: `"${occurrences[0].name}" aparece ${occurrences.length} veces`,
-            details: occurrences.map(o => `· ${o.reg.modalidad.startsWith("Fútbol Chapa") ? o.reg.nombre_responsable : o.reg.nombre_equipo} (tel: ${o.reg.telefono_responsable})`).join("\n"),
+            details: occurrences.map(o => `· ${!o.reg.nombre_equipo ? o.reg.nombre_responsable : o.reg.nombre_equipo} (tel: ${o.reg.telefono_responsable})`).join("\n"),
           });
         }
       });

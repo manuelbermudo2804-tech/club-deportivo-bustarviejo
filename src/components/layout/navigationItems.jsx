@@ -235,7 +235,7 @@ export function buildCoordinatorNavigation(ctx) {
     { title: "📋 Contactos Web", url: createPageUrl("WebContacts"), icon: Users },
     { title: "👤 Mi Perfil Entrenador", url: createPageUrl("CoachProfile"), icon: UserCircle },
     { title: "📄 Mis documentos firmados", url: "/MisDocumentos", icon: FileText },
-    { title: "🎉 San Isidro 2026", url: createPageUrl("SanIsidroAdmin"), icon: Calendar },
+    { title: "🎉 San Isidro", url: createPageUrl("SanIsidroAdmin"), icon: Calendar },
     ...(ctx.porraActiva ? [{ title: "🏆 Porra Mundial 2026", url: createPageUrl("MiPorra"), icon: Trophy, highlight: true }] : []),
 
     ...(isPlayer ? [

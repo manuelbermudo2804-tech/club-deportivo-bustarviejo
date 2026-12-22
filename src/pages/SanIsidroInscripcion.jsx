@@ -15,16 +15,13 @@ import { getDeviceFingerprint, getUserAgentSummary } from "../components/sanisid
 import ConsentimientoComercial from "../components/consent/ConsentimientoComercial";
 import { guardarConsentimiento } from "@/lib/guardarConsentimiento";
 
-const FECHA_INICIO = new Date("2027-04-19T00:00:00");
-const FECHA_FIN = new Date("2027-05-15T23:59:59");
+import useSanIsidroConfig, { formatFecha } from "../components/sanisidro/useSanIsidroConfig";
 
 const CLUB_LOGO = "https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/6911b8e453ca3ac01fb134d6/e3f0a8e26_logo_cd_bustarviejo_mediano.jpg";
 
-const MODALIDADES = [
-  { id: "chapa_ninos", label: "Fútbol Chapa - Niños/Jóvenes", tipo: "chapa", icon: "🏆", color: "orange", capacidad: 16 },
-  { id: "chapa_adultos", label: "Fútbol Chapa - Adultos", tipo: "chapa", icon: "🏆", color: "orange", capacidad: 16 },
-  { id: "3para3_7_10", label: "3 para 3 (7-10 años)", tipo: "3para3", icon: "⚽", color: "green", capacidad: 8 },
-  { id: "3para3_11_15", label: "3 para 3 (11-15 años)", tipo: "3para3", icon: "⚽", color: "green", capacidad: 8 },
+const GRUPOS = [
+  { tipo: "individual", titulo: "🏆 Individual", sub: "1 jugador por inscripción", icon: "🏆", btn: "border-orange-200 hover:border-orange-400 hover:bg-orange-50 active:scale-95" },
+  { tipo: "equipo", titulo: "⚽ Por equipos (3 jugadores)", sub: "Equipo de 3 jugadores", icon: "⚽", btn: "border-green-200 hover:border-green-400 hover:bg-green-50 active:scale-95" },
 ];
 
 const WEB_CLUB = "https://www.cdbustarviejo.com";
@@ -67,6 +64,8 @@ import usePublicPageTracker from "../components/public/usePublicPageTracker";
 
 export default function SanIsidroInscripcion() {
   usePublicPageTracker("SanIsidroInscripcion");
+  const { data: config, isLoading: loadingConfig } = useSanIsidroConfig();
+  const MODALIDADES = (config?.modalidades || []).filter(m => m.activa !== false);
   const [step, setStep] = useState("select");
   const [selectedMod, setSelectedMod] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -86,10 +85,11 @@ export default function SanIsidroInscripcion() {
 
   // Cargar conteo de inscripciones por modalidad (suscripción real-time)
   useEffect(() => {
+    if (!config?.edicion) return;
     let cancelled = false;
     const refresh = async () => {
       try {
-        const all = await base44.entities.SanIsidroRegistration.list();
+        const all = await base44.entities.SanIsidroRegistration.filter({ edicion: config.edicion });
         if (cancelled) return;
         const map = {};
         all.forEach(r => { map[r.modalidad] = (map[r.modalidad] || 0) + 1; });
@@ -101,17 +101,18 @@ export default function SanIsidroInscripcion() {
     refresh();
     const unsub = base44.entities.SanIsidroRegistration.subscribe(() => refresh());
     return () => { cancelled = true; if (unsub) unsub(); };
-  }, []);
+  }, [config?.edicion]);
 
   const getOcupadas = (label) => counts[label] || 0;
   const isModalidadCompleta = (m) => getOcupadas(m.label) >= m.capacidad;
 
-  const now = new Date();
-  const isOpen = now >= FECHA_INICIO && now <= FECHA_FIN;
+  const hoy = new Date().toLocaleDateString("sv-SE");
+  const isOpen = !!config && (!config.inscripcion_inicio || hoy >= config.inscripcion_inicio) && (!config.inscripcion_fin || hoy <= config.inscripcion_fin);
 
   const mod = MODALIDADES.find(m => m.id === selectedMod);
-  const isChapa = mod?.tipo === "chapa";
-  const is3para3 = mod?.tipo === "3para3";
+  const isChapa = mod?.tipo === "individual";
+  const is3para3 = mod?.tipo === "equipo";
+  const modIcon = isChapa ? "🏆" : "⚽";
 
   const updateField = (field, value) => setForm(prev => ({ ...prev, [field]: value }));
 
@@ -175,7 +176,7 @@ export default function SanIsidroInscripcion() {
     // Validar duplicados en 3x3 (cliente — UX rápida; el backend re-valida)
     if (is3para3) {
       try {
-        const existing = await base44.entities.SanIsidroRegistration.filter({ modalidad: mod.label });
+        const existing = await base44.entities.SanIsidroRegistration.filter({ modalidad: mod.label, edicion: config.edicion });
         const newPlayers = [form.jugador_1, form.jugador_2, form.jugador_3];
         const dupes = findDuplicatePlayers(existing, newPlayers);
         if (dupes.length > 0) {
@@ -196,6 +197,7 @@ export default function SanIsidroInscripcion() {
 
     setSaving(true);
     const data = {
+      edicion: config.edicion,
       modalidad: mod.label,
       nombre_responsable: isChapa ? form.nombre : form.jugador_1,
       telefono_responsable: form.telefono,
@@ -230,18 +232,28 @@ export default function SanIsidroInscripcion() {
     setStep("success");
   };
 
+  if (loadingConfig) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-red-600 via-yellow-500 to-green-600 flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-white" />
+      </div>
+    );
+  }
+
   // Fuera de fechas
   if (!isOpen) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-red-600 via-yellow-500 to-green-600 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center space-y-4">
           <img src={CLUB_LOGO} alt="CD Bustarviejo" className="w-20 h-20 rounded-full mx-auto object-cover" />
-          <h1 className="text-2xl font-black text-slate-900">San Isidro 2027</h1>
+          <h1 className="text-2xl font-black text-slate-900">San Isidro {config?.edicion}</h1>
           <div className="flex items-center justify-center gap-2 text-slate-500">
             <Clock className="w-5 h-5" />
             <p>Las inscripciones no están abiertas en este momento.</p>
           </div>
-          <p className="text-sm text-slate-400">Periodo de inscripción: 19 abril - 15 mayo 2027</p>
+          {config?.inscripcion_inicio && config?.inscripcion_fin && (
+            <p className="text-sm text-slate-400">Periodo de inscripción: {formatFecha(config.inscripcion_inicio)} - {formatFecha(config.inscripcion_fin)}</p>
+          )}
         </div>
       </div>
     );
@@ -257,7 +269,7 @@ export default function SanIsidroInscripcion() {
       <div className="max-w-md w-full mx-auto space-y-4">
 
         {/* Cartel festivo con info del evento */}
-        <EventInfoBanner />
+        <EventInfoBanner config={config} />
 
         <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
 
@@ -280,57 +292,35 @@ export default function SanIsidroInscripcion() {
             </a>
             <h3 className="text-lg font-bold text-slate-900 text-center">Elige tu torneo</h3>
 
-            <div className="space-y-2">
-              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">🏆 Fútbol Chapa (Individual)</p>
-              {MODALIDADES.filter(m => m.tipo === "chapa").map(m => {
-                const completo = isModalidadCompleta(m);
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => { if (!completo) { setSelectedMod(m.id); setStep("form"); } }}
-                    disabled={completo}
-                    className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
-                      completo
-                        ? "border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed"
-                        : "border-orange-200 hover:border-orange-400 hover:bg-orange-50 active:scale-95"
-                    }`}
-                  >
-                    <span className="text-3xl">{m.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-800">{m.label}</p>
-                      <p className="text-xs text-slate-500">1 jugador por inscripción</p>
-                    </div>
-                    <PlazasBadge ocupadas={getOcupadas(m.label)} capacidad={m.capacidad} />
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="space-y-2 pt-1">
-              <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">⚽ 3 para 3 (Equipos de 3)</p>
-              {MODALIDADES.filter(m => m.tipo === "3para3").map(m => {
-                const completo = isModalidadCompleta(m);
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => { if (!completo) { setSelectedMod(m.id); setStep("form"); } }}
-                    disabled={completo}
-                    className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
-                      completo
-                        ? "border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed"
-                        : "border-green-200 hover:border-green-400 hover:bg-green-50 active:scale-95"
-                    }`}
-                  >
-                    <span className="text-3xl">{m.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <p className="font-bold text-slate-800">{m.label}</p>
-                      <p className="text-xs text-slate-500">Equipo de 3 jugadores</p>
-                    </div>
-                    <PlazasBadge ocupadas={getOcupadas(m.label)} capacidad={m.capacidad} />
-                  </button>
-                );
-              })}
-            </div>
+            {GRUPOS.map(g => {
+              const lista = MODALIDADES.filter(m => m.tipo === g.tipo);
+              if (lista.length === 0) return null;
+              return (
+                <div key={g.tipo} className="space-y-2">
+                  <p className="text-xs text-slate-500 font-semibold uppercase tracking-wide">{g.titulo}</p>
+                  {lista.map(m => {
+                    const completo = isModalidadCompleta(m);
+                    return (
+                      <button
+                        key={m.id}
+                        onClick={() => { if (!completo) { setSelectedMod(m.id); setStep("form"); } }}
+                        disabled={completo}
+                        className={`w-full flex items-center gap-3 p-4 rounded-xl border-2 transition-all text-left ${
+                          completo ? "border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed" : g.btn
+                        }`}
+                      >
+                        <span className="text-3xl">{g.icon}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-bold text-slate-800">{m.label}</p>
+                          <p className="text-xs text-slate-500">{g.sub}</p>
+                        </div>
+                        <PlazasBadge ocupadas={getOcupadas(m.label)} capacidad={m.capacidad} />
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
 
             {/* Voluntariado */}
             <div className="pt-3 border-t border-slate-200">
@@ -362,7 +352,7 @@ export default function SanIsidroInscripcion() {
               Cambiar torneo
             </button>
             <div className="flex items-center gap-2 mt-2">
-              <span className="text-2xl">{mod?.icon}</span>
+              <span className="text-2xl">{modIcon}</span>
               <div>
                 <h3 className="text-lg font-bold text-slate-900">{mod?.label}</h3>
                 <p className="text-xs text-slate-500">{isChapa ? "1 jugador por inscripción" : "Equipo de 3 jugadores"}</p>
@@ -413,6 +403,7 @@ export default function SanIsidroInscripcion() {
 
                 <DuplicateWarning
                   modalidad={mod?.label}
+                  edicion={config?.edicion}
                   teamName={form.nombre_equipo}
                   players={[form.jugador_1, form.jugador_2, form.jugador_3]}
                 />
@@ -451,7 +442,7 @@ export default function SanIsidroInscripcion() {
 
         {/* Footer */}
         <div className="bg-slate-50 border-t px-4 py-3 text-center">
-          <p className="text-xs text-slate-400">CD Bustarviejo • Fiestas de San Isidro 2027</p>
+          <p className="text-xs text-slate-400">CD Bustarviejo • Fiestas de San Isidro {config?.edicion}</p>
         </div>
         </div>
       </div>

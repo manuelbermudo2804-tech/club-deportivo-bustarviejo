@@ -67,14 +67,20 @@ Deno.serve(async (req) => {
     }
 
     // Validar plazas disponibles por modalidad
-    const LIMITS = {
-      "Fútbol Chapa - Niños/Jóvenes": 16,
-      "Fútbol Chapa - Adultos": 16,
-      "3 para 3 (7-10 años)": 8,
-      "3 para 3 (11-15 años)": 8,
-    };
-    const limit = LIMITS[modalidad];
-    const existingMod = await base44.asServiceRole.entities.SanIsidroRegistration.filter({ modalidad });
+    const cfg = (await base44.asServiceRole.entities.SanIsidroConfig.list('-created_date', 1))[0];
+    if (!cfg) {
+      return Response.json({ error: 'Las inscripciones de San Isidro no están configuradas todavía.' }, { status: 400 });
+    }
+    const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    if ((cfg.inscripcion_inicio && hoy < cfg.inscripcion_inicio) || (cfg.inscripcion_fin && hoy > cfg.inscripcion_fin)) {
+      return Response.json({ error: 'Las inscripciones no están abiertas en este momento.' }, { status: 400 });
+    }
+    const modCfg = (cfg.modalidades || []).find(m => m.label === modalidad && m.activa !== false);
+    if (!modCfg) {
+      return Response.json({ error: 'Ese torneo no está disponible.' }, { status: 400 });
+    }
+    const limit = modCfg.capacidad;
+    const existingMod = await base44.asServiceRole.entities.SanIsidroRegistration.filter({ modalidad, edicion: cfg.edicion });
     if (limit && existingMod.length >= limit) {
       return Response.json({ error: `Lo sentimos, ya no quedan plazas en "${modalidad}". Se han ocupado las ${limit} disponibles.` }, { status: 400 });
     }
@@ -99,7 +105,7 @@ Deno.serve(async (req) => {
     }
 
     // Detectar duplicados de jugadores (BLOQUEAR solo en 3x3)
-    const is3x3 = modalidad.startsWith('3 para 3');
+    const is3x3 = modCfg.tipo === 'equipo';
     if (is3x3) {
       const newPlayers = [jugador_1, jugador_2, jugador_3].filter(Boolean).map(normalizeName);
       const existingNames = new Set();
@@ -130,6 +136,7 @@ Deno.serve(async (req) => {
     }
 
     const data = {
+      edicion: cfg.edicion,
       modalidad,
       nombre_responsable,
       telefono_responsable,

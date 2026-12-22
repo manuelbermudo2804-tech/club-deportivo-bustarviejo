@@ -97,7 +97,7 @@ export default function VolunteerModal({ open, onOpenChange }) {
           <DialogHeader>
             <DialogTitle className="text-white text-xl font-black">¡Quiero ser voluntario!</DialogTitle>
           </DialogHeader>
-          <p className="text-white/90 text-xs mt-1">San Isidro 2026 • CD Bustarviejo</p>
+          <p className="text-white/90 text-xs mt-1">San Isidro • CD Bustarviejo</p>
         </div>
 
         {done ? (

@@ -7,7 +7,7 @@ import { Trophy, Users, Phone, Mail, Clock, MessageCircle, Trash2 } from "lucide
 const cleanPhone = (p) => (p || "").replace(/\D/g, "");
 
 export default function RegistrationCard({ reg, onDelete }) {
-  const isChapa = reg.modalidad?.startsWith("Fútbol Chapa");
+  const isChapa = !reg.nombre_equipo;
   const colorClass = isChapa ? "border-l-orange-500" : "border-l-green-500";
   const phone = cleanPhone(reg.telefono_responsable);
 

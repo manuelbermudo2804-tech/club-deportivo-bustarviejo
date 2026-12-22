@@ -5,7 +5,7 @@ import { normalizeName } from "./validators";
 
 // Avisa en vivo si los nombres de jugadores ya están inscritos en el mismo torneo.
 // players: array de strings (nombres). modalidad: string (label del torneo).
-export default function DuplicateWarning({ players = [], modalidad, teamName = "" }) {
+export default function DuplicateWarning({ players = [], modalidad, edicion, teamName = "" }) {
   const [duplicates, setDuplicates] = useState([]);
   const [duplicateTeam, setDuplicateTeam] = useState(null);
 
@@ -20,7 +20,7 @@ export default function DuplicateWarning({ players = [], modalidad, teamName = "
 
     const timer = setTimeout(async () => {
       try {
-        const existing = await base44.entities.SanIsidroRegistration.filter({ modalidad });
+        const existing = await base44.entities.SanIsidroRegistration.filter(edicion ? { modalidad, edicion } : { modalidad });
 
         // Duplicados de jugadores
         const existingNames = new Map();

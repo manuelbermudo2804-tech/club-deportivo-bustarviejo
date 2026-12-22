@@ -14,7 +14,7 @@ const fechaCorta = (d) => {
 // === INSCRIPCIONES A LOS TORNEOS ===
 export function buildInscripcionesText(registrations) {
   if (!registrations || registrations.length === 0) {
-    return "📋 *INSCRIPCIONES SAN ISIDRO 2026*\n\n_Aún no hay inscripciones._";
+    return "📋 *INSCRIPCIONES SAN ISIDRO*\n\n_Aún no hay inscripciones._";
   }
 
   const grupos = {};
@@ -25,14 +25,14 @@ export function buildInscripcionesText(registrations) {
   });
 
   const lines = [];
-  lines.push("🎉 *INSCRIPCIONES SAN ISIDRO 2026*");
+  lines.push("🎉 *INSCRIPCIONES SAN ISIDRO*");
   lines.push(`📅 ${new Date().toLocaleDateString("es-ES")} • CD Bustarviejo`);
   lines.push(`📊 Total: *${registrations.length}* inscripciones`);
   lines.push("");
 
   Object.keys(grupos).sort().forEach(modalidad => {
     const items = grupos[modalidad];
-    const isChapa = modalidad.startsWith("Fútbol Chapa");
+    const isChapa = !items.some(r => r.nombre_equipo);
     lines.push(`${isChapa ? "🏆" : "⚽"} *${modalidad}* (${items.length})`);
     lines.push("─────────────────");
     items.forEach((r, idx) => {

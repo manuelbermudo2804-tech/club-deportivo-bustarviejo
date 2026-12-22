@@ -6,7 +6,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Trophy, Download, Heart, Search } from "lucide-react";
+import { Trophy, Download, Heart, Search, Settings } from "lucide-react";
+import useSanIsidroConfig from "../components/sanisidro/useSanIsidroConfig";
+import SanIsidroConfigPanel from "../components/sanisidro/config/SanIsidroConfigPanel";
 import { toast } from "sonner";
 import VolunteersList from "../components/sanisidro/VolunteersList.jsx";
 import RegistrationCard from "../components/sanisidro/RegistrationCard.jsx";
@@ -15,22 +17,19 @@ import DuplicatesAlert from "../components/sanisidro/DuplicatesAlert.jsx";
 import SuspiciousDevicesPanel from "../components/sanisidro/SuspiciousDevicesPanel.jsx";
 import { buildInscripcionesText } from "../components/sanisidro/sanIsidroShareText";
 
-const MODALIDADES = [
-  "Fútbol Chapa - Niños/Jóvenes",
-  "Fútbol Chapa - Adultos",
-  "3 para 3 (7-10 años)",
-  "3 para 3 (11-15 años)",
-];
-
 export default function SanIsidroAdmin() {
+  const { data: config } = useSanIsidroConfig();
+  const edicion = config?.edicion;
+  const MODALIDADES = (config?.modalidades || []).map(m => m.label);
   const [section, setSection] = useState("inscripciones");
   const [tab, setTab] = useState("all");
   const [search, setSearch] = useState("");
   const queryClient = useQueryClient();
 
   const { data: registrations = [], isLoading } = useQuery({
-    queryKey: ["sanIsidroRegistrations"],
-    queryFn: () => base44.entities.SanIsidroRegistration.list("-created_date", 500),
+    queryKey: ["sanIsidroRegistrations", edicion],
+    queryFn: () => base44.entities.SanIsidroRegistration.filter({ edicion }, "-created_date", 500),
+    enabled: !!edicion,
   });
 
   const { data: voluntarios = [] } = useQuery({
@@ -57,7 +56,7 @@ export default function SanIsidroAdmin() {
   }, [registrations, tab, search]);
 
   const countByMod = (mod) => registrations.filter(r => r.modalidad === mod).length;
-  const isChapa = (mod) => mod?.startsWith("Fútbol Chapa");
+
 
   const handleDelete = async (reg) => {
     const ok = window.confirm(`¿Borrar la inscripción de ${reg.nombre_responsable}?\n\nEsta acción no se puede deshacer.`);
@@ -79,7 +78,7 @@ export default function SanIsidroAdmin() {
       r.nombre_responsable,
       r.telefono_responsable,
       r.email_responsable || "",
-      isChapa(r.modalidad) ? r.jugador_nombre : r.nombre_equipo,
+      r.nombre_equipo || r.jugador_nombre,
       r.jugador_1 || "",
       r.jugador_2 || "",
       r.jugador_3 || "",
@@ -91,7 +90,7 @@ export default function SanIsidroAdmin() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "inscripciones_san_isidro_2026.csv";
+    a.download = `inscripciones_san_isidro_${edicion || ""}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -105,9 +104,9 @@ export default function SanIsidroAdmin() {
               <Trophy className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl sm:text-2xl font-black tracking-tight">San Isidro 2027</h1>
+              <h1 className="text-xl sm:text-2xl font-black tracking-tight">San Isidro {edicion}</h1>
               <p className="mt-1 text-sm text-slate-300">Gestión de inscripciones y voluntariado de las fiestas</p>
-              <p className="mt-2 text-xs text-orange-200">Fútbol Chapa · Torneos 3×3 · Equipo de voluntarios</p>
+              <p className="mt-2 text-xs text-orange-200">Torneos, plazas, fechas y cartel se cambian en «Configuración»</p>
             </div>
           </div>
           {section === "inscripciones" && (
@@ -127,17 +126,22 @@ export default function SanIsidroAdmin() {
 
       {/* Selector sección */}
       <Tabs value={section} onValueChange={setSection}>
-        <TabsList className="grid h-auto w-full grid-cols-2 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+        <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
           <TabsTrigger value="inscripciones" className="flex-1 gap-1">
             <Trophy className="w-4 h-4" /> Inscripciones ({registrations.length})
           </TabsTrigger>
           <TabsTrigger value="voluntarios" className="flex-1 gap-1">
             <Heart className="w-4 h-4" /> Voluntarios ({voluntarios.length})
           </TabsTrigger>
+          <TabsTrigger value="config" className="flex-1 gap-1">
+            <Settings className="w-4 h-4" /> Configuración
+          </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {section === "voluntarios" ? (
+      {section === "config" ? (
+        <SanIsidroConfigPanel config={config} />
+      ) : section === "voluntarios" ? (
         <VolunteersList />
       ) : (
         <>
