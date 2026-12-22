@@ -1,5 +1,44 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
+// ---- Ventajas de socio (mismo bloque en landingPaymentCheckout) ----
+const shaHex = async (v) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(v))))).map((x) => x.toString(16).padStart(2, '0')).join('');
+async function socioDesdeToken(base44, token) {
+  if (!token || typeof token !== 'string' || token.length < 32) return null;
+  const row = (await base44.asServiceRole.entities.CampusMemberVerification.filter({ verification_token_hash: await shaHex(token) }))?.[0];
+  if (!row?.token_expires_at || new Date(row.token_expires_at).getTime() < Date.now()) return null;
+  const m = (await base44.asServiceRole.entities.ClubMember.filter({ id: row.member_id }))?.[0];
+  const today = new Date().toISOString().slice(0, 10);
+  if (!m || m.activo !== true || String(m.estado_pago || '').toLowerCase() !== 'pagado' || (m.fecha_vencimiento && m.fecha_vencimiento < today)) return null;
+  return m;
+}
+async function bloqueoSocios(base44, page, socio, cuenta) {
+  const lim = page?.config?.limites || {};
+  const cfg = lim.socios || {};
+  if (!cfg.activo || socio) return null;
+  if (cfg.apertura_general && new Date(cfg.apertura_general).getTime() > Date.now()) {
+    const f = new Date(cfg.apertura_general).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'long', timeStyle: 'short' });
+    return { status: 403, body: { error: `De momento la inscripción es solo para socios. Se abre para todos el ${f}.`, solo_socios: true } };
+  }
+  const max = parseInt(lim.plazas_maximas) || 0;
+  const reservadas = parseInt(cfg.plazas_reservadas) || 0;
+  if (max > 0 && reservadas > 0) {
+    const subs = ((await base44.asServiceRole.entities.LandingSubmission.filter({ landing_page_id: page.id }, '-created_date', 2000)) || []).filter(cuenta);
+    const sociosDentro = subs.filter((s) => s?.datos?.socio_del_club).length;
+    const manual = (parseInt(lim.plazas_reservadas_manual) || 0) + Object.values(lim.reservas_categoria || {}).reduce((a, n) => a + (parseInt(n) || 0), 0);
+    if (subs.length + manual + Math.max(0, reservadas - sociosDentro) >= max) {
+      return { status: 409, body: { error: 'Las plazas que quedan están reservadas para socios del club.', plazas_socios: true } };
+    }
+  }
+  return null;
+}
+const datosConSocio = (datos, socio) => {
+  const d = { ...(datos || {}) };
+  delete d.socio_del_club;
+  if (socio) d.socio_del_club = `Sí · ${socio.nombre_completo || ''}${socio.numero_socio ? ` (nº ${socio.numero_socio})` : ''}`;
+  return d;
+};
+// --------------------------------------------------------------------
+
 // Endpoint PÚBLICO (sin auth) para el constructor de páginas.
 // Acciones:
 //   - action="get"     → devuelve { page } por slug
@@ -144,6 +183,11 @@ Deno.serve(async (req) => {
         return Response.json({ ok: true, submission_id: 'bot' });
       }
 
+      // Ventajas de socio: inscripción anticipada y plazas reservadas
+      const socio = page?.config?.limites?.socios?.activo ? await socioDesdeToken(base44, body.socio_token) : null;
+      const bloqueo = await bloqueoSocios(base44, page, socio, (s) => s.estado !== 'cancelado' && s.estado !== 'lista_espera');
+      if (bloqueo) return Response.json(bloqueo.body, { status: bloqueo.status });
+
       // Validar plazas (si hay límite configurado)
       const limitesSubmit = page?.config?.limites || {};
       const plazasMax = parseInt(limitesSubmit.plazas_maximas) || 0;
@@ -191,7 +235,7 @@ Deno.serve(async (req) => {
         nombre: body.nombre || '',
         email: body.email || '',
         telefono: body.telefono || '',
-        datos: body.datos || {},
+        datos: datosConSocio(body.datos, socio),
         archivos: body.archivos || [],
         estado: 'nuevo',
         user_agent: body.user_agent || '',

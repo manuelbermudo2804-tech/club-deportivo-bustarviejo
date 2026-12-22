@@ -139,6 +139,23 @@ export default function EditorPago({ pago, onChange }) {
                     </div>
                   </div>
 
+                  <div>
+                    <Label className="text-xs">Precio socio (€) — opcional</Label>
+                    <div className="relative">
+                      <Euro className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                      <Input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={op.precio_socio ?? ""}
+                        onChange={(e) => updateOpcion(idx, "precio_socio", e.target.value === "" ? null : parseFloat(e.target.value) || 0)}
+                        placeholder="Vacío = mismo precio"
+                        className="text-sm pl-9"
+                      />
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">Se aplica si activas «Ventajas para socios» en Ajustes y el socio se verifica.</p>
+                  </div>
+
                   <div className="flex items-center justify-between p-2 bg-slate-50 rounded-lg">
                     <Label className="text-xs cursor-pointer">Permitir elegir cantidad</Label>
                     <Switch

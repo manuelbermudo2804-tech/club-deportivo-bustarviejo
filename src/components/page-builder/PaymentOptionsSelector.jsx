@@ -10,11 +10,15 @@ export default function PaymentOptionsSelector({
   onCantidadChange,
   color = "#ea580c",
   colorSec = "#15803d",
+  esSocio = false,
+  mostrarPrecioSocio = false,
 }) {
   if (!opciones.length) return null;
 
+  const tienePrecioSocio = (op) => op.precio_socio !== null && op.precio_socio !== undefined && op.precio_socio !== "" && Number(op.precio_socio) >= 0;
+  const precioDe = (op) => (esSocio && tienePrecioSocio(op) ? Number(op.precio_socio) : op.precio);
   const selected = opciones.find((o) => o.id === selectedId);
-  const total = selected ? Number((selected.precio * cantidad).toFixed(2)) : 0;
+  const total = selected ? Number((precioDe(selected) * cantidad).toFixed(2)) : 0;
 
   return (
     <div className="space-y-3">
@@ -50,10 +54,18 @@ export default function PaymentOptionsSelector({
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="font-bold text-slate-900">{op.nombre}</div>
-                    <div className="text-xl font-black" style={{ color }}>
-                      {op.precio?.toFixed(2)} €
+                    <div className="text-right">
+                      <div className="text-xl font-black" style={{ color }}>
+                        {Number(precioDe(op)).toFixed(2)} €
+                      </div>
+                      {esSocio && tienePrecioSocio(op) && Number(op.precio_socio) !== op.precio && (
+                        <div className="text-xs text-slate-400 line-through">{op.precio?.toFixed(2)} €</div>
+                      )}
                     </div>
                   </div>
+                  {mostrarPrecioSocio && !esSocio && tienePrecioSocio(op) && Number(op.precio_socio) < op.precio && (
+                    <div className="text-xs font-semibold text-green-700 mt-1">Socios: {Number(op.precio_socio).toFixed(2)} €</div>
+                  )}
                   {op.descripcion && (
                     <div className="text-sm text-slate-600 mt-1">{op.descripcion}</div>
                   )}

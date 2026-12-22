@@ -4,6 +4,7 @@ import { Loader2, CheckCircle2, Users, AlertCircle, ShieldCheck, Upload, Tag, Be
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import PaymentOptionsSelector from "./PaymentOptionsSelector";
+import SocioVerificacionBox from "./SocioVerificacionBox";
 import usePublicFormTracker from "./usePublicFormTracker";
 import { guardarConsentimiento } from "@/lib/guardarConsentimiento";
 
@@ -59,6 +60,20 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
   const opciones = pago?.opciones || [];
   const [opcionId, setOpcionId] = useState(opciones[0]?.id || "");
   const [cantidad, setCantidad] = useState(1);
+
+  // Ventajas de socio
+  const sociosCfg = limites?.socios || {};
+  const sociosActivo = !!sociosCfg.activo;
+  const [socioToken, setSocioToken] = useState("");
+  const [socioNombre, setSocioNombre] = useState("");
+  const esSocio = sociosActivo && !!socioToken;
+  const aperturaGeneral = sociosActivo && sociosCfg.apertura_general ? new Date(sociosCfg.apertura_general) : null;
+  const soloSocios = !!aperturaGeneral && aperturaGeneral.getTime() > Date.now() && !esSocio;
+  const precioDe = (op) => {
+    if (!op) return 0;
+    const ps = op.precio_socio;
+    return esSocio && ps !== null && ps !== undefined && ps !== "" && Number(ps) >= 0 ? Number(ps) : op.precio;
+  };
 
   useEffect(() => {
     if (paymentSuccess) setSuccess(true);
@@ -117,7 +132,7 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
   const todoCompleto = plazasGlobalAgotadas || todasCategoriasAgotadas;
 
   const opcionElegida = opciones.find((o) => o.id === opcionId) || opciones[0];
-  const importeBase = opcionElegida ? Number((opcionElegida.precio * cantidad).toFixed(2)) : 0;
+  const importeBase = opcionElegida ? Number((precioDe(opcionElegida) * cantidad).toFixed(2)) : 0;
   const importeTotal = cuponValidado ? cuponValidado.importe_final : importeBase;
 
   const update = (id, v) => {
@@ -311,6 +326,7 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
           opcion_id: opcionElegida.id,
           cantidad,
           cupon_codigo: cuponValidado ? cuponCodigo : "",
+          socio_token: socioToken,
           honeypot,
           user_agent: navigator.userAgent,
           referrer: document.referrer || "directo",
@@ -329,6 +345,11 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
         }
         throw new Error("No se pudo iniciar el pago");
       }
+      if (soloSocios) {
+        toast.error("De momento la inscripción es solo para socios.");
+        setSubmitting(false);
+        return;
+      }
 
       // Envío con reintento automático (hasta 3 intentos) para sobrevivir a
       // fallos de red transitorios. Así una inscripción válida no se pierde
@@ -342,6 +363,7 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
         telefono,
         datos: values,
         archivos: archivosArr,
+        socio_token: socioToken,
         honeypot,
         user_agent: navigator.userAgent,
         referrer: document.referrer || "directo",
@@ -356,6 +378,13 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
           lastErr = null;
           break;
         } catch (e) {
+          // Rechazo por reglas de socio: no reintentar ni dar por hecha la inscripción
+          const rd = e?.response?.data;
+          if (rd?.solo_socios || rd?.plazas_socios) {
+            toast.error(rd.error);
+            setSubmitting(false);
+            return;
+          }
           lastErr = e;
           if (intento < 3) await new Promise((r) => setTimeout(r, intento * 1200));
         }
@@ -391,6 +420,11 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
       setSuccess(true);
     } catch (err) {
       console.error(err);
+      const rd = err?.response?.data;
+      if (rd?.solo_socios || rd?.plazas_socios) {
+        toast.error(rd.error);
+        return;
+      }
       const msg = err?.message || "Hubo un problema. Inténtalo de nuevo en unos segundos.";
       // RED DE SEGURIDAD DEFINITIVA: el formulario estaba validado y completo pero
       // el envío falló tras los reintentos. Marcamos "envío fallido" y el backend
@@ -789,9 +823,29 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
             })}
           </div>
 
+          {sociosActivo && (
+            <div className="space-y-3">
+              {soloSocios && (
+                <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-200 text-amber-900 text-sm">
+                  🔒 <strong>Inscripción anticipada para socios.</strong> Se abre para todos el{" "}
+                  {aperturaGeneral.toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}.
+                </div>
+              )}
+              <SocioVerificacionBox
+                verificado={esSocio}
+                nombre={socioNombre}
+                texto={sociosCfg.texto}
+                color={color}
+                onVerified={(token, nombre) => { setSocioToken(token); setSocioNombre(nombre); setCuponValidado(null); }}
+              />
+            </div>
+          )}
+
           {pagoActivo && (
             <div className="pt-5 border-t-2 border-slate-100">
               <PaymentOptionsSelector
+                esSocio={esSocio}
+                mostrarPrecioSocio={sociosActivo}
                 opciones={opciones}
                 selectedId={opcionId}
                 cantidad={cantidad}
@@ -848,7 +902,7 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
 
           <button
             type="submit"
-            disabled={submitting || plazasAgotadas}
+            disabled={submitting || plazasAgotadas || soloSocios}
             className="w-full mt-4 px-8 py-4 rounded-2xl text-white font-bold text-lg shadow-xl hover:scale-[1.02] transition-transform disabled:opacity-60 disabled:cursor-wait"
             style={{
               background: `linear-gradient(135deg, ${color}, ${colorSec})`,

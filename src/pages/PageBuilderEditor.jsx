@@ -14,6 +14,7 @@ import EditorBloques from "@/components/page-builder/EditorBloques";
 import EditorBranding from "@/components/page-builder/EditorBranding";
 import EditorPanelGestion from "@/components/page-builder/EditorPanelGestion";
 import EditorPago from "@/components/page-builder/EditorPago";
+import EditorSocios from "@/components/page-builder/EditorSocios";
 import EditorAvanzado from "@/components/page-builder/EditorAvanzado";
 import CupoPorCategoriaEditor from "@/components/page-builder/CupoPorCategoriaEditor";
 import ShareDialog from "@/components/page-builder/ShareDialog";
@@ -531,6 +532,11 @@ export default function PageBuilderEditor() {
                   formulario={page.config?.formulario}
                   limites={page.config?.limites || {}}
                   onChange={(v) => updateConfig("limites", { ...(page.config?.limites || {}), ...v })}
+                />
+
+                <EditorSocios
+                  socios={page.config?.limites?.socios || {}}
+                  onChange={(v) => updateConfig("limites", { ...(page.config?.limites || {}), socios: v })}
                 />
 
                 <div className="pt-3 border-t border-slate-200">

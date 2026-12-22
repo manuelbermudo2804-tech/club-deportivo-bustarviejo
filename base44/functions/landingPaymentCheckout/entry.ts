@@ -1,6 +1,45 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import Stripe from 'npm:stripe@14.21.0';
 
+// ---- Ventajas de socio (mismo bloque en landingPublic) ----
+const shaHex = async (v) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(v))))).map((x) => x.toString(16).padStart(2, '0')).join('');
+async function socioDesdeToken(base44, token) {
+  if (!token || typeof token !== 'string' || token.length < 32) return null;
+  const row = (await base44.asServiceRole.entities.CampusMemberVerification.filter({ verification_token_hash: await shaHex(token) }))?.[0];
+  if (!row?.token_expires_at || new Date(row.token_expires_at).getTime() < Date.now()) return null;
+  const m = (await base44.asServiceRole.entities.ClubMember.filter({ id: row.member_id }))?.[0];
+  const today = new Date().toISOString().slice(0, 10);
+  if (!m || m.activo !== true || String(m.estado_pago || '').toLowerCase() !== 'pagado' || (m.fecha_vencimiento && m.fecha_vencimiento < today)) return null;
+  return m;
+}
+async function bloqueoSocios(base44, page, socio, cuenta) {
+  const lim = page?.config?.limites || {};
+  const cfg = lim.socios || {};
+  if (!cfg.activo || socio) return null;
+  if (cfg.apertura_general && new Date(cfg.apertura_general).getTime() > Date.now()) {
+    const f = new Date(cfg.apertura_general).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', dateStyle: 'long', timeStyle: 'short' });
+    return { status: 403, body: { error: `De momento la inscripción es solo para socios. Se abre para todos el ${f}.`, solo_socios: true } };
+  }
+  const max = parseInt(lim.plazas_maximas) || 0;
+  const reservadas = parseInt(cfg.plazas_reservadas) || 0;
+  if (max > 0 && reservadas > 0) {
+    const subs = ((await base44.asServiceRole.entities.LandingSubmission.filter({ landing_page_id: page.id }, '-created_date', 2000)) || []).filter(cuenta);
+    const sociosDentro = subs.filter((s) => s?.datos?.socio_del_club).length;
+    const manual = (parseInt(lim.plazas_reservadas_manual) || 0) + Object.values(lim.reservas_categoria || {}).reduce((a, n) => a + (parseInt(n) || 0), 0);
+    if (subs.length + manual + Math.max(0, reservadas - sociosDentro) >= max) {
+      return { status: 409, body: { error: 'Las plazas que quedan están reservadas para socios del club.', plazas_socios: true } };
+    }
+  }
+  return null;
+}
+const datosConSocio = (datos, socio) => {
+  const d = { ...(datos || {}) };
+  delete d.socio_del_club;
+  if (socio) d.socio_del_club = `Sí · ${socio.nombre_completo || ''}${socio.numero_socio ? ` (nº ${socio.numero_socio})` : ''}`;
+  return d;
+};
+// -----------------------------------------------------------
+
 // Crea una sesión de Stripe Checkout para una inscripción a una landing.
 // PÚBLICO (sin auth). Crea la submission en estado "pendiente_pago" y
 // devuelve la URL de Stripe para redirigir al usuario.
@@ -58,8 +97,21 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Opción de pago no válida' }, { status: 400 });
     }
 
+    // Ventajas de socio: inscripción anticipada, plazas reservadas y precio de socio
+    const socio = page?.config?.limites?.socios?.activo ? await socioDesdeToken(base44, body.socio_token) : null;
+    const bloqueo = await bloqueoSocios(base44, page, socio, (s) => {
+      if (s.estado === 'cancelado' || s.estado === 'lista_espera') return false;
+      if (s.pago_estado === 'pagado') return true;
+      return s.pago_estado === 'pendiente' && Date.now() - new Date(s.created_date).getTime() < 30 * 60 * 1000;
+    });
+    if (bloqueo) return Response.json(bloqueo.body, { status: bloqueo.status });
+    const precioSocio = opcion.precio_socio;
+    const precioUnitario = socio && precioSocio !== null && precioSocio !== undefined && precioSocio !== '' && Number(precioSocio) >= 0
+      ? Number(precioSocio) : opcion.precio;
+    const datosFinal = datosConSocio(datos, socio);
+
     const qty = Math.max(1, Math.min(parseInt(cantidad) || 1, opcion.permitir_cantidad ? (opcion.cantidad_max || 100) : 1));
-    let importeTotal = Number((opcion.precio * qty).toFixed(2));
+    let importeTotal = Number((precioUnitario * qty).toFixed(2));
 
     // Aplicar cupón si se ha enviado y es válido
     let descuento = 0;
@@ -87,7 +139,7 @@ Deno.serve(async (req) => {
         nombre: nombre || '',
         email: email || '',
         telefono: telefono || '',
-        datos: datos || {},
+        datos: datosFinal,
         archivos: archivos || [],
         estado: 'nuevo',
         user_agent: user_agent || '',
@@ -97,7 +149,7 @@ Deno.serve(async (req) => {
         utm_campaign: utm_campaign || '',
         pago_estado: 'pagado',
         pago_opcion_nombre: opcion.nombre,
-        pago_precio_unitario: opcion.precio,
+        pago_precio_unitario: precioUnitario,
         pago_cantidad: qty,
         pago_importe_total: 0,
         pago_descuento_codigo: cupon?.codigo || '',
@@ -158,7 +210,7 @@ Deno.serve(async (req) => {
       nombre: nombre || '',
       email: email || '',
       telefono: telefono || '',
-      datos: datos || {},
+      datos: datosFinal,
       archivos: archivos || [],
       estado: 'pendiente_pago',
       user_agent: user_agent || '',
@@ -168,7 +220,7 @@ Deno.serve(async (req) => {
       utm_campaign: utm_campaign || '',
       pago_estado: 'pendiente',
       pago_opcion_nombre: opcion.nombre,
-      pago_precio_unitario: opcion.precio,
+      pago_precio_unitario: precioUnitario,
       pago_cantidad: qty,
       pago_importe_total: importeTotal,
       pago_descuento_codigo: cupon?.codigo || '',
@@ -199,7 +251,7 @@ Deno.serve(async (req) => {
             name: opcion.nombre,
             description: opcion.descripcion || undefined,
           },
-          unit_amount: Math.round(opcion.precio * 100),
+          unit_amount: Math.round(precioUnitario * 100),
         },
         quantity: qty,
       }],
