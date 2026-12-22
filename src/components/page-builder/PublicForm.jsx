@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import PaymentOptionsSelector from "./PaymentOptionsSelector";
 import SocioVerificacionBox from "./SocioVerificacionBox";
+import SocioCompensaAviso from "./SocioCompensaAviso";
 import usePublicFormTracker from "./usePublicFormTracker";
 import { guardarConsentimiento } from "@/lib/guardarConsentimiento";
 
@@ -40,7 +41,7 @@ const getUTMs = () => {
 };
 
 // Formulario público brutal con campos dinámicos según la configuración.
-export default function PublicForm({ landingId, landingSlug, formulario, branding, limites, pago, cupones = [], listaEspera = null, plazasOcupadas = 0, plazasPorCategoria = null, paymentSuccess = false, isPreview = false }) {
+export default function PublicForm({ landingId, landingSlug, formulario, branding, limites, pago, cupones = [], listaEspera = null, plazasOcupadas = 0, plazasPorCategoria = null, cuotaSocio = null, paymentSuccess = false, isPreview = false }) {
   const [values, setValues] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(paymentSuccess);
@@ -830,6 +831,16 @@ export default function PublicForm({ landingId, landingSlug, formulario, brandin
                   🔒 <strong>Inscripción anticipada para socios.</strong> Se abre para todos el{" "}
                   {aperturaGeneral.toLocaleString("es-ES", { dateStyle: "long", timeStyle: "short" })}.
                 </div>
+              )}
+              {!esSocio && (
+                <SocioCompensaAviso
+                  opciones={pagoActivo ? opciones : []}
+                  opcionElegida={opcionElegida}
+                  cantidad={cantidad}
+                  cuotaSocio={cuotaSocio}
+                  soloSocios={soloSocios}
+                  color={color}
+                />
               )}
               <SocioVerificacionBox
                 verificado={esSocio}

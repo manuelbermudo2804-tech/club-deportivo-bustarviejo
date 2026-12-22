@@ -145,7 +145,14 @@ Deno.serve(async (req) => {
         plazas_por_categoria = conteo;
       }
 
-      return Response.json({ page, plazas_ocupadas, plazas_por_categoria });
+      // Cuota anual de socio, para decir en el formulario si compensa hacerse socio
+      let cuota_socio = null;
+      if (page?.config?.limites?.socios?.activo) {
+        const temporada = (await base44.asServiceRole.entities.SeasonConfig.filter({ activa: true }))?.[0];
+        cuota_socio = Number(temporada?.precio_socio) || 25;
+      }
+
+      return Response.json({ page, plazas_ocupadas, plazas_por_categoria, cuota_socio });
     }
 
     if (action === 'visit') {
