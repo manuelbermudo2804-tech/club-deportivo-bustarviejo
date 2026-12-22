@@ -2,15 +2,13 @@
   "name": "SanIsidroRegistration",
   "type": "object",
   "properties": {
+    "edicion": {
+      "type": "string",
+      "description": "A\u00f1o de San Isidro al que pertenece la inscripci\u00f3n"
+    },
     "modalidad": {
       "type": "string",
-      "enum": [
-        "F\u00fatbol Chapa - Ni\u00f1os/J\u00f3venes",
-        "F\u00fatbol Chapa - Adultos",
-        "3 para 3 (7-10 a\u00f1os)",
-        "3 para 3 (11-15 a\u00f1os)"
-      ],
-      "description": "Modalidad y categor\u00eda de inscripci\u00f3n"
+      "description": "Torneo al que se apunta (nombre configurado en San Isidro)"
     },
     "nombre_responsable": {
       "type": "string",
@@ -27,23 +25,23 @@
     },
     "jugador_nombre": {
       "type": "string",
-      "description": "Nombre y apellidos del jugador (para F\u00fatbol Chapa)"
+      "description": "Nombre y apellidos del jugador (torneos individuales)"
     },
     "nombre_equipo": {
       "type": "string",
-      "description": "Nombre del equipo (para 3 para 3)"
+      "description": "Nombre del equipo (torneos por equipos)"
     },
     "jugador_1": {
       "type": "string",
-      "description": "Nombre y apellidos del jugador 1 (para 3 para 3)"
+      "description": "Nombre y apellidos del jugador 1 (torneos por equipos)"
     },
     "jugador_2": {
       "type": "string",
-      "description": "Nombre y apellidos del jugador 2 (para 3 para 3)"
+      "description": "Nombre y apellidos del jugador 2 (torneos por equipos)"
     },
     "jugador_3": {
       "type": "string",
-      "description": "Nombre y apellidos del jugador 3 (para 3 para 3)"
+      "description": "Nombre y apellidos del jugador 3 (torneos por equipos)"
     },
     "notas": {
       "type": "string",

@@ -1,0 +1,98 @@
+{
+  "name": "SanIsidroConfig",
+  "type": "object",
+  "description": "Configuraci\u00f3n anual de San Isidro: torneos, plazas, fechas y cartel (un solo registro)",
+  "properties": {
+    "edicion": {
+      "type": "string",
+      "description": "A\u00f1o de la edici\u00f3n (ej: 2027). Separa las inscripciones de cada a\u00f1o"
+    },
+    "inscripcion_inicio": {
+      "type": "string",
+      "format": "date",
+      "description": "Primer d\u00eda en que se puede apuntar la gente"
+    },
+    "inscripcion_fin": {
+      "type": "string",
+      "format": "date",
+      "description": "\u00daltimo d\u00eda para apuntarse"
+    },
+    "fecha_evento_texto": {
+      "type": "string",
+      "description": "Fecha del evento tal como se muestra en el cartel (ej: 15 de mayo)"
+    },
+    "lugar": {
+      "type": "string",
+      "default": "Bustarviejo"
+    },
+    "modalidades": {
+      "type": "array",
+      "description": "Torneos a los que la gente se puede apuntar",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "tipo": {
+            "type": "string",
+            "enum": [
+              "individual",
+              "equipo"
+            ]
+          },
+          "capacidad": {
+            "type": "number"
+          },
+          "activa": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      }
+    },
+    "programa": {
+      "type": "array",
+      "description": "Bloques del programa del d\u00eda que se muestran en el cartel",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "detalle": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "mensaje_final": {
+      "type": "string",
+      "description": "Frase para animar a la gente al final del cartel"
+    }
+  },
+  "required": [
+    "edicion"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
