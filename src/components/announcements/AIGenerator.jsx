@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Wand2, Send, Loader2 } from "lucide-react";
 import { format } from "date-fns";
+import BoletinSociosExternos from "@/components/announcements/BoletinSociosExternos";
 
 function getMonthRange(year, monthIndex) {
   const start = new Date(year, monthIndex, 1);
@@ -293,6 +294,8 @@ export default function AIGenerator() {
             <Textarea rows={12} value={cuerpo} onChange={(e) => setCuerpo(e.target.value)} />
           </div>
         </div>
+
+        <BoletinSociosExternos titulo={titulo} cuerpo={cuerpo} />
 
         <div className="flex justify-end">
           <Button onClick={handleCreate} className="gap-2" disabled={!cuerpo}>
