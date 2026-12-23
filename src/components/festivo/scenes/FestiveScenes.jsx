@@ -1,56 +1,24 @@
 import React from "react";
-import SantaTrineo from "./SantaTrineo";
-import BrujaEscoba from "./BrujaEscoba";
 
-const ESTELA = ["✨", "⭐", "✨", "·"];
-const GLOBOS = ["🎈", "🎭", "🎉", "🪅"];
-
-function Volador({ children, top, duracion, retraso = "0s", estela }) {
-  return (
-    <div className="festive-fly absolute left-0 flex items-center" style={{ top, animationDuration: duracion, animationDelay: retraso }}>
-      {estela && (
-        <div className="flex gap-2 mr-1">
-          {ESTELA.map((s, i) => <span key={i} className="festive-twinkle text-amber-300 text-sm" style={{ animationDelay: `${i * 0.25}s` }}>{s}</span>)}
-        </div>
-      )}
-      <div className="festive-bob drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)]">{children}</div>
-    </div>
-  );
-}
-
-function Arana({ left, retraso }) {
-  return (
-    <div className="festive-spider absolute top-14 lg:top-0 flex flex-col items-center" style={{ left, animationDelay: retraso }}>
-      <div className="w-px flex-1 bg-slate-400/70" />
-      <span className="text-2xl lg:text-3xl -mt-1">🕷️</span>
-    </div>
-  );
-}
-
-// Escenas animadas que cruzan la pantalla según el tema festivo activo.
+// Sustituye las escenas caricaturescas por una atmósfera ambiental muy ligera.
 export default function FestiveScenes({ clave }) {
+  const tone = {
+    navidad: "rgba(231, 207, 151, .12)",
+    reyes: "rgba(238, 204, 139, .12)",
+    halloween: "rgba(226, 151, 92, .1)",
+    carnaval: "rgba(238, 199, 132, .1)",
+  }[clave] || "rgba(255,255,255,.08)";
+
   return (
-    <div className="festive-particles fixed inset-0 z-[44] pointer-events-none overflow-hidden" aria-hidden="true">
-      {clave === "navidad" && (
-        <Volador top="30vh" duracion="34s" retraso="2s" estela><SantaTrineo className="w-36 lg:w-60" /></Volador>
-      )}
-      {clave === "halloween" && (
-        <>
-          <Volador top="42vh" duracion="32s" retraso="7s"><BrujaEscoba className="w-32 lg:w-44" /></Volador>
-          <Arana left="88%" retraso="2s" />
-        </>
-      )}
-      {clave === "reyes" && (
-        <div className="festive-comet festive-comet-reyes absolute left-0 top-0 flex items-center">
-          <div className="w-32 lg:w-48 h-1 rounded-full bg-gradient-to-r from-transparent via-amber-200/70 to-amber-100" />
-          <span className="text-3xl lg:text-4xl drop-shadow-[0_0_12px_rgba(251,191,36,0.9)]">🌟</span>
-        </div>
-      )}
-      {clave === "carnaval" && GLOBOS.map((g, i) => (
-        <span key={i} className="festive-rise absolute text-4xl lg:text-5xl" style={{ left: `${12 + i * 24}%`, animationDelay: `${i * 3.5}s`, animationDuration: `${19 + (i % 2) * 3}s` }}>
-          <span className="festive-bob inline-block">{g}</span>
-        </span>
-      ))}
+    <div className="festive-atmosphere fixed inset-0 z-[24] overflow-hidden pointer-events-none" aria-hidden="true">
+      <div
+        className="absolute -top-40 right-[8%] h-80 w-80 rounded-full blur-3xl"
+        style={{ background: tone }}
+      />
+      <div
+        className="absolute bottom-[12%] -left-40 h-72 w-72 rounded-full blur-3xl"
+        style={{ background: tone, opacity: .65 }}
+      />
     </div>
   );
 }
