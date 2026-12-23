@@ -69,6 +69,12 @@ Deno.serve(async (req) => {
     };
     // Novedades: trae lo más reciente y cuenta lo posterior a `since` en código.
     const countNew = (entityName, extra = {}) => () => safeFetch(entityName, extra, countNewerThanSince);
+    // Los pagos ya cobrados se muestran en "Pagos recientes", no también como novedad.
+    const countNewUnpaidPayments = () => safeFetch(
+      'Payment',
+      { is_deleted: { $ne: true } },
+      (rows) => countNewerThanSince(rows.filter((p) => p.estado !== 'Pagado'))
+    );
     // Pendientes acumulados por estado: el filtro por estado sí es fiable.
     const countAll = (entityName, query = {}) => () => safeFetch(entityName, query);
 
@@ -98,7 +104,7 @@ Deno.serve(async (req) => {
       nuevasReservasMercadillo,
     ] = await runInBatches([
       countNew('Player'),
-      countNew('Payment', { is_deleted: { $ne: true } }),
+      countNewUnpaidPayments,
       countNew('AccessRequest'),
       countNew('ClubMember'),
       countNew('ClothingOrder'),
