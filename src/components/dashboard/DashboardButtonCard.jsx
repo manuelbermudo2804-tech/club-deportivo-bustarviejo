@@ -16,11 +16,11 @@ export default function DashboardButtonCard({ item, isExternal, extraBadge, puls
         <div className={`absolute top-0 left-0 w-20 h-20 lg:w-24 lg:h-24 bg-gradient-to-br ${item.gradient} opacity-15 blur-xl transition-opacity duration-300 group-hover:opacity-40`}></div>
         
         {/* Móvil: compacto y refinado */}
-        <div className="relative z-10 p-2.5 flex flex-col items-center justify-center min-h-[100px] lg:hidden">
-          <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-1.5 shadow-md ring-1 ring-white/10`}>
-            <item.icon className="w-[18px] h-[18px] text-white drop-shadow-sm" />
+        <div className="relative z-10 p-1.5 flex flex-col items-center justify-center min-h-[76px] sm:min-h-[88px] lg:hidden">
+          <div className={`w-7 h-7 sm:w-9 sm:h-9 rounded-md sm:rounded-lg bg-gradient-to-br ${item.gradient} flex items-center justify-center mb-1 sm:mb-1.5 shadow-md ring-1 ring-white/10`}>
+            <item.icon className="w-4 h-4 sm:w-[18px] sm:h-[18px] text-white drop-shadow-sm" />
           </div>
-          <h3 className="text-white font-semibold text-center text-[12px] leading-tight">{item.title}</h3>
+          <h3 className="text-white font-semibold text-center text-[10px] sm:text-[12px] leading-tight">{item.title}</h3>
           {pulse && (
             <span className="bg-orange-500 text-white text-[8px] font-extrabold px-1.5 py-0.5 rounded-full shadow-md mt-1 animate-bounce">
               👈 ¡EMPIEZA AQUÍ!
