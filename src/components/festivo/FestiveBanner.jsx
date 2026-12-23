@@ -2,49 +2,50 @@ import React, { useState } from "react";
 import { X } from "lucide-react";
 import FestiveDecor from "./FestiveDecor";
 
-// Banner principal festivo: gran tarjeta con degradado, brillos, decoración y emoji animado.
+// Banner festivo sobrio, con identidad del club y sin ilustraciones caricaturescas.
 export default function FestiveBanner({ clave, tema, mensaje, prueba }) {
   const key = `festivo_cerrado_${clave}_${new Date().toDateString()}`;
-  // En modo prueba siempre se muestra, aunque se hubiera cerrado antes
   const [cerrado, setCerrado] = useState(() => !prueba && sessionStorage.getItem(key) === "1");
   if (cerrado) return null;
 
   return (
-    <div className="px-3 lg:px-6 pt-3 lg:pt-5">
-      <div className={`festive-enter relative overflow-hidden rounded-3xl bg-gradient-to-br ${tema.fondo} shadow-2xl ring-1 ring-white/10`}>
-        <div className={`absolute -top-24 -left-16 w-72 h-72 rounded-full blur-3xl ${tema.glow1}`} />
-        <div className={`absolute -bottom-24 right-10 w-80 h-80 rounded-full blur-3xl ${tema.glow2}`} />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.08)_1px,transparent_0)] [background-size:22px_22px]" />
+    <div className="px-3 pt-3 lg:px-6 lg:pt-5">
+      <section className={`festive-enter relative isolate overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br ${tema.fondo} shadow-lg`}>
+        <div className="absolute inset-0 bg-[linear-gradient(115deg,rgba(255,255,255,.055),transparent_42%,rgba(255,255,255,.025))]" />
         <FestiveDecor clave={clave} />
 
-        <div className={`relative flex items-center gap-3 lg:gap-6 px-5 py-4 lg:px-10 lg:py-7 ${clave === "halloween" ? "py-4 lg:py-7" : ""}`}>
-          <div className="flex-1 min-w-0">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur text-[10px] lg:text-xs font-bold uppercase tracking-[0.2em] text-white/90 ring-1 ring-white/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-white festive-twinkle" />
-              CD Bustarviejo · {tema.badge}
-            </span>
-            <h2 className={`mt-2 text-2xl lg:text-4xl font-black tracking-tight bg-gradient-to-r ${tema.tituloGradiente} bg-clip-text text-transparent drop-shadow`}>
+        <div className="relative flex min-h-[148px] items-center px-5 py-6 pr-14 sm:min-h-[164px] sm:px-7 lg:px-10 lg:py-8">
+          <div className="relative z-10 max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/65 sm:text-[11px]">
+              <span className="h-px w-6 bg-amber-300/80" />
+              CD Bustarviejo
+              <span className="text-white/35">/</span>
+              {tema.badge}
+            </div>
+            <h2 className={`mt-3 bg-gradient-to-r ${tema.tituloGradiente} bg-clip-text text-2xl font-semibold tracking-tight text-transparent sm:text-3xl lg:text-4xl`}>
               {tema.titulo}
             </h2>
-            <p className="mt-1.5 text-sm lg:text-base text-white/85 max-w-2xl leading-snug">{mensaje}</p>
-            {prueba && <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/20 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white/80">👁 Vista previa · solo este dispositivo</span>}
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-white/78 sm:text-base">{mensaje}</p>
+            {prueba && (
+              <span className="mt-3 inline-flex rounded-full border border-white/15 bg-black/10 px-2.5 py-1 text-[10px] font-medium tracking-wide text-white/70">
+                Vista previa · solo este dispositivo
+              </span>
+            )}
           </div>
-
-          <div className="relative shrink-0 hidden sm:flex items-center justify-center w-24 h-24 lg:w-32 lg:h-32">
-            <div className="absolute inset-0 rounded-full bg-white/10 ring-1 ring-white/20 festive-pulse-ring" />
-            <div className="absolute inset-4 rounded-full bg-white/5 ring-1 ring-white/10" />
-            <span className="festive-float text-5xl lg:text-7xl drop-shadow-[0_10px_25px_rgba(0,0,0,0.45)]">{tema.emoji}</span>
+          <div className="absolute bottom-5 right-5 hidden h-16 w-16 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] sm:flex lg:bottom-7 lg:right-8 lg:h-20 lg:w-20">
+            <span className="text-3xl font-light text-amber-100/85 lg:text-4xl" aria-hidden="true">{tema.emoji}</span>
           </div>
         </div>
 
         <button
+          type="button"
           onClick={() => { if (!prueba) sessionStorage.setItem(key, "1"); setCerrado(true); }}
-          className="absolute top-3 right-3 p-1.5 rounded-full bg-black/25 hover:bg-black/40 text-white/80 hover:text-white backdrop-blur min-h-0 min-w-0"
-          aria-label="Cerrar"
+          className="absolute right-3 top-3 z-20 rounded-full p-2 text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+          aria-label="Cerrar decoración festiva"
         >
-          <X className="w-4 h-4" />
+          <X className="h-4 w-4" />
         </button>
-      </div>
+      </section>
     </div>
   );
 }
