@@ -732,23 +732,7 @@ export default function Home() {
           />
         )}
 
-        {/* Enlace al Monitor de Créditos */}
-        {isAdmin && (
-          <Link to={createPageUrl("CreditUsage")}>
-            <div className="bg-slate-800 border-2 border-slate-700 rounded-2xl p-3 flex items-center justify-between hover:border-yellow-500/50 transition-colors">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-yellow-500/20 flex items-center justify-center">
-                  <Zap className="w-5 h-5 text-yellow-400" />
-                </div>
-                <div>
-                  <p className="text-white font-bold text-sm">Monitor de Créditos</p>
-                  <p className="text-slate-400 text-xs">Ver consumo real detallado</p>
-                </div>
-              </div>
-              <span className="text-slate-500 text-lg">→</span>
-            </div>
-          </Link>
-        )}
+        {/* Monitor de Créditos retirado: no aporta información operativa útil al panel. */}
 
         {/* Alerta de Jugadores Duplicados - Solo Admin */}
         {isAdmin && <DuplicatePlayersAlert />}
@@ -789,6 +773,23 @@ export default function Home() {
           </Link>
         )}
 
+        {/* Cabecera del espacio de gestión */}
+        {isAdmin && (
+          <div className="relative overflow-hidden rounded-2xl border border-orange-400/20 bg-gradient-to-r from-[#202a35] via-[#17212b] to-[#202a35] px-4 py-4 shadow-lg sm:px-5">
+            <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-500/10 blur-3xl" />
+            <div className="relative flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[.22em] text-orange-300/80">CD Bustarviejo · Administración</p>
+                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">Centro de gestión</h2>
+                <p className="mt-1 text-xs text-slate-400 sm:text-sm">Personas, finanzas, actividad deportiva y comunicación del club.</p>
+              </div>
+              <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-xl border border-orange-300/20 bg-orange-400/10 text-orange-300">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Botón personalizar dashboard - Solo Admin */}
         {isAdmin && (
           <div className="flex justify-end">
@@ -819,13 +820,22 @@ export default function Home() {
           </div>
         )}
 
-        {/* MOSTRAR TODOS LOS BOTONES SELECCIONADOS EN GRID SIMPLE */}
+        {/* Accesos principales de administración */}
         {isAdmin && (
-          <div className="grid grid-cols-3 gap-2 lg:gap-3">
+          <section className="space-y-3">
+            <div className="flex items-end justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold text-white sm:text-base">Accesos de gestión</h2>
+                <p className="text-[11px] text-slate-400 sm:text-xs">Tus herramientas habituales, ordenadas para encontrarlas rápido.</p>
+              </div>
+              <span className="shrink-0 rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[10px] font-semibold text-slate-400">{menuItems.length} accesos</span>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {menuItems.map((item, idx) => (
               <DashboardButtonCard key={idx} item={item} isExternal={typeof item.url === 'string' && item.url.startsWith('http')} />
             ))}
-          </div>
+            </div>
+          </section>
         )}
 
         {/* No admin: grid simple */}
