@@ -725,14 +725,21 @@ Deno.serve(async (req) => {
       }
     };
 
-    // Run SEQUENTIALLY with pauses between categories to avoid RFFM rate limiting
-    for (let i = 0; i < activeConfigs.length; i++) {
-      if (i > 0) {
-        const pauseMs = 500;
-        console.log(`[rffmScheduleMonitor] Pausing ${pauseMs/1000}s before category ${i+1}/${activeConfigs.length}...`);
-        await new Promise(r => setTimeout(r, pauseMs));
-      }
-      await processCategory(activeConfigs[i]);
+    // Process small concurrent batches. The old fully sequential loop took >2 minutes
+    // for 9 categories and could exceed the Deno Deploy request window.
+    const batchSize = 3;
+    for (let i = 0; i < activeConfigs.length; i += batchSize) {
+      const batch = activeConfigs.slice(i, i + batchSize);
+      console.log(`[rffmScheduleMonitor] Starting batch ${Math.floor(i / batchSize) + 1}/${Math.ceil(activeConfigs.length / batchSize)} (${batch.map(c => c.categoria).join(', ')})`);
+      const startedAt = Date.now();
+      const results = await Promise.allSettled(batch.map(config => processCategory(config)));
+      results.forEach((result, index) => {
+        if (result.status === 'rejected') {
+          errors.push({ categoria: batch[index].categoria, error: result.reason?.message || String(result.reason) });
+          console.error(`[rffmScheduleMonitor] Category failed: ${batch[index].categoria}`, result.reason);
+        }
+      });
+      console.log(`[rffmScheduleMonitor] Batch completed in ${Math.round((Date.now() - startedAt) / 1000)}s`);
     }
 
     return Response.json({
