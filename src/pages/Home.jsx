@@ -775,7 +775,7 @@ export default function Home() {
 
         {/* Cabecera del espacio de gestión */}
         {isAdmin && (
-          <div className="relative overflow-hidden rounded-xl border border-orange-400/20 bg-gradient-to-r from-[#202a35] via-[#17212b] to-[#202a35] px-3 py-2.5 shadow-md sm:rounded-2xl sm:px-5 sm:py-4">
+          <div className="hidden sm:block relative overflow-hidden rounded-xl border border-orange-400/20 bg-gradient-to-r from-[#202a35] via-[#17212b] to-[#202a35] px-3 py-2.5 shadow-md sm:rounded-2xl sm:px-5 sm:py-4">
             <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-500/10 blur-3xl" />
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <div>
