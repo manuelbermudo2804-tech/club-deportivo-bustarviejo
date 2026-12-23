@@ -26,7 +26,6 @@ import { lazy, Suspense } from 'react';
 
 // Páginas cargadas bajo demanda: solo se descarga la pantalla que se abre
 const MinorPreview = lazy(() => import('@/pages/MinorPreview'));
-const CreditUsage = lazy(() => import('@/pages/CreditUsage'));
 const PushBadgeTest = lazy(() => import('@/pages/PushBadgeTest'));
 const PushStats = lazy(() => import('@/pages/PushStats'));
 const FamilyPresentation = lazy(() => import('@/pages/FamilyPresentation'));
@@ -285,7 +284,6 @@ const AuthenticatedApp = () => {
         />
       ))}
       <Route path="/MinorPreview" element={<LayoutWrapper currentPageName="MinorPreview"><MinorPreview /></LayoutWrapper>} />
-      <Route path="/CreditUsage" element={<LayoutWrapper currentPageName="CreditUsage"><CreditUsage /></LayoutWrapper>} />
       <Route path="/PushBadgeTest" element={<LayoutWrapper currentPageName="PushBadgeTest"><PushBadgeTest /></LayoutWrapper>} />
       <Route path="/PushStats" element={<LayoutWrapper currentPageName="PushStats"><PushStats /></LayoutWrapper>} />
       <Route path="/SocialHub" element={<LayoutWrapper currentPageName="SocialHub"><SocialHub /></LayoutWrapper>} />
