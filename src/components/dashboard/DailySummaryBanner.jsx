@@ -24,16 +24,38 @@ const LS_KEY = "admin_daily_summary_last_visit";
 export default function DailySummaryBanner() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [refreshedAt, setRefreshedAt] = useState(null);
+
+  const loadSummary = async (background = false) => {
+    if (background) setRefreshing(true);
+    else setLoading(true);
+    try {
+      // Actualizar conserva la fecha de corte y no reinicia las novedades.
+      const since = localStorage.getItem(LS_KEY) || new Date(Date.now() - 86400000).toISOString();
+      const res = await base44.functions.invoke("dailySummary", { since });
+      setData(res.data || null);
+      setRefreshedAt(new Date());
+    } catch (e) {
+      // Si falla una actualización, conservamos el último resumen visible.
+      if (!data) setData(null);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
       try {
-        // Última visita guardada (o 24h atrás la primera vez)
         const since = localStorage.getItem(LS_KEY) || new Date(Date.now() - 86400000).toISOString();
         const res = await base44.functions.invoke("dailySummary", { since });
-        if (!cancelled) setData(res.data);
+        if (!cancelled) {
+          setData(res.data || null);
+          setRefreshedAt(new Date());
+        }
       } catch (e) {
         if (!cancelled) setData(null);
       } finally {
@@ -41,7 +63,9 @@ export default function DailySummaryBanner() {
       }
     };
     load();
-    return () => { cancelled = true; };
+    // Se refresca cada minuto sin modificar la fecha de corte.
+    const interval = setInterval(load, 60000);
+    return () => { cancelled = true; clearInterval(interval); };
   }, []);
 
   // Solo abrir/cerrar el desplegable. NO marca "visto" — así visitar una novedad
@@ -125,13 +149,26 @@ export default function DailySummaryBanner() {
           {data.novedades?.length > 0 && (
             <Section title="🆕 Novedades desde tu última visita" items={data.novedades} accent="indigo" />
           )}
-          <button
-            onClick={handleMarkAllSeen}
-            className="w-full flex items-center justify-center gap-2 bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold rounded-lg py-2 transition-colors"
-          >
-            <Check className="w-4 h-4" />
-            Marcar todo como visto
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => loadSummary(true)}
+              disabled={refreshing}
+              className="flex-1 flex items-center justify-center gap-2 bg-slate-700/60 hover:bg-slate-700 disabled:opacity-60 text-slate-300 hover:text-white text-xs font-semibold rounded-lg py-2 transition-colors"
+            >
+              <RefreshCw className={refreshing ? "w-3.5 h-3.5 animate-spin" : "w-3.5 h-3.5"} />
+              {refreshing ? "Actualizando…" : "Actualizar ahora"}
+            </button>
+            <button
+              onClick={handleMarkAllSeen}
+              className="flex-1 flex items-center justify-center gap-2 bg-slate-700/60 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold rounded-lg py-2 transition-colors"
+            >
+              <Check className="w-4 h-4" />
+              Marcar visto
+            </button>
+          </div>
+          {refreshedAt && (
+            <p className="text-[10px] text-slate-500 text-right">Actualizado a las {refreshedAt.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}</p>
+          )}
         </div>
       )}
       {expanded && nada && (
