@@ -775,13 +775,13 @@ export default function Home() {
 
         {/* Cabecera del espacio de gestión */}
         {isAdmin && (
-          <div className="relative overflow-hidden rounded-2xl border border-orange-400/20 bg-gradient-to-r from-[#202a35] via-[#17212b] to-[#202a35] px-4 py-4 shadow-lg sm:px-5">
+          <div className="relative overflow-hidden rounded-xl border border-orange-400/20 bg-gradient-to-r from-[#202a35] via-[#17212b] to-[#202a35] px-3 py-2.5 shadow-md sm:rounded-2xl sm:px-5 sm:py-4">
             <div className="pointer-events-none absolute -right-8 -top-12 h-36 w-36 rounded-full bg-orange-500/10 blur-3xl" />
             <div className="relative flex flex-wrap items-center justify-between gap-3">
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[.22em] text-orange-300/80">CD Bustarviejo · Administración</p>
-                <h2 className="mt-1 text-lg font-extrabold tracking-tight text-white sm:text-xl">Centro de gestión</h2>
-                <p className="mt-1 text-xs text-slate-400 sm:text-sm">Personas, finanzas, actividad deportiva y comunicación del club.</p>
+                <p className="hidden text-[10px] font-bold uppercase tracking-[.22em] text-orange-300/80 sm:block">CD Bustarviejo · Administración</p>
+                <h2 className="text-sm font-extrabold tracking-tight text-white sm:mt-1 sm:text-xl">Administración</h2>
+                <p className="hidden mt-1 text-xs text-slate-400 sm:block sm:text-sm">Personas, finanzas, actividad deportiva y comunicación del club.</p>
               </div>
               <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-xl border border-orange-300/20 bg-orange-400/10 text-orange-300">
                 <ShieldCheck className="h-5 w-5" />
@@ -822,15 +822,15 @@ export default function Home() {
 
         {/* Accesos principales de administración */}
         {isAdmin && (
-          <section className="space-y-3">
-            <div className="flex items-end justify-between gap-3">
+          <section className="space-y-2 sm:space-y-3">
+            <div className="hidden items-end justify-between gap-3 sm:flex">
               <div>
                 <h2 className="text-sm font-bold text-white sm:text-base">Accesos de gestión</h2>
                 <p className="text-[11px] text-slate-400 sm:text-xs">Tus herramientas habituales, ordenadas para encontrarlas rápido.</p>
               </div>
               <span className="shrink-0 rounded-full border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-[10px] font-semibold text-slate-400">{menuItems.length} accesos</span>
             </div>
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {menuItems.map((item, idx) => (
               <DashboardButtonCard key={idx} item={item} isExternal={typeof item.url === 'string' && item.url.startsWith('http')} />
             ))}
