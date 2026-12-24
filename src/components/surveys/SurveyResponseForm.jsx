@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Star, Loader2, CheckCircle2, Heart } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
@@ -36,7 +37,7 @@ export default function SurveyResponseForm({ survey, onClose }) {
     try {
       const formattedResponses = survey.preguntas.map((q, index) => ({
         pregunta: q.pregunta,
-        respuesta: String(responses[index] || "").trim()
+        respuesta: Array.isArray(responses[index]) ? responses[index].join(" · ") : String(responses[index] || "").trim()
       }));
 
       // El servidor vuelve a validar fechas, obligatoriedad y duplicados.
@@ -121,7 +122,13 @@ export default function SurveyResponseForm({ survey, onClose }) {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
           {survey.preguntas.map((q, index) => (
-            <div key={index} className="space-y-3 p-4 bg-slate-50 rounded-lg">
+            <React.Fragment key={index}>
+            {q.seccion && (index === 0 || survey.preguntas[index - 1]?.seccion !== q.seccion) && (
+              <div className="pt-3 border-b-2 border-orange-200 pb-2">
+                <h3 className="text-lg font-bold text-slate-900">{q.seccion}</h3>
+              </div>
+            )}
+            <div className="space-y-3 p-4 bg-slate-50 rounded-lg">
               <Label className="text-base font-semibold">
                 {index + 1}. {q.pregunta}
                 {q.obligatoria && <span className="text-red-500 ml-1">*</span>}
@@ -152,6 +159,26 @@ export default function SurveyResponseForm({ survey, onClose }) {
                 </div>
               )}
 
+              {q.tipo_respuesta === "multiselect" && q.opciones && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {q.opciones.map((opcion, i) => {
+                    const selected = Array.isArray(responses[index]) ? responses[index] : [];
+                    return (
+                      <label key={i} className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 cursor-pointer">
+                        <Checkbox
+                          checked={selected.includes(opcion)}
+                          onCheckedChange={(checked) => setResponses({
+                            ...responses,
+                            [index]: checked ? [...selected, opcion] : selected.filter((item) => item !== opcion)
+                          })}
+                        />
+                        <span className="text-sm">{opcion}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
+
               {q.tipo_respuesta === "multiple" && q.opciones && (
                 <RadioGroup
                   value={responses[index] || ""}
@@ -167,6 +194,7 @@ export default function SurveyResponseForm({ survey, onClose }) {
                 </RadioGroup>
               )}
             </div>
+            </React.Fragment>
           ))}
 
           <div className="flex gap-3 pt-4 border-t">
