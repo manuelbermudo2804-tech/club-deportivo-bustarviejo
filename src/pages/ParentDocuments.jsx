@@ -104,25 +104,60 @@ export default function ParentDocuments() {
 
       <MisFirmadosBloque />
 
-      <Tabs value={filterType} onValueChange={setFilterType}>
-        <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-2xl bg-white p-2 shadow-sm">
-          <TabsTrigger value="all">
-            Todos
-          </TabsTrigger>
-          <TabsTrigger value="Estatutos">
-            <Book className="w-4 h-4 mr-1" /> Estatutos
-          </TabsTrigger>
-          <TabsTrigger value="Reglamentación">
-            <ScrollText className="w-4 h-4 mr-1" /> Reglamentación
-          </TabsTrigger>
-          <TabsTrigger value="Normativa Federación">
-            <FileCheck className="w-4 h-4 mr-1" /> Federación
-          </TabsTrigger>
-          <TabsTrigger value="Información General">
-            <Info className="w-4 h-4 mr-1" /> Información
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <section className="space-y-3">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">Biblioteca de documentos</h2>
+            <p className="text-sm text-slate-500">Selecciona una categoría para consultar sus documentos.</p>
+          </div>
+          <span className="text-xs font-medium text-slate-500">{relevantDocuments.length} documentos disponibles</span>
+        </div>
+
+        <Tabs value={filterType} onValueChange={setFilterType}>
+          <TabsList className="grid h-auto w-full grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-100/80 p-2 shadow-sm sm:grid-cols-3 lg:grid-cols-5">
+            <TabsTrigger
+              value="all"
+              className="min-h-12 justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-600 transition-all data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              <FileText className="h-4 w-4 shrink-0" />
+              <span>Todos</span>
+              <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs data-[state=active]:bg-white/20">{relevantDocuments.length}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="Estatutos"
+              className="min-h-12 justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-600 transition-all data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              <Book className="h-4 w-4 shrink-0" />
+              <span>Estatutos</span>
+              <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs">{relevantDocuments.filter(d => d.tipo === "Estatutos").length}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="Reglamentación"
+              className="min-h-12 justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-600 transition-all data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              <ScrollText className="h-4 w-4 shrink-0" />
+              <span>Reglamentación</span>
+              <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs">{relevantDocuments.filter(d => d.tipo === "Reglamentación").length}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="Normativa Federación"
+              className="min-h-12 justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-600 transition-all data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              <FileCheck className="h-4 w-4 shrink-0" />
+              <span>Federación</span>
+              <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs">{relevantDocuments.filter(d => d.tipo === "Normativa Federación").length}</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="Información General"
+              className="min-h-12 justify-center gap-2 rounded-xl px-2 py-3 text-sm font-semibold text-slate-600 transition-all data-[state=active]:bg-orange-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+            >
+              <Info className="h-4 w-4 shrink-0" />
+              <span>Información</span>
+              <span className="rounded-full bg-black/5 px-2 py-0.5 text-xs">{relevantDocuments.filter(d => d.tipo === "Información General").length}</span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </section>
 
       {isLoading ? (
         <div className="text-center py-12">
