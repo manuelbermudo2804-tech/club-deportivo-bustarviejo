@@ -213,20 +213,25 @@ export default function SurveyForm({ survey, onSubmit, onCancel, isSubmitting })
               </div>
               
               {currentSurvey.preguntas.map((q, index) => (
-                <div key={index} className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-                  <div className="flex-1">
-                    <p className="break-words font-semibold text-slate-900">{index + 1}. {q.pregunta}</p>
-                    <p className="mt-1 text-xs font-medium text-slate-500">Tipo de respuesta: {q.tipo_respuesta}{q.obligatoria ? " · Obligatoria" : ""}</p>
+                <React.Fragment key={index}>
+                  {q.seccion && (index === 0 || currentSurvey.preguntas[index - 1]?.seccion !== q.seccion) && (
+                    <h4 className="pt-3 border-b-2 border-orange-200 pb-2 font-bold text-slate-800">{q.seccion}</h4>
+                  )}
+                  <div className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+                    <div className="flex-1">
+                      <p className="break-words font-semibold text-slate-900">{index + 1}. {q.pregunta}</p>
+                      <p className="mt-1 text-xs font-medium text-slate-500">Tipo de respuesta: {q.tipo_respuesta === "multiselect" ? "Selección múltiple (varias respuestas)" : q.tipo_respuesta === "multiple" ? "Opción única" : q.tipo_respuesta === "rating" ? "Valoración (1-5)" : "Texto libre"}{q.obligatoria ? " · Obligatoria" : ""}</p>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => removeQuestion(index)}
+                    >
+                      <X className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => removeQuestion(index)}
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </div>
+                </React.Fragment>
               ))}
 
               <div className="space-y-3 rounded-xl border-2 border-dashed border-orange-200 bg-orange-50/40 p-3 sm:p-4">
