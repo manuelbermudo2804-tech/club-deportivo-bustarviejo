@@ -92,6 +92,12 @@ Deno.serve(async (req) => {
           (!Array.isArray(question.opciones) || !question.opciones.includes(answer))) {
         return json({ error: 'Una de las opciones seleccionadas no es válida' }, 400);
       }
+      if (question.tipo_respuesta === 'multiselect' && answer) {
+        const selectedOptions = answer.split(' · ');
+        if (!Array.isArray(question.opciones) || selectedOptions.some((option) => !question.opciones.includes(option)) || new Set(selectedOptions).size !== selectedOptions.length) {
+          return json({ error: 'Una de las opciones seleccionadas no es válida' }, 400);
+        }
+      }
       if (question.tipo_respuesta === 'texto' && answer.length > 5000) {
         return json({ error: 'Una respuesta de texto supera el límite permitido' }, 400);
       }
