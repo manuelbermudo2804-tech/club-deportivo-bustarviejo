@@ -1,12 +1,403 @@
 export const SURVEY_TEMPLATES = {
   "Satisfacción General": [
-    { pregunta: "¿Cómo valorarías tu experiencia global en el CD Bustarviejo?", tipo_respuesta: "rating", obligatoria: true },
-    { pregunta: "¿Te sientes parte de la comunidad del club?", tipo_respuesta: "rating", obligatoria: true },
-    { pregunta: "¿El club cumple las expectativas que tenías al incorporarte?", tipo_respuesta: "rating", obligatoria: true },
-    { pregunta: "¿Recomendarías el club a otras familias o deportistas?", tipo_respuesta: "rating", obligatoria: true },
-    { pregunta: "¿Qué es lo que mejor funciona actualmente?", tipo_respuesta: "texto", obligatoria: false },
-    { pregunta: "¿Qué tres mejoras priorizarías?", tipo_respuesta: "texto", obligatoria: false },
-    { pregunta: "¿Hay algo importante que no te hayamos preguntado?", tipo_respuesta: "texto", obligatoria: false }
+    {
+      "seccion": "1. Satisfacción general",
+      "pregunta": "¿Cómo valoras tu experiencia global en el CD Bustarviejo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": true
+    },
+    {
+      "seccion": "1. Satisfacción general",
+      "pregunta": "¿El club cumple tus expectativas?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "1. Satisfacción general",
+      "pregunta": "¿Te sientes parte de la comunidad del club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "1. Satisfacción general",
+      "pregunta": "¿Recomendarías el CD Bustarviejo a otras familias o deportistas?",
+      "tipo_respuesta": "rating",
+      "obligatoria": true
+    },
+    {
+      "seccion": "2. Organización y dirección",
+      "pregunta": "¿Cómo valoras la organización general del club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "2. Organización y dirección",
+      "pregunta": "¿Consideras que existe buena coordinación entre equipos, entrenadores y club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "2. Organización y dirección",
+      "pregunta": "¿Se resuelven adecuadamente los problemas e incidencias?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "2. Organización y dirección",
+      "pregunta": "¿Te sientes escuchado/a cuando trasladas una sugerencia o problema?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿Cómo valoras el trabajo de los entrenadores?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿El trato hacia los deportistas es respetuoso y equitativo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿Los entrenamientos están bien organizados y adaptados a la edad y nivel?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿Consideras que el deportista está aprendiendo y progresando?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿Se fomenta el compañerismo, el respeto y la diversión?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "3. Entrenadores y formación deportiva",
+      "pregunta": "¿La comunicación entre entrenador y familia es adecuada?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "4. Partidos y competición",
+      "pregunta": "¿Cómo valoras la organización de partidos y competiciones?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "4. Partidos y competición",
+      "pregunta": "¿Las convocatorias y horarios se comunican con suficiente antelación?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "4. Partidos y competición",
+      "pregunta": "¿Consideras adecuada la experiencia competitiva del equipo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "4. Partidos y competición",
+      "pregunta": "¿Cómo valoras la organización de desplazamientos y días de partido?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "5. Comunicación",
+      "pregunta": "¿Recibes la información importante a tiempo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "5. Comunicación",
+      "pregunta": "¿Los mensajes del club son claros y contienen los datos necesarios?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "5. Comunicación",
+      "pregunta": "¿Sabes a quién dirigirte cuando tienes una consulta?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "5. Comunicación",
+      "pregunta": "¿La respuesta a dudas e incidencias llega en un plazo razonable?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "6. Aplicación móvil",
+      "pregunta": "¿Cómo valoras la aplicación del club?",
+      "tipo_respuesta": "multiple",
+      "obligatoria": false,
+      "opciones": [
+        "Muy buena",
+        "Buena",
+        "Regular",
+        "Mala",
+        "No la utilizo"
+      ]
+    },
+    {
+      "seccion": "6. Aplicación móvil",
+      "pregunta": "¿Qué apartados utilizas habitualmente?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Convocatorias",
+        "Calendarios",
+        "Notificaciones",
+        "Carnet de socio",
+        "Pagos",
+        "Comunicaciones",
+        "Encuestas",
+        "Gestión de datos y documentación",
+        "Ninguno"
+      ]
+    },
+    {
+      "seccion": "6. Aplicación móvil",
+      "pregunta": "¿Has tenido problemas utilizando la aplicación?",
+      "tipo_respuesta": "multiple",
+      "obligatoria": false,
+      "opciones": [
+        "Nunca",
+        "Alguna vez",
+        "Frecuentemente",
+        "No sé utilizar algunas funciones",
+        "No la utilizo"
+      ]
+    },
+    {
+      "seccion": "6. Aplicación móvil",
+      "pregunta": "¿Qué mejorarías de la aplicación?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Facilidad de uso",
+        "Notificaciones",
+        "Velocidad y funcionamiento",
+        "Diseño",
+        "Más funcionalidades",
+        "No cambiaría nada"
+      ]
+    },
+    {
+      "seccion": "7. Instalaciones y material",
+      "pregunta": "¿Cómo valoras las instalaciones deportivas?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "7. Instalaciones y material",
+      "pregunta": "¿Cómo valoras los vestuarios y aseos?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "7. Instalaciones y material",
+      "pregunta": "¿Consideras que hay suficiente material deportivo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "7. Instalaciones y material",
+      "pregunta": "¿Qué mejoras deberían ser prioritarias?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Campo e instalaciones deportivas",
+        "Vestuarios y aseos",
+        "Iluminación",
+        "Espacios de entrenamiento",
+        "Material deportivo",
+        "Zonas para familias y espectadores"
+      ]
+    },
+    {
+      "seccion": "8. Gestión y cuotas",
+      "pregunta": "¿La información sobre las cuotas y los conceptos incluidos es clara?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "8. Gestión y cuotas",
+      "pregunta": "¿Los trámites de inscripción y renovación son sencillos?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "8. Gestión y cuotas",
+      "pregunta": "¿Consideras adecuada la relación entre cuota y servicios ofrecidos?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "8. Gestión y cuotas",
+      "pregunta": "¿Te gustaría recibir más información sobre los proyectos y la gestión económica general del club?",
+      "tipo_respuesta": "multiple",
+      "obligatoria": false,
+      "opciones": [
+        "Sí",
+        "No",
+        "Me es indiferente"
+      ]
+    },
+    {
+      "seccion": "9. Ambiente y convivencia",
+      "pregunta": "¿Consideras que existe buen ambiente en el club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "9. Ambiente y convivencia",
+      "pregunta": "¿Se fomenta el respeto entre jugadores, familias y entrenadores?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "9. Ambiente y convivencia",
+      "pregunta": "¿El deportista se siente integrado en su equipo?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "9. Ambiente y convivencia",
+      "pregunta": "¿Crees que el club transmite valores positivos?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "10. Actividades y eventos",
+      "pregunta": "¿Qué actividades te gustaría que organizara el club?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Torneos de pádel",
+        "Torneos de fútbol 3x3",
+        "Campus deportivos",
+        "Excursiones y convivencias",
+        "Actividades para adultos",
+        "Actividades para niños y familias",
+        "Torneos entre familias",
+        "Fiestas y eventos sociales",
+        "Jornadas solidarias",
+        "Actividades multideportivas"
+      ]
+    },
+    {
+      "seccion": "10. Actividades y eventos",
+      "pregunta": "¿En qué actividades participarías?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Como participante",
+        "Con mi familia",
+        "Como voluntario/a",
+        "Como espectador/a",
+        "No participaría"
+      ]
+    },
+    {
+      "seccion": "10. Actividades y eventos",
+      "pregunta": "¿Qué tipo de eventos te interesan más?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Deportivos y competitivos",
+        "Familiares",
+        "Sociales y festivos",
+        "Infantiles",
+        "Para adultos",
+        "Todos"
+      ]
+    },
+    {
+      "seccion": "11. Socios y participación",
+      "pregunta": "¿Conoces las ventajas de ser socio del club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "11. Socios y participación",
+      "pregunta": "¿Consideras que ser socio aporta beneficios suficientes?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "11. Socios y participación",
+      "pregunta": "¿Te gustaría participar más en las actividades del club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": false
+    },
+    {
+      "seccion": "11. Socios y participación",
+      "pregunta": "¿Qué ventajas para socios valorarías especialmente?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Descuentos en actividades",
+        "Descuentos en torneos",
+        "Precios especiales en consumiciones",
+        "Prioridad en inscripciones",
+        "Actividades exclusivas",
+        "Ventajas en comercios colaboradores"
+      ]
+    },
+    {
+      "seccion": "12. Futuro del club",
+      "pregunta": "¿Qué debería ser prioritario para el club?",
+      "tipo_respuesta": "multiselect",
+      "obligatoria": false,
+      "opciones": [
+        "Mejorar las instalaciones",
+        "Mejorar la formación deportiva",
+        "Reforzar los equipos y categorías",
+        "Impulsar el fútbol femenino",
+        "Potenciar el baloncesto",
+        "Organizar más actividades",
+        "Mejorar la aplicación y comunicación",
+        "Conseguir más recursos y patrocinadores",
+        "Fortalecer la convivencia y comunidad"
+      ]
+    },
+    {
+      "seccion": "12. Futuro del club",
+      "pregunta": "¿Cómo ves el futuro del CD Bustarviejo?",
+      "tipo_respuesta": "multiple",
+      "obligatoria": false,
+      "opciones": [
+        "Muy positivo",
+        "Positivo",
+        "Tengo algunas dudas",
+        "Necesita cambios importantes"
+      ]
+    },
+    {
+      "seccion": "12. Futuro del club",
+      "pregunta": "¿Qué nota global le pondrías al club?",
+      "tipo_respuesta": "rating",
+      "obligatoria": true
+    },
+    {
+      "seccion": "13. Tu opinión",
+      "pregunta": "¿Qué es lo que más valoras del CD Bustarviejo?",
+      "tipo_respuesta": "texto",
+      "obligatoria": false
+    },
+    {
+      "seccion": "13. Tu opinión",
+      "pregunta": "Si pudieras cambiar una sola cosa del club, ¿qué cambiarías?",
+      "tipo_respuesta": "texto",
+      "obligatoria": false
+    }
   ],
   "Fin de Temporada": [
     { pregunta: "¿Cómo valorarías la temporada en conjunto?", tipo_respuesta: "rating", obligatoria: true },
