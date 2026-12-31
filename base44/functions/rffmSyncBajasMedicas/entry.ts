@@ -8,22 +8,23 @@ async function login() {
   const jar = {};
   const add = (r) => { for (const c of (r.headers.getSetCookie?.() || [])) { const kv = c.split(';')[0]; jar[kv.split('=')[0]] = kv; } };
   const ck = () => Object.values(jar).join('; ');
-  let r = await fetch(B + '/nfg/NPcd/NFG_VisClasificacion', { redirect: 'manual' }); add(r);
-  let lu = r.headers.get('location') || '/nfg/NLogin'; if (!lu.startsWith('http')) lu = B + lu;
-  r = await fetch(lu, { redirect: 'manual', headers: { Cookie: ck() } }); add(r);
-  const h = await r.text();
-  let act = (h.match(/<form[^>]*action="([^"]+)"/i) || [])[1] || '/nfg/NLogin'; if (!act.startsWith('http')) act = B + act;
-  const hid = {};
-  for (const m of h.matchAll(/<input[^>]*type="hidden"[^>]*>/gi)) {
-    const n = (m[0].match(/name="([^"]+)"/) || [])[1]; const v = (m[0].match(/value="([^"]*)"/) || [])[1] || '';
-    if (n) hid[n] = v;
+  const t = { signal: AbortSignal.timeout(20000) };
+  let r = await fetch(B + '/nfg/NPcd/NFG_VisClasificacion', { redirect: 'manual', ...t }); add(r); await r.text();
+  // Nuevo acceso de la Federación (dic 2026): login por AJAX con identificador de dispositivo fijo
+  const dev = 'cdbustarviejo-app-sync';
+  jar.device_id = 'device_id=' + dev;
+  r = await fetch(B + '/nfg/NLogin', { method: 'POST', redirect: 'manual', ...t,
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: ck(), Referer: B + '/nfg/NLogin', 'X-Requested-With': 'XMLHttpRequest' },
+    body: new URLSearchParams({ NUser: (Deno.env.get('RFFM_USER') || '').trim(), NPass: (Deno.env.get('RFFM_PASSWORD') || '').trim(), deviceid: dev, LoginAjax: '1' }).toString() }); add(r);
+  const resp = await dec(r);
+  const estado = (resp.match(/estado="(\d+)"/) || [])[1];
+  if (estado !== '1') {
+    const cod = (resp.match(/codigo_error="(\d+)"/) || [])[1];
+    const msg = (resp.match(/mensaje_error="([^"]*)"/) || [])[1] || 'acceso rechazado';
+    if (cod === '10005') throw new Error('La Federación pide confirmar el nuevo dispositivo desde el correo de la cuenta. Confírmalo y vuelve a lanzar la sincronización.');
+    throw new Error(`La Federación rechazó el acceso (${cod || 'sin código'}): ${msg}`);
   }
-  const uf = (h.match(/<input[^>]*type="text"[^>]*name="([^"]+)"/i) || [])[1] || 'NUser';
-  const pf = (h.match(/<input[^>]*type="password"[^>]*name="([^"]+)"/i) || [])[1] || 'NPass';
-  r = await fetch(act, { method: 'POST', redirect: 'manual', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Cookie: ck(), Referer: lu },
-    body: new URLSearchParams({ ...hid, [uf]: Deno.env.get('RFFM_USER'), [pf]: Deno.env.get('RFFM_PASSWORD') }).toString() }); add(r);
-  let loc = r.headers.get('location');
-  for (let i = 0; i < 5 && loc; i++) { r = await fetch(loc.startsWith('http') ? loc : B + loc, { redirect: 'manual', headers: { Cookie: ck() } }); add(r); loc = r.headers.get('location'); }
+  r = await fetch(B + '/nfg/NPortada', { redirect: 'follow', headers: { Cookie: ck() }, ...t }); add(r);
   return { ck, html: await dec(r) };
 }
 
