@@ -29,43 +29,44 @@ Deno.serve(async (req) => {
     }
     const activeConfig = activeConfigs[0];
 
-    if (!activeConfig?.permitir_renovaciones ||
-        !activeConfig?.enviar_recordatorios_renovacion ||
-        !activeConfig?.fecha_limite_renovaciones) {
-      return Response.json({ message: 'Recordatorios desactivados o sin fecha límite', sent: 0 });
+    if (!activeConfig?.permitir_renovaciones || !activeConfig?.enviar_recordatorios_renovacion) {
+      return Response.json({ message: 'Recordatorios desactivados', sent: 0 });
     }
 
-    const fechaLimite = new Date(`${String(activeConfig.fecha_limite_renovaciones).slice(0, 10)}T00:00:00`);
-    fechaLimite.setHours(0, 0, 0, 0);
-    if (Number.isNaN(fechaLimite.getTime())) {
-      return Response.json({ message: 'La fecha límite configurada no es válida; no se han enviado recordatorios', sent: 0 }, { status: 409 });
-    }
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-    const diasRestantes = Math.floor((fechaLimite - hoy) / (1000 * 60 * 60 * 24));
-
     const UMBRALES = [30, 15, 7, 3, 1];
-    if (!UMBRALES.includes(diasRestantes)) {
-      return Response.json({ message: `Hoy no toca recordatorio (${diasRestantes} días restantes)`, sent: 0 });
-    }
-
-    const umbralKey = String(diasRestantes);
-
-    // Pendientes de la temporada activa
+    const plazosEquipo = Array.isArray(activeConfig.renovaciones_plazos_por_equipo) ? activeConfig.renovaciones_plazos_por_equipo : [];
     const equiposAbiertos = Array.isArray(activeConfig.renovaciones_equipos_abiertos) ? activeConfig.renovaciones_equipos_abiertos : [];
+    const jugadoresAbiertos = Array.isArray(activeConfig.renovaciones_jugadores_abiertos) ? activeConfig.renovaciones_jugadores_abiertos : [];
+    const fechaLimiteDe = (p) => {
+      const categoria = String(p.categoria_principal || p.deporte || '').trim();
+      return plazosEquipo.find((x) => String(x.equipo || '').trim() === categoria)?.fecha_limite || activeConfig.fecha_limite_renovaciones || null;
+    };
+    const diasRestantesDe = (p) => {
+      const raw = fechaLimiteDe(p);
+      const deadline = raw ? new Date(`${String(raw).slice(0, 10)}T00:00:00`) : null;
+      if (!deadline || Number.isNaN(deadline.getTime())) return null;
+      return Math.floor((deadline - hoy) / 86400000);
+    };
     const pendientes = (await base44.asServiceRole.entities.Player.filter({
       estado_renovacion: 'pendiente',
       temporada_renovacion: activeConfig.temporada,
-    })).filter((p) => activeConfig.renovaciones_por_equipos !== true ||
-      equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()) ||
-      (activeConfig.renovaciones_jugadores_abiertos || []).includes(p.id));
-
-    // Filtrar los que ya recibieron este umbral
-    const aNotificar = pendientes.filter(p => {
-      const enviados = Array.isArray(p.recordatorios_renovacion_enviados)
-        ? p.recordatorios_renovacion_enviados : [];
-      return !enviados.includes(umbralKey);
+    })).filter((p) => {
+      if (activeConfig.renovaciones_por_equipos === true &&
+          !jugadoresAbiertos.includes(p.id) &&
+          !equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim())) return false;
+      return UMBRALES.includes(diasRestantesDe(p));
     });
+
+    const aNotificar = pendientes.filter((p) => {
+      const enviados = Array.isArray(p.recordatorios_renovacion_enviados) ? p.recordatorios_renovacion_enviados : [];
+      const categoria = String(p.categoria_principal || p.deporte || 'jugador').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+      return !enviados.includes(`equipo:${categoria}:${diasRestantesDe(p)}`);
+    });
+    if (aNotificar.length === 0) return Response.json({ message: 'Hoy no hay recordatorios por fecha límite de equipo', sent: 0 });
+    const diasRestantes = Math.min(...aNotificar.map(diasRestantesDe));
+    const umbralKey = String(diasRestantes);
 
     if (aNotificar.length === 0) {
       return Response.json({ message: 'Todos los pendientes ya recibieron este recordatorio', sent: 0 });
@@ -91,14 +92,14 @@ Deno.serve(async (req) => {
 
     const urgencia = diasRestantes <= 3 ? '🚨 URGENTE' : diasRestantes <= 7 ? '⚠️ IMPORTANTE' : '📅 RECORDATORIO';
     const color = diasRestantes <= 3 ? '#dc2626' : diasRestantes <= 7 ? '#ea580c' : '#2563eb';
-    const fechaStr = fechaLimite.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    const fechaStr = 'la fecha límite indicada para cada equipo';
 
     let totalEnviados = 0;
     const playerIdsActualizar = new Set();
 
     // Enviar a familias
     for (const fam of familias.values()) {
-      const nombres = fam.jugadores.map(j => `<li><strong>${j.nombre}</strong> (${j.deporte})</li>`).join('');
+      const nombres = fam.jugadores.map(j => `<li><strong>${j.nombre}</strong> (${j.deporte}) · límite: ${fechaLimiteDe(j)}</li>`).join('');
       try {
         await base44.functions.invoke('sendEmail', {
           to: fam.email,
@@ -181,7 +182,9 @@ Deno.serve(async (req) => {
         const player = pendientes.find(p => p.id === pid);
         const enviados = Array.isArray(player?.recordatorios_renovacion_enviados)
           ? [...player.recordatorios_renovacion_enviados] : [];
-        if (!enviados.includes(umbralKey)) enviados.push(umbralKey);
+        const categoria = String(player?.categoria_principal || player?.deporte || 'jugador').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+        const key = `equipo:${categoria}:${diasRestantesDe(player)}`;
+        if (!enviados.includes(key)) enviados.push(key);
         await base44.asServiceRole.entities.Player.update(pid, {
           recordatorios_renovacion_enviados: enviados,
         });
