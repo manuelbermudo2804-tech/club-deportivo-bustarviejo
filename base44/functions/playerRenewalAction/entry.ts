@@ -30,10 +30,20 @@ Deno.serve(async (req) => {
 
     // Helper: verificar que el usuario es padre/tutor del jugador
     // Renovación por equipos: el equipo actual del jugador debe estar abierto
+    const fechaLimiteDe = (cfg, p) => {
+      const categoria = String(p.categoria_principal || p.deporte || '').trim();
+      const plazos = Array.isArray(cfg.renovaciones_plazos_por_equipo) ? cfg.renovaciones_plazos_por_equipo : [];
+      return plazos.find((x) => String(x.equipo || '').trim() === categoria)?.fecha_limite || cfg.fecha_limite_renovaciones || null;
+    };
     const equipoAbierto = (cfg, p) => cfg.renovaciones_por_equipos !== true ||
       (Array.isArray(cfg.renovaciones_equipos_abiertos) ? cfg.renovaciones_equipos_abiertos : [])
         .includes(String(p.categoria_principal || p.deporte || '').trim()) ||
       (Array.isArray(cfg.renovaciones_jugadores_abiertos) ? cfg.renovaciones_jugadores_abiertos : []).includes(p.id);
+    const plazoVigente = (cfg, p) => {
+      const raw = fechaLimiteDe(cfg, p);
+      const deadline = raw ? new Date(`${String(raw).slice(0, 10)}T23:59:59`) : null;
+      return !!deadline && !Number.isNaN(deadline.getTime()) && new Date() <= deadline;
+    };
 
     const verifyOwnership = async (id) => {
       const player = await base44.asServiceRole.entities.Player.get(id);
@@ -112,24 +122,17 @@ Deno.serve(async (req) => {
       if (!activeConfig || activeConfig.permitir_renovaciones !== true) {
         return Response.json({ success: false, error: 'El plazo de renovaciones no está abierto actualmente.' }, { status: 409 });
       }
-      if (!activeConfig.fecha_limite_renovaciones) {
-        return Response.json({ success: false, error: 'El administrador debe configurar la fecha límite antes de abrir las renovaciones.' }, { status: 409 });
+      if (!activeConfig.fecha_limite_renovaciones && !(Array.isArray(activeConfig.renovaciones_plazos_por_equipo) && activeConfig.renovaciones_plazos_por_equipo.length)) {
+        return Response.json({ success: false, error: 'El administrador debe configurar la fecha límite del equipo antes de abrir las renovaciones.' }, { status: 409 });
       }
       const requestedSeason = String(temporada || '').trim();
       if (!requestedSeason || requestedSeason !== String(activeConfig.temporada || '').trim()) {
         return Response.json({ success: false, error: 'La temporada de renovación no coincide con la temporada activa configurada.' }, { status: 409 });
       }
-      if (activeConfig.fecha_limite_renovaciones) {
-        const deadline = new Date(`${String(activeConfig.fecha_limite_renovaciones).slice(0, 10)}T23:59:59`);
-        if (Number.isNaN(deadline.getTime())) {
-          return Response.json({ success: false, error: 'La fecha límite configurada no es válida. Contacta con el administrador.' }, { status: 409 });
-        }
-        if (new Date() > deadline) {
-          return Response.json({ success: false, error: 'El plazo de renovaciones ha finalizado.' }, { status: 409 });
-        }
-      }
-
       const actual = await verifyOwnership(playerId);
+      if (!plazoVigente(activeConfig, actual)) {
+        return Response.json({ success: false, error: 'El plazo de renovación de este equipo ha finalizado o no tiene una fecha válida.' }, { status: 409 });
+      }
       // Evita renovar dos veces (doble clic, reenvío) y crear cuotas duplicadas
       if (user.role !== 'admin' && (actual.estado_renovacion !== 'pendiente' || actual.temporada_renovacion !== activeConfig.temporada)) {
         return Response.json({ success: false, error: actual.estado_renovacion === 'renovado'
@@ -249,22 +252,16 @@ Deno.serve(async (req) => {
       if (!activeConfig || activeConfig.permitir_renovaciones !== true) {
         return Response.json({ success: false, error: 'El plazo de renovaciones no está abierto actualmente.' }, { status: 409 });
       }
-      if (!activeConfig.fecha_limite_renovaciones) {
-        return Response.json({ success: false, error: 'El administrador debe configurar la fecha límite antes de abrir las renovaciones.' }, { status: 409 });
+      if (!activeConfig.fecha_limite_renovaciones && !(Array.isArray(activeConfig.renovaciones_plazos_por_equipo) && activeConfig.renovaciones_plazos_por_equipo.length)) {
+        return Response.json({ success: false, error: 'El administrador debe configurar la fecha límite del equipo antes de abrir las renovaciones.' }, { status: 409 });
       }
       if (String(temporada || '').trim() !== String(activeConfig.temporada || '').trim()) {
         return Response.json({ success: false, error: 'La temporada de renovación no coincide con la temporada activa configurada.' }, { status: 409 });
       }
-      if (activeConfig.fecha_limite_renovaciones) {
-        const deadline = new Date(`${String(activeConfig.fecha_limite_renovaciones).slice(0, 10)}T23:59:59`);
-        if (Number.isNaN(deadline.getTime())) {
-          return Response.json({ success: false, error: 'La fecha límite configurada no es válida. Contacta con el administrador.' }, { status: 409 });
-        }
-        if (new Date() > deadline) {
-          return Response.json({ success: false, error: 'El plazo de renovaciones ha finalizado.' }, { status: 409 });
-        }
-      }
       const jugador = await verifyOwnership(playerId);
+      if (!plazoVigente(activeConfig, jugador)) {
+        return Response.json({ success: false, error: 'El plazo de renovación de este equipo ha finalizado o no tiene una fecha válida.' }, { status: 409 });
+      }
       // No se puede marcar "no renueva" a quien ya renovó (y pagó) ni a quien no está pendiente
       if (user.role !== 'admin' && (jugador.estado_renovacion !== 'pendiente' || jugador.temporada_renovacion !== activeConfig.temporada)) {
         return Response.json({ success: false, error: `${jugador.nombre} no está pendiente de renovar.` }, { status: 409 });
