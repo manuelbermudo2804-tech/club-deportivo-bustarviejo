@@ -21,7 +21,15 @@ export default function RenovacionAsistente({ cfg, players }) {
   const temporadaOk = temporadaEsSiguiente(cfg.temporada);
   const quienOk = cfg.renovaciones_por_equipos !== true ||
     (cfg.renovaciones_equipos_abiertos || []).length > 0 || (cfg.renovaciones_jugadores_abiertos || []).length > 0;
-  const plazoOk = cfg.permitir_renovaciones === true && fechaLimiteValida(cfg.fecha_limite_renovaciones);
+  const plazosEquipos = Array.isArray(cfg.renovaciones_plazos_por_equipo) ? cfg.renovaciones_plazos_por_equipo : [];
+  const equiposAbiertos = cfg.renovaciones_equipos_abiertos || [];
+  const plazosEquiposOk = cfg.renovaciones_por_equipos === true &&
+    equiposAbiertos.length > 0 && equiposAbiertos.every((equipo) => {
+      const fecha = plazosEquipos.find((p) => p.equipo === equipo)?.fecha_limite;
+      return fechaLimiteValida(fecha);
+    });
+  const plazoOk = cfg.permitir_renovaciones === true &&
+    (cfg.renovaciones_por_equipos === true ? plazosEquiposOk : fechaLimiteValida(cfg.fecha_limite_renovaciones));
 
   return (
     <div className="space-y-4">
