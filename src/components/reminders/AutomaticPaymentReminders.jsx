@@ -30,8 +30,12 @@ export default function AutomaticPaymentReminders({ user }) {
         const currentDay = now.getDate();
         const currentYear = now.getFullYear();
         
-        // Determinar temporada ACTIVA (SeasonProvider) con fallback por fecha
-        const currentSeason = (activeSeason || (currentMonth >= 9 ? `${currentYear}/${currentYear + 1}` : `${currentYear - 1}/${currentYear}`)).replace(/-/g, '/');
+        // La temporada del recordatorio depende del año de vencimiento.
+        // Junio corresponde a la temporada que empieza en septiembre de ese año;
+        // septiembre y diciembre pertenecen a la temporada iniciada el año anterior.
+        const currentSeason = (currentMonth === 6
+          ? `${currentYear}/${currentYear + 1}`
+          : `${currentYear - 1}/${currentYear}`);
         
         // Determinar si estamos en fecha de envío de recordatorio
         // Fechas límite: Junio 30, Septiembre 15, Diciembre 15
