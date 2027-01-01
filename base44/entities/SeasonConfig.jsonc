@@ -101,6 +101,27 @@
       "default": [],
       "description": "Equipos (categor\u00edas) cuya renovaci\u00f3n ya est\u00e1 abierta cuando se renueva por equipos"
     },
+    "renovaciones_plazos_por_equipo": {
+      "type": "array",
+      "default": [],
+      "description": "Fechas limite individuales por equipo: equipo y fecha_limite YYYY-MM-DD.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "equipo": {
+            "type": "string"
+          },
+          "fecha_limite": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "equipo",
+          "fecha_limite"
+        ]
+      }
+    },
     "renovaciones_jugadores_abiertos": {
       "type": "array",
       "items": {
