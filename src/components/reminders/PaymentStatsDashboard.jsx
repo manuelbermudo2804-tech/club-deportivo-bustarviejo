@@ -31,7 +31,6 @@ export default function PaymentStatsDashboard({ payments, players, currentSeason
   const totalInReview = reviewPayments.reduce((sum, p) => sum + (p.cantidad || 0), 0);
   
   // Pagos vencidos
-  const today = new Date();
   const overduePayments = pendingPayments.filter(p => isPaymentOverdue(p));
   const playersOverdue = new Set(overduePayments.map(p => p.jugador_id)).size;
 
