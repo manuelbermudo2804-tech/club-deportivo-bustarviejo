@@ -1,5 +1,6 @@
 import React from "react";
 import { sameSeason } from "@/lib/sameSeason";
+import { isPaymentOverdue } from "@/components/payments/paymentHelpers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertTriangle, CheckCircle2, Clock, Users, Euro, TrendingUp } from "lucide-react";
@@ -31,15 +32,7 @@ export default function PaymentStatsDashboard({ payments, players, currentSeason
   
   // Pagos vencidos
   const today = new Date();
-  const overduePayments = pendingPayments.filter(p => {
-    const vencimientos = {
-      "Junio": new Date(today.getFullYear(), 5, 30),
-      "Septiembre": new Date(today.getFullYear(), 8, 15),
-      "Diciembre": new Date(today.getFullYear(), 11, 15)
-    };
-    const vencimiento = vencimientos[p.mes];
-    return vencimiento && today > vencimiento;
-  });
+  const overduePayments = pendingPayments.filter(p => isPaymentOverdue(p));
   const playersOverdue = new Set(overduePayments.map(p => p.jugador_id)).size;
 
   return (
