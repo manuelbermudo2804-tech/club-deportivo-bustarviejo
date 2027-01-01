@@ -79,25 +79,29 @@ Deno.serve(async (req) => {
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     if (runAll || runTasks.includes('renewals')) {
       try {
-        const configs = await base44.asServiceRole.entities.SeasonConfig.filter({ activa: true });
-        const cfg = configs[0];
+        const configs = (await base44.asServiceRole.entities.SeasonConfig.filter({ activa: true }));
+        const cfg = configs.length === 1 ? configs[0] : null;
         let processed = 0;
-        if (cfg?.permitir_renovaciones && cfg?.fecha_limite_renovaciones) {
-          const limite = new Date(cfg.fecha_limite_renovaciones);
-          limite.setHours(0,0,0,0);
-          const hoy = new Date(); hoy.setHours(0,0,0,0);
-          if (hoy > limite) {
-            const pend = await base44.asServiceRole.entities.Player.filter({
-              estado_renovacion: 'pendiente', temporada_renovacion: cfg.temporada
+        if (cfg?.permitir_renovaciones) {
+          const plazos = Array.isArray(cfg.renovaciones_plazos_por_equipo) ? cfg.renovaciones_plazos_por_equipo : [];
+          const equiposAbiertos = Array.isArray(cfg.renovaciones_equipos_abiertos) ? cfg.renovaciones_equipos_abiertos : [];
+          const jugadoresAbiertos = Array.isArray(cfg.renovaciones_jugadores_abiertos) ? cfg.renovaciones_jugadores_abiertos : [];
+          const pend = await base44.asServiceRole.entities.Player.filter({
+            estado_renovacion: 'pendiente', temporada_renovacion: cfg.temporada
+          });
+          for (const p of pend) {
+            const categoria = String(p.categoria_principal || p.deporte || '').trim();
+            if (cfg.renovaciones_por_equipos === true && !jugadoresAbiertos.includes(p.id) && !equiposAbiertos.includes(categoria)) continue;
+            const raw = plazos.find((x) => String(x.equipo || '').trim() === categoria)?.fecha_limite || cfg.fecha_limite_renovaciones;
+            if (!raw) continue;
+            const limite = new Date(`${String(raw).slice(0, 10)}T23:59:59`);
+            if (Number.isNaN(limite.getTime()) || new Date() <= limite) continue;
+            await base44.asServiceRole.entities.Player.update(p.id, {
+              estado_renovacion: 'no_renueva', activo: false,
+              fecha_renovacion: new Date().toISOString(),
+              observaciones: `${p.observaciones || ''}\n[Sistema] No renovado antes de fecha límite (${raw})`.trim()
             });
-            for (const p of pend) {
-              await base44.asServiceRole.entities.Player.update(p.id, {
-                estado_renovacion: 'no_renueva', activo: false,
-                fecha_renovacion: new Date().toISOString(),
-                observaciones: `${p.observaciones||''}\n[Sistema] No renovado antes de fecha límite`.trim()
-              });
-              processed++;
-            }
+            processed++;
           }
         }
         results.renewals = { processed };
