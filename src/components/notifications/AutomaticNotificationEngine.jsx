@@ -125,7 +125,7 @@ export default function AutomaticNotificationEngine({ user }) {
         const month = monthMap[payment.mes];
         if (!month) continue;
 
-        const seasonMatch = String(payment.temporada || '').match(/(\\d{4})[/-]/);
+        const seasonMatch = String(payment.temporada || '').match(/(\d{4})[/-]/);
         if (!seasonMatch) continue;
         const year = Number(seasonMatch[1]);
         const dueDay = payment.mes === "Junio" ? 30 : 15;
