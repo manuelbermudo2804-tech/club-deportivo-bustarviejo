@@ -38,11 +38,10 @@ export function isPaymentOverdue(payment) {
 
   // Fechas límite por mes basadas en la TEMPORADA del pago
   const startYear = getSeasonStartYear(payment.temporada);
-  const endYear = startYear + 1;
   const monthDeadlines = {
-    "Junio": new Date(endYear, 5, 30),       // 30 junio del AÑO SIGUIENTE
-    "Septiembre": new Date(startYear, 8, 30),// 30 septiembre del AÑO INICIO
-    "Diciembre": new Date(startYear, 11, 31) // 31 diciembre del AÑO INICIO
+    "Junio": new Date(startYear, 5, 30),
+    "Septiembre": new Date(startYear, 8, 15),
+    "Diciembre": new Date(startYear, 11, 15)
   };
 
   // Caso especial: Pago Único (ignora meses estándar)
