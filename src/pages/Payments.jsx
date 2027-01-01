@@ -61,13 +61,15 @@ const getDefaultSeason = (payments) => {
   return seasons.sort().reverse()[0] || getCurrentSeason();
 };
 
-const calculateDaysOverdue = (mes) => {
+const calculateDaysOverdue = (mes, temporada) => {
+  const match = typeof temporada === "string" ? temporada.match(/(\\d{4})[/\\-]/) : null;
+  const year = match ? Number(match[1]) : new Date().getFullYear();
   const vencimientos = {
-    "Junio": new Date(new Date().getFullYear(), 5, 30),
-    "Septiembre": new Date(new Date().getFullYear(), 8, 15),
-    "Diciembre": new Date(new Date().getFullYear(), 11, 15)
+    "Junio": new Date(year, 5, 30),
+    "Septiembre": new Date(year, 8, 15),
+    "Diciembre": new Date(year, 11, 15)
   };
-  
+
   const vencimiento = vencimientos[mes];
   if (!vencimiento) return 0;
   
@@ -891,7 +893,7 @@ export default function Payments() {
     // Filtro de vencidos
     let matchesOverdue = true;
     if (showOverdueOnly) {
-      const daysOverdue = calculateDaysOverdue(payment.mes);
+      const daysOverdue = calculateDaysOverdue(payment.mes, payment.temporada);
       matchesOverdue = payment.estado !== "Pagado" && daysOverdue > 0;
     }
     
@@ -924,10 +926,10 @@ export default function Payments() {
       } else if (estadoFilter === "Vencido") {
         const esUnico = playerPayments.some(p => p.tipo_pago === "Único" || p.tipo_pago === "único");
         const esPlan = playerPayments.some(p => p.tipo_pago === "Plan Especial" || p.tipo_pago === "Plan Mensual");
-        const realVencido = playerPayments.some(p => p.estado === "Pendiente" && calculateDaysOverdue(p.mes) > 0);
+        const realVencido = playerPayments.some(p => p.estado === "Pendiente" && calculateDaysOverdue(p.mes, p.temporada) > 0);
         const meses = esUnico ? ["Junio"] : ["Junio", "Septiembre", "Diciembre"];
         const virtualVencido = temporadaFilter !== "all" && !esPlan && meses.some(mes =>
-          !playerPayments.some(p => p.mes === mes) && calculateDaysOverdue(mes) > 0
+          !playerPayments.some(p => p.mes === mes) && calculateDaysOverdue(mes, temporadaFilter) > 0
         );
         matchesEstado = realVencido || virtualVencido;
       } else if (estadoFilter === "Pendiente") {
@@ -1232,7 +1234,7 @@ export default function Payments() {
           p.tipo_pago === "Único" || p.tipo_pago === "único"
         );
         // Solo contar como vencido si está pendiente Y ya pasó el vencimiento de Junio
-        if (pagoUnico && pagoUnico.estado === "Pendiente" && calculateDaysOverdue("Junio") > 0) {
+        if (pagoUnico && pagoUnico.estado === "Pendiente" && calculateDaysOverdue("Junio", temporadaFilter) > 0) {
           totalVencidos += 1;
         }
         return;
@@ -1243,7 +1245,7 @@ export default function Payments() {
       if (hasPlanMensualOverdue) {
         // Pago inicial vencido
         const pagoInicial = playerPayments.find(p => p.tipo_pago === "Plan Mensual" && p.mes === "Junio");
-        if (pagoInicial && pagoInicial.estado === "Pendiente" && calculateDaysOverdue("Junio") > 0) {
+        if (pagoInicial && pagoInicial.estado === "Pendiente" && calculateDaysOverdue("Junio", temporadaFilter) > 0) {
           totalVencidos++;
         }
         // Mensualidades: el webhook las crea como "Pagado" directamente,
@@ -1256,7 +1258,7 @@ export default function Payments() {
       
       allMonths.forEach(mes => {
         const pagoMes = playerPayments.find(p => p.mes === mes);
-        const daysOverdue = calculateDaysOverdue(mes);
+        const daysOverdue = calculateDaysOverdue(mes, temporadaFilter);
         
         // Si no tiene pago o el pago no está pagado, y ya pasó la fecha de vencimiento
         if (daysOverdue > 0 && (!pagoMes || pagoMes.estado !== "Pagado")) {
@@ -1271,7 +1273,7 @@ export default function Payments() {
   const overduePayments = (payments || []).filter(p => {
     if (p.estado === "Pagado") return false;
     if (!matchTemporada(p.temporada, temporadaFilter)) return false;
-    return calculateDaysOverdue(p.mes) > 0;
+    return calculateDaysOverdue(p.mes, p.temporada) > 0;
   });
   
   const totalRecaudado = (payments || [])
@@ -1813,7 +1815,7 @@ export default function Payments() {
 
                       // Si hay filtro de estado activo, filtrar displayPayments también
                       if (estadoFilter === "Vencido") {
-                        displayPayments = displayPayments.filter(p => p.estado === "Pendiente" && calculateDaysOverdue(p.mes) > 0);
+                        displayPayments = displayPayments.filter(p => p.estado === "Pendiente" && calculateDaysOverdue(p.mes, p.temporada) > 0);
                       } else if (estadoFilter !== "all") {
                         displayPayments = displayPayments.filter(p => p.estado === estadoFilter);
                       }
@@ -2015,7 +2017,7 @@ export default function Payments() {
 
                             <div className="space-y-2">
                                 {displayPayments.map(payment => {
-                                  const daysOverdue = calculateDaysOverdue(payment.mes);
+                                  const daysOverdue = calculateDaysOverdue(payment.mes, payment.temporada);
                                   const isOverdue = payment.estado !== "Pagado" && daysOverdue > 0;
 
                                   return (
