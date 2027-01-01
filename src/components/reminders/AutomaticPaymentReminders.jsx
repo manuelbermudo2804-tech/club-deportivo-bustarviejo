@@ -6,7 +6,7 @@ import { useActiveSeason } from "../season/SeasonProvider";
 // Motor de recordatorios automáticos de pago
 export default function AutomaticPaymentReminders({ user }) {
   const [processing, setProcessing] = useState(false);
-  const { activeSeason, seasonConfig } = useActiveSeason();
+  const { seasonConfig } = useActiveSeason();
 
   useEffect(() => {
     if (!user) return;
@@ -129,7 +129,7 @@ export default function AutomaticPaymentReminders({ user }) {
         activePlayers.forEach(player => {
           const playerPayments = allPayments.filter(p => 
             p.jugador_id === player.id && 
-            p.temporada.replace(/-/g, '/') === currentSeason
+            String(p.temporada || '').replace(/-/g, '/') === currentSeason
           );
           
           // Verificar si tiene pago único ya pagado
