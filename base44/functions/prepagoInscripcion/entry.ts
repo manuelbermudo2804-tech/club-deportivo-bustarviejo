@@ -69,6 +69,12 @@ Deno.serve(async (req) => {
       return temporadas[0] || null;
     };
 
+    const fechaLimiteRenovacion = (season, player) => {
+      const categoriaJugador = String(player?.categoria_principal || player?.deporte || '').trim();
+      const plazos = Array.isArray(season?.renovaciones_plazos_por_equipo) ? season.renovaciones_plazos_por_equipo : [];
+      return plazos.find((x) => String(x.equipo || '').trim() === categoriaJugador)?.fecha_limite || season?.fecha_limite_renovaciones || null;
+    };
+
     const getCategoryConfig = async (categoria, temporada) => {
       const nombres = [categoria, CATEGORY_NAME_MAPPING[categoria]].filter(Boolean);
       let cfgs = [];
@@ -282,7 +288,9 @@ Deno.serve(async (req) => {
         !(Array.isArray(season.renovaciones_jugadores_abiertos) ? season.renovaciones_jugadores_abiertos : []).includes(player.id)) {
         return fail('La renovación de este equipo todavía no está abierta.', 409);
       }
-      if (!season.fecha_limite_renovaciones || new Date() > new Date(String(season.fecha_limite_renovaciones).slice(0,10) + 'T23:59:59')) return fail('El plazo de renovaciones ha finalizado o no tiene fecha límite configurada.', 409);
+      const fechaLimite = fechaLimiteRenovacion(season, player);
+      const limite = fechaLimite ? new Date(String(fechaLimite).slice(0, 10) + 'T23:59:59') : null;
+      if (!limite || Number.isNaN(limite.getTime()) || new Date() > limite) return fail('El plazo de renovación de este equipo ha finalizado o no tiene fecha límite configurada.', 409);
 
       const categoria = String(body.categoria || player.deporte || '').trim();
       const cfg = await getCategoryConfig(categoria, season.temporada);
