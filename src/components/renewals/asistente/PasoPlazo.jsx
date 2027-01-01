@@ -10,8 +10,9 @@ export default function PasoPlazo({ cfg, update, ok }) {
         <label className="space-y-1">
           <span className="font-medium">Fecha límite</span>
           <Input type="date" value={cfg.fecha_limite_renovaciones ? String(cfg.fecha_limite_renovaciones).slice(0, 10) : ""}
+            disabled={cfg.renovaciones_por_equipos === true}
             onChange={(e) => update({ fecha_limite_renovaciones: e.target.value || null })} />
-          <span className="block text-xs text-slate-500">Pasada esta fecha, quien no haya renovado queda como «no renueva».</span>
+          <span className="block text-xs text-slate-500">{cfg.renovaciones_por_equipos === true ? "Cada equipo abierto tiene su fecha límite en el paso anterior." : "Pasada esta fecha, quien no haya renovado queda como «no renueva»."}</span>
         </label>
         <div className="space-y-2">
           <div className="flex items-center justify-between rounded-lg border p-3">
