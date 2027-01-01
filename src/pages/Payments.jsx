@@ -62,7 +62,7 @@ const getDefaultSeason = (payments) => {
 };
 
 const calculateDaysOverdue = (mes, temporada) => {
-  const match = typeof temporada === "string" ? temporada.match(/(\\d{4})[/\\-]/) : null;
+  const match = typeof temporada === "string" ? temporada.match(/(\d{4})[/-]/) : null;
   const year = match ? Number(match[1]) : new Date().getFullYear();
   const vencimientos = {
     "Junio": new Date(year, 5, 30),
