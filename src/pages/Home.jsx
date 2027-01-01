@@ -328,6 +328,7 @@ export default function Home() {
       
           
       pendingPayments = allPendingPayments.length;
+      overduePayments = allPendingPayments.filter(payment => isPaymentOverdue(payment)).length;
       reviewPayments = payments?.filter(p => 
         p.estado === "En revisión" && 
         p.is_deleted !== true && 
