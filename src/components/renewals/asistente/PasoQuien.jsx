@@ -22,7 +22,7 @@ export default function PasoQuien({ cfg, update, players, ok }) {
       {selectivo && (
         <div className="space-y-4 rounded-xl bg-slate-50 p-3">
           <JugadoresPicker ids={cfg.renovaciones_jugadores_abiertos || []} onChange={(v) => update({ renovaciones_jugadores_abiertos: v })} players={players} />
-          <EquiposPicker abiertos={cfg.renovaciones_equipos_abiertos || []} onChange={(v) => update({ renovaciones_equipos_abiertos: v })} />
+          <EquiposPicker abiertos={cfg.renovaciones_equipos_abiertos || []} onChange={(v) => update({ renovaciones_equipos_abiertos: v })} plazos={cfg.renovaciones_plazos_por_equipo || []} onPlazosChange={(v) => update({ renovaciones_plazos_por_equipo: v })} />
         </div>
       )}
     </PasoCard>
