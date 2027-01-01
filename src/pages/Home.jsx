@@ -6,6 +6,7 @@ import { createPageUrl } from "@/utils";
 import { ClipboardList, ArrowRight, Users, CreditCard, Bell, FileSignature, BellRing, Sparkles, Clover, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { isPaymentOverdue } from "@/components/payments/paymentHelpers";
 
 import SocialLinks from "../components/SocialLinks";
 import ShareFormButton from "../components/players/ShareFormButton";
@@ -362,27 +363,8 @@ export default function Home() {
       pendingPayments = myCurrentSeasonPayments.filter(p => p.estado === "Pendiente").length;
       reviewPayments = myCurrentSeasonPayments.filter(p => p.estado === "En revisión").length;
       
-      // Calcular pagos vencidos (solo para padres)
-      const now = new Date();
-      myCurrentSeasonPayments.forEach(payment => {
-        if (payment.estado !== "Pagado") {
-          const mes = payment.mes;
-          const year = parseInt(currentSeason.split('/')[0]);
-          let vencimiento;
-          
-          if (mes === "Junio") {
-            vencimiento = new Date(year, 5, 30); // 30 de junio
-          } else if (mes === "Septiembre") {
-            vencimiento = new Date(year, 8, 15); // 15 de septiembre
-          } else if (mes === "Diciembre") {
-            vencimiento = new Date(year, 11, 15); // 15 de diciembre
-          }
-          
-          if (vencimiento && now >= vencimiento) {
-            overduePayments++;
-          }
-        }
-      });
+      // Usar el mismo criterio central que el resto de la app.
+      overduePayments = myCurrentSeasonPayments.filter(payment => isPaymentOverdue(payment)).length;
     }
     
     const paidPayments = payments?.filter(p => p.estado === "Pagado").length || 0;
