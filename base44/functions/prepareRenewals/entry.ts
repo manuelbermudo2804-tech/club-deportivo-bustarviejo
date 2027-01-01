@@ -22,14 +22,6 @@ Deno.serve(async (req) => {
     if (!activeConfig.permitir_renovaciones) {
       return Response.json({ error: 'La opción permitir_renovaciones está desactivada' }, { status: 400 });
     }
-    if (!activeConfig.fecha_limite_renovaciones) {
-      return Response.json({ error: 'Configura la fecha límite antes de preparar las renovaciones y notificar a las familias.' }, { status: 400 });
-    }
-    const deadline = new Date(`${String(activeConfig.fecha_limite_renovaciones).slice(0, 10)}T23:59:59`);
-    if (Number.isNaN(deadline.getTime()) || deadline < new Date()) {
-      return Response.json({ error: 'La fecha límite debe ser válida y futura antes de preparar las renovaciones.' }, { status: 400 });
-    }
-
     const temporada = activeConfig.temporada;
 
     // Renovación por equipos: solo se preparan (y avisan) los equipos ya abiertos.
@@ -39,7 +31,20 @@ Deno.serve(async (req) => {
     if (porEquipos && equiposAbiertos.length === 0 && jugadoresAbiertos.length === 0) {
       return Response.json({ error: 'Has elegido abrir solo a algunos, pero no hay ningún equipo ni jugador abierto todavía.' }, { status: 400 });
     }
-    const equipoAbierto = (p) => !porEquipos || equiposAbiertos.includes(String(p.categoria_principal || p.deporte || '').trim()) || jugadoresAbiertos.includes(p.id);
+    const plazosEquipo = Array.isArray(activeConfig.renovaciones_plazos_por_equipo) ? activeConfig.renovaciones_plazos_por_equipo : [];
+    const fechaLimiteJugador = (p) => {
+      const categoria = String(p.categoria_principal || p.deporte || '').trim();
+      return plazosEquipo.find((x) => String(x.equipo || '').trim() === categoria)?.fecha_limite || activeConfig.fecha_limite_renovaciones || null;
+    };
+    const equipoAbierto = (p) => {
+      if (!porEquipos) return true;
+      if (jugadoresAbiertos.includes(p.id)) return true;
+      const categoria = String(p.categoria_principal || p.deporte || '').trim();
+      if (!equiposAbiertos.includes(categoria)) return false;
+      const fecha = fechaLimiteJugador(p);
+      const limite = fecha ? new Date(`${String(fecha).slice(0, 10)}T23:59:59`) : null;
+      return !!limite && !Number.isNaN(limite.getTime()) && limite >= new Date();
+    };
 
     // Solo preparar jugadores activos del club para la temporada siguiente.
     // No incluir fichas históricas/inactivas ni desactivar a quienes siguen jugando.
