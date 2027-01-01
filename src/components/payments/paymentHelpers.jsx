@@ -24,7 +24,7 @@ export function getPaymentOutstanding(payment) {
 /**
  * Calcula si un pago está vencido basándose en su mes y estado
  */
-export function isPaymentOverdue(payment) {
+export function isPaymentOverdue(payment, customPlans = []) {
   if (payment.estado !== "Pendiente") return false;
 
   const now = new Date();
@@ -43,6 +43,18 @@ export function isPaymentOverdue(payment) {
     "Septiembre": new Date(startYear, 8, 15),
     "Diciembre": new Date(startYear, 11, 15)
   };
+
+  // Los planes especiales usan la fecha individual configurada en cada cuota.
+  if ((payment.tipo_pago || '').toLowerCase().includes('plan especial')) {
+    const plan = customPlans.find(item =>
+      (payment.plan_especial_id && item.id === payment.plan_especial_id) ||
+      (!payment.plan_especial_id && item.jugador_id === payment.jugador_id && sameSeason(item.temporada, payment.temporada))
+    );
+    const cuotaNumber = Number(String(payment.mes || '').match(/\d+/)?.[0]);
+    const cuota = plan?.cuotas?.find(item => Number(item.numero) === cuotaNumber);
+    if (!cuota?.fecha_vencimiento) return false;
+    return now > new Date(cuota.fecha_vencimiento);
+  }
 
   // Caso especial: Pago Único (ignora meses estándar)
   const tipo = (payment.tipo_pago || '').toLowerCase();
@@ -182,7 +194,7 @@ export function calculatePaymentStats(allPayments, playerIds, customPlans = []) 
       // Contar pendientes y en revisión
       uniquePlanPayments.forEach(p => {
         if (p.estado === "Pendiente") {
-          if (isPaymentOverdue(p)) {
+          if (isPaymentOverdue(p, customPlans)) {
             overduePayments++;
           } else {
             pendingPayments++;
@@ -215,7 +227,7 @@ export function calculatePaymentStats(allPayments, playerIds, customPlans = []) 
         // TRES MESES: contar pagos pendientes
         playerPayments.forEach(p => {
           if (p.estado === "Pendiente") {
-            if (isPaymentOverdue(p)) {
+            if (isPaymentOverdue(p, customPlans)) {
               overduePayments++;
             } else {
               pendingPayments++;
