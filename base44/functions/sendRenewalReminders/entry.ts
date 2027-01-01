@@ -103,11 +103,11 @@ Deno.serve(async (req) => {
       try {
         await base44.functions.invoke('sendEmail', {
           to: fam.email,
-          subject: `${urgencia}: ${diasRestantes} día(s) para renovar - Temporada ${activeConfig.temporada}`,
+          subject: `${urgencia}: Renovación pendiente - Temporada ${activeConfig.temporada}`,
           html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:2px solid ${color};border-radius:12px;overflow:hidden;">
 <div style="background:${color};color:#fff;padding:24px;text-align:center;">
 <h1 style="margin:0;font-size:22px;">${urgencia}</h1>
-<p style="margin:8px 0 0;font-weight:bold;">Quedan ${diasRestantes} día(s) para renovar</p>
+<p style="margin:8px 0 0;font-weight:bold;">Consulta el plazo individual de cada jugador</p>
 </div>
 <div style="padding:24px;">
 <p>Hola,</p>
@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
         });
         await base44.asServiceRole.entities.AppNotification.create({
           usuario_email: fam.email,
-          titulo: `${urgencia}: ${diasRestantes} día(s) para renovar`,
+          titulo: `${urgencia}: Renovación pendiente`,
           mensaje: `Tienes ${fam.jugadores.length} jugador(es) pendientes: ${fam.jugadores.map(j => j.nombre).join(', ')}`,
           tipo: diasRestantes <= 3 ? 'urgente' : 'importante',
           icono: diasRestantes <= 3 ? '🚨' : '⏰',
@@ -147,11 +147,11 @@ Deno.serve(async (req) => {
           html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;background:#fff;border:2px solid ${color};border-radius:12px;overflow:hidden;">
 <div style="background:${color};color:#fff;padding:24px;text-align:center;">
 <h1 style="margin:0;font-size:22px;">${urgencia}</h1>
-<p style="margin:8px 0 0;font-weight:bold;">Quedan ${diasRestantes} día(s) para renovar</p>
+<p style="margin:8px 0 0;font-weight:bold;">Consulta el plazo individual de cada jugador</p>
 </div>
 <div style="padding:24px;">
 <p>Hola,</p>
-<p>Tu plaza como jugador está <strong>pendiente de renovar</strong> para la temporada ${activeConfig.temporada}.</p>
+<p>Tu plaza como jugador está <strong>pendiente de renovar</strong> para la temporada ${activeConfig.temporada}. Consulta la fecha límite específica que aparece en tu panel.</p>
 <div style="background:#fee2e2;border:2px solid #dc2626;border-radius:8px;padding:12px;margin:16px 0;">
 <p style="margin:0;color:#991b1b;font-weight:bold;">📅 Fecha límite: ${fechaStr}</p>
 </div>
@@ -162,7 +162,7 @@ Deno.serve(async (req) => {
         });
         await base44.asServiceRole.entities.AppNotification.create({
           usuario_email: ad.email,
-          titulo: `${urgencia}: ${diasRestantes} día(s) para renovar`,
+          titulo: `${urgencia}: Renovación pendiente`,
           mensaje: `Tu inscripción está pendiente de renovar para la temporada ${activeConfig.temporada}.`,
           tipo: diasRestantes <= 3 ? 'urgente' : 'importante',
           icono: diasRestantes <= 3 ? '🚨' : '⏰',
