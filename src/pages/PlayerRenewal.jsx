@@ -22,6 +22,7 @@ import {
 import RenewalPaymentFlow from "../components/renewals/RenewalPaymentFlow";
 import RenewalSuccessScreen from "../components/renewals/RenewalSuccessScreen";
 import RenewalPrepagoReturn from "@/components/renewals/RenewalPrepagoReturn";
+import { puedeRenovar } from "@/lib/renovacionAbierta";
 
 const CATEGORIAS = [
   "Fútbol Pre-Benjamín (Mixto)",
@@ -130,7 +131,8 @@ function PlayerRenewalContent() {
       return allPlayers.filter(p => 
         (p.email_padre === user?.email || p.email_tutor_2 === user?.email) &&
         p.estado_renovacion === "pendiente" &&
-        p.temporada_renovacion === seasonConfig?.temporada
+        p.temporada_renovacion === seasonConfig?.temporada &&
+        puedeRenovar(seasonConfig, p)
       );
     },
     enabled: !!user?.email && !!seasonConfig?.temporada,
