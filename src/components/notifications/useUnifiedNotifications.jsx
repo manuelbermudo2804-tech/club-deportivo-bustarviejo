@@ -520,9 +520,9 @@ export function useUnifiedNotifications(user, options = {}) {
       };
       const startYear = getStartYear(p.temporada);
       const limits = {
-        'Junio': new Date(startYear + 1, 5, 30),       // 30 junio del año siguiente
-        'Septiembre': new Date(startYear, 8, 30),       // 30 septiembre del año inicio
-        'Diciembre': new Date(startYear, 11, 31)        // 31 diciembre del año inicio
+        'Junio': new Date(startYear, 5, 30),
+        'Septiembre': new Date(startYear, 8, 15),
+        'Diciembre': new Date(startYear, 11, 15)
       };
       const limit = limits[p.mes];
       if (limit && nowDate > limit) overduePayments++;
